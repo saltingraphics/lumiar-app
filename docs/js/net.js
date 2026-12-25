@@ -45,7 +45,7 @@ class Signal { // role: 'h' (dono) ou 'g' (convidado)
 }
 
 const gathered = pc => new Promise(r => { if (pc.iceGatheringState === 'complete') return r(); const t = setTimeout(r, 2000); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }); });
-const ticker = (f, ms) => { const u = URL.createObjectURL(new Blob([`setInterval(()=>postMessage(0),${ms})`])), w = new Worker(u); w.onmessage = f; return () => { w.terminate(); URL.revokeObjectURL(u); }; }; // segue rodando com a aba escondida
+const ticker = (f, ms) => { let w; try { w = new Worker(new URL('./tique.js', import.meta.url)); } catch { const i = setInterval(f, ms); return () => clearInterval(i); } w.onmessage = f; w.postMessage(ms); return () => w.terminate(); }; // segue rodando com a aba escondida
 
 export class Host extends Solo {
   constructor(prof) { super(prof); this.solo = false; this.peers = new Map(); this.seq = 1; this.out = []; this.lt = performance.now(); this.bt = 0; }

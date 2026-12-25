@@ -42,6 +42,6 @@ No menu **Grupo**, abra uma sala e passe o código. A sala fecha quando quem abr
 ## Conferir o download
 
 ```
-362a4b8022c8da9f98dac46eb35ab60eaf1e0a6eff0a3a1e6157916ef8bfe8c0  Lumiar-Windows.msi
-91abb7521a60fccb53ceeb8145429496f800eb1d05fa25e166cc63975f792585  Lumiar-Mac.dmg
+923997e8c61960b96eadf00546fc9490ea607d9d1b9e8f342eef4274410e1aea  Lumiar-Windows.msi
+bf995a548edfbc70e856d07cf4d98d36d85aa446125cbf5bdf8f4ccd2b8ca434  Lumiar-Mac.dmg
 ```

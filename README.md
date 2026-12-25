@@ -4,6 +4,12 @@ Action RPG 3D em visual anime, com 3 classes, para jogar sozinho ou em grupo de 
 
 ![Tela inicial](tela.jpg)
 
+## Jogar no navegador
+
+**[saltingraphics.github.io/lumiar-app](https://saltingraphics.github.io/lumiar-app/)**
+
+Não precisa instalar nada. Os heróis ficam salvos naquele navegador, sem conta. Limpar os dados do navegador apaga os heróis.
+
 ## Baixar
 
 | Computador | Arquivo |
@@ -30,8 +36,8 @@ No menu **Grupo**, abra uma sala e passe o código. A sala fecha quando quem abr
 
 ## Bom saber
 
-- Contas e heróis ficam só no computador onde foram criados.
-- O jogo não se atualiza sozinho: baixe a versão nova aqui.
+- No app, contas e heróis ficam só no computador onde foram criados. Heróis do navegador e do app são separados.
+- No navegador você joga sempre a versão mais nova. O app instalado não se atualiza sozinho: baixe a versão nova aqui.
 
 ## Conferir o download
 

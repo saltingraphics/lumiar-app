@@ -2,10 +2,10 @@
 import { clean } from './data.js';
 import { heroes, saveHero, dropHero, useStore, setRev } from './net.js';
 export const WEB = location.hostname.endsWith('.github.io'); // página pública: só arquivos, sem servidor de contas
-export let conta = null, online = false; const Q = new Map(); let busy = false, onConf = () => { };
+export let conta = null, online = false, velho = false; const Q = new Map(); let busy = false, onConf = () => { };
 async function api(m, p, b, keep) { let r; try { r = await fetch('/api/' + p, { method: m, credentials: 'same-origin', keepalive: !!keep, headers: b ? { 'content-type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined }); } catch { throw Object.assign(Error('Sem conexão com o servidor.'), { s: 0 }); } const o = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(o.erro || 'Algo deu errado.'), { s: r.status, o }); return o; }
 // Junta o que está no servidor com o que ainda não tinha subido deste aparelho
-function enter(o) { conta = o.conta; online = true; if (!conta) { useStore(''); return null; } useStore(conta.id); const L = new Map(heroes().map(h => [h.id, h])); for (const h of o.herois) { const l = L.get(h.id), p = clean(h.p); if (!p) continue; if (l && l.d && l.rev === h.rev) Q.set(h.id, l.p); else saveHero(h.id, p, h.rev, 0); L.delete(h.id); } for (const h of L.values()) if (h.rev) dropHero(h.id); else Q.set(h.id, h.p); flush(); return conta; }
+function enter(o) { conta = o.conta; velho = velho || !!o.velho; online = true; if (!conta) { useStore(''); return null; } useStore(conta.id); const L = new Map(heroes().map(h => [h.id, h])); for (const h of o.herois) { const l = L.get(h.id), p = clean(h.p); if (!p) continue; if (l && l.d && l.rev === h.rev) Q.set(h.id, l.p); else saveHero(h.id, p, h.rev, 0); L.delete(h.id); } for (const h of L.values()) if (h.rev) dropHero(h.id); else Q.set(h.id, h.p); flush(); return conta; }
 export const init = async f => { onConf = f; if (WEB) return; try { enter(await api('GET', 'eu')); } catch (e) { online = e.s > 0 && e.s !== 404; } };
 export const criar = async (email, senha, apelido) => { const o = await api('POST', 'conta', { email, senha, apelido }); enter(o); return o.codigo; };
 export const entrar = async (email, senha) => enter(await api('POST', 'entrar', { email, senha }));

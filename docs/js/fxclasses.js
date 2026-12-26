@@ -6,6 +6,7 @@ import { EL } from './data.js';
 import { gear, caveira } from './arsenal.js';
 import { H, WATER } from './terrain.js';
 import { LITE } from './device.js';
+import { Oficina, atacaEng, engEv } from './fxengenho.js';
 const F = FX.prototype, S = Math.sin, K = Math.cos, TAU = 6.2832, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), GC = new Map(), memo = (k, f) => { if (!GC.has(k)) GC.set(k, f()); return GC.get(k); }, gy = (x, z) => Math.max(H(x, z), WATER - .35), N = n => LITE ? Math.ceil(n * .5) : n, cor = (el, d) => EL[el] && el !== 'fis' ? EL[el] : d, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const OSSO = ['#b9ae8c', '#fffaf0'], ALMA = '#8dffb0', LUZ = (c, k = 1.6) => memo('lz' + c + k, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })), VC = memo('vc', () => new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.5, 1.5, 1.5) }));
 const curva = (k, pts, r0, r1, c, n = 9) => { const q = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); for (let i = 0; i < n; i++) { const a = q.getPoint(i / n), b = q.getPoint((i + 1) / n), d = b.clone().sub(a), L = d.length(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); k.cyl(r0 + (r1 - r0) * (i + 1) / n, r0 + (r1 - r0) * i / n, L * 1.12, c, [(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2], [e.x, e.y, e.z], 7); } };
@@ -79,17 +80,17 @@ F.skill = function (cls, i, x, z, a, tx, tz, who) {
   if (i === 1) this.giraMoeda(who); if (i === 3) { fumo(this, x, y + 1.6, z, 5, 1); } if (i === 4) this.meioDia(tx, tz, el);
 };
 const area0 = F.area; F.area = function (k, x, z, r, l, who, el) { return k === 'ossos' ? this.jaula(x, z, r, l, el) : area0.call(this, k, x, z, r, l, who, el); };
-const SKO = ['cast', 'x'], anims = { necro: ['alma', 'ergue', 'jaula', 'ceifa', 'ultN'], pist: ['valsa', 'moeda', 'dina', 'trem', 'ultP'] }, sons = { necro: ['alma', 'ergue', 'ossos', 'ceifa'], pist: ['valsa', 'moeda', 'dina', 'apito'] };
+const SKO = ['cast', 'x'], anims = { necro: ['alma', 'ergue', 'jaula', 'ceifa', 'ultN'], pist: ['valsa', 'moeda', 'dina', 'trem', 'ultP'], eng: ['planta', 'drone', 'valvula', 'chama', 'ultE'] }, sons = { necro: ['alma', 'ergue', 'ossos', 'ceifa'], pist: ['valsa', 'moeda', 'dina', 'apito'], eng: ['joga', 'droneS', 'valvulaS', 'sinaliza'] };
 export const animDe = (c, i) => anims[c][i], somDe = (c, i) => sons[c][i];
 const V = new THREE.Vector3();
 // Ataque básico das duas classes. a = [id, ângulo, combo, runas, elemento, área]
 export function ataque(h, a, fx, snd, LEVES) {
-  const cb = a[2], el = a[4]; if (h.h.cls === 'necro') { h.h.play('nc' + cb); setTimeout(() => { if (!h.h.g.parent) return; h.h.boca(V); const c = cor(el, ALMA); fx.flash(V.x, V.y, V.z, c, 1.4, .16); fx.burst(V.x, V.y, V.z, [c, '#ffffff'], N(8), { v: 2.6, s: .24, k: 0, g: -2, l: .4 }); if (a[3]) fx.runas(a[3], V.x, V.y, V.z, h.a, LEVES); }, 145); snd.play('fatuo'); return; }
+  if (h.h.cls === 'eng') return atacaEng(h, a, fx, snd, LEVES); const cb = a[2], el = a[4]; if (h.h.cls === 'necro') { h.h.play('nc' + cb); setTimeout(() => { if (!h.h.g.parent) return; h.h.boca(V); const c = cor(el, ALMA); fx.flash(V.x, V.y, V.z, c, 1.4, .16); fx.burst(V.x, V.y, V.z, [c, '#ffffff'], N(8), { v: 2.6, s: .24, k: 0, g: -2, l: .4 }); if (a[3]) fx.runas(a[3], V.x, V.y, V.z, h.a, LEVES); }, 145); snd.play('fatuo'); return; }
   const w = h.h.tipo || 'pistola'; h.lado = !h.lado; h.h.play(w === 'pistola' ? cb === 2 ? 'tp2' : h.lado ? 'tp0' : 'tp1' : { rifle: 'tr', escopeta: 'te', sniper: 'tn' }[w]); setTimeout(() => { if (!h.h.g.parent) return; for (const e of w === 'pistola' ? cb === 2 ? [0, 1] : [h.lado ? 0 : 1] : [0]) { h.h.boca(V, e); const X = h.x + S(h.a) * .95, Z = h.z + K(h.a) * .95; fx.boca((V.x + X) / 2, Math.max(h.y + .75, V.y), (V.z + Z) / 2, h.a, w, el); } if (a[3] && (w !== 'rifle' || Math.random() < .3)) fx.runas(a[3], h.x + S(h.a), h.y + .95, h.z + K(h.a), h.a, LEVES); if (w === 'escopeta' || w === 'sniper') fx.shake = Math.max(fx.shake, w === 'sniper' ? .22 : .28); }, 55); snd.play({ pistola: 'tiro', rifle: 'rajada', escopeta: 'chumbo', sniper: 'snipe' }[w]);
 }
 // Acontecimentos vindos da simulação. Devolve true quando tratou.
 export function classeEv(e, a, X) {
-  const { fx, HS, snd } = X, perto = (k, x, z, g) => { const d = Math.hypot(x - X.me.x, z - X.me.z); if (d < 32) snd.perto(k, d, g); };
+  if (engEv(e, a, X)) return true; const { fx, HS, snd } = X, perto = (k, x, z, g) => { const d = Math.hypot(x - X.me.x, z - X.me.z); if (d < 32) snd.perto(k, d, g); };
   switch (e) {
     case 'ergue': fx.erguer(a[0], a[1], a[2], a[3]); if (a[3] !== 9) setTimeout(() => perto('osso', a[0], a[1], 60), a[3] * 90); return true;
     case 'servocai': fx.servoCai(a[1], a[2], a[3]); perto(a[3] ? 'boom' : 'osso', a[1], a[2]); return true;
@@ -102,9 +103,10 @@ export function classeEv(e, a, X) {
 }
 // ---------- mortos-vivos em cena ----------
 export class Horda {
-  constructor(sc, faz) { this.sc = sc; this.faz = faz; this.M = new Map(); }
+  constructor(sc, faz) { this.sc = sc; this.faz = faz; this.M = new Map(); this.of = new Oficina(sc); }
   sync(L, dt, fx, me) {
-    const vivo = new Set(); for (const [i, k, x, z, a, hp, st, o, fl, mv] of L) {
+    this.of.sync(L, dt, fx, me, this.snd); const vivo = new Set(); for (const [i, k, x, z, a, hp, st, o, fl, mv, , mq] of L) {
+      if (mq) continue;
       vivo.add(i); let m = this.M.get(i); if (!m) { m = { s: this.faz(k, (['troll', 'trolg', 'golem', 'golmag', 'quim'].includes(k) ? .72 : .84) * (fl & 1 ? 1.4 : 1)), x, z, a, v: 0, t: rnd(9) }; const s = m.s; if (s.u && s.u.uA) { s.u.uA.value.lerp(new THREE.Color('#9fe8a8'), .5); s.u.uB.value.lerp(new THREE.Color('#1c3a3a'), .55); } else if (s.m && s.m.color) s.m.color.set('#a9dcb4'); m.an = new THREE.Mesh(memo('anS', () => new THREE.RingGeometry(.72, .86, 28).rotateX(-1.5708)), LUZ(ALMA, .8)); m.an.renderOrder = 3; m.an.scale.setScalar(Math.max(.75, s.R * 1.15)); this.sc.add(s.g, m.an); s.g.position.set(x, gy(x, z), z); this.M.set(i, m); }
       const px = m.x, pz = m.z, q = Math.min(1, dt * 11); if (Math.hypot(x - m.x, z - m.z) > 6) { m.x = x; m.z = z; } m.x += (x - m.x) * q; m.z += (z - m.z) * q; m.a += Math.atan2(S(a - m.a), K(a - m.a)) * Math.min(1, dt * 10); m.v += (Math.hypot(m.x - px, m.z - pz) / Math.max(dt, .001) - m.v) * Math.min(1, dt * 8); m.hp = hp; m.o = o; m.s.g.position.set(m.x, gy(m.x, m.z), m.z); m.s.g.rotation.y = m.a; m.s.tick(dt, st, 0, m.v, { mv }); const em = m.s.m && m.s.m.emissive; if (em) { em.setRGB(.12, .62, .34); m.s.m.emissiveIntensity = (st === 2 ? .7 : .3) + (fl & 2 ? .35 : 0); } m.an.position.set(m.x, gy(m.x, m.z) + .06, m.z);
       m.t -= dt * (fl & 2 ? 5 : 1); if (m.t < 0) { m.t = rnd(.12, .4); fx.part(m.x + rnd(-.5, .5) * m.s.R, m.s.g.position.y + rnd(.3, 1.4) * m.s.R, m.z + rnd(-.5, .5) * m.s.R, 0, rnd(.6, 1.5), 0, ALMA, rnd(.14, .3), .8, 0, -.6, .5); }

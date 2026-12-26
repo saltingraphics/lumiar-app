@@ -1,6 +1,6 @@
 # Lumiar: Crônicas do Véu
 
-Action RPG 3D em visual anime, com 5 classes, para jogar sozinho ou em grupo de até 5. Versão de teste.
+Action RPG 3D em visual anime, com 6 classes, para jogar sozinho ou em grupo de até 5. Versão de teste.
 
 ![Tela inicial](tela.jpg)
 

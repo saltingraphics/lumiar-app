@@ -9,20 +9,21 @@ export const GRUPO = { pj: { n: 'Projétil', f: 'losango' }, ar: { n: 'Forma', f
 // Graus: quanto mais forte, mais rara, mais cara de gravar e mais pesada de usar
 export const GRAU = [null, { n: 'Comum', c: '#c9d1d6' }, { n: 'Rara', c: '#62b4ff' }, { n: 'Épica', c: '#c58bff' }, { n: 'Mítica', c: '#ffb547' }];
 // O que cada habilidade é: a runa só entra onde faz sentido
-export const TAGN = { proj: 'projéteis', area: 'área', dur: 'duração', corte: 'golpes de lâmina', cadeia: 'saltos entre alvos' };
+export const TAGN = { proj: 'projéteis', area: 'área', dur: 'duração', corte: 'golpes corpo a corpo', cadeia: 'saltos entre alvos' };
 const TAG = {
   espada: [['corte', 'area'], ['corte', 'area', 'gira'], ['area', 'dur'], ['area'], ['area'], ['corte', 'area']],
   arco: [['proj'], ['proj'], ['area', 'dur'], ['area'], ['proj'], ['proj']],
   mago: [['proj', 'area'], ['area'], ['cadeia'], ['area', 'dur'], ['area', 'dur'], ['proj', 'area']],
   necro: [['proj'], ['inv'], ['area', 'dur'], ['area'], ['area', 'dur'], ['proj']],
   pist: [['proj', 'gira'], ['cadeia'], ['area'], ['area'], ['area'], ['proj']],
+  eng: [['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['area', 'gira'], ['area', 'dur'], ['area', 'dur'], ['corte', 'area']],
 };
 // t grau · mp quanto multiplica a mana · mais/menos: as linhas da descrição · rq o que a habilidade precisa ter · nao onde não entra
 const R = (n, c, ic, g, t, mp, d, mais, menos, m, f, o) => ({ n, c, ic, g, t, mp, d, mais, menos, m, f, ...o }), PJ = { rq: ['proj'] }, AR = { rq: ['area'] };
 export const RUNES = {
   // ---------- projétil ----------
   garfo: R('Garfo', '#7df0b4', 'rGarfo', 'pj', 2, 1.3, 'Ao acertar, o projétil se divide em dois.', ['Projéteis se dividem em 2 no impacto'], ['Suporta com 15% menos dano', 'Cada parte causa 40% menos'], 'alga', M => { M.fork++; M.dm *= .85; }, PJ),
-  retorno: R('Retorno', '#8fdcff', 'rRetorno', 'pj', 2, 1.3, 'No fim do caminho ou ao acertar, o projétil volta para você ferindo de novo.', ['Projéteis retornam e acertam na volta'], ['Suporta com 20% menos dano'], 'fibra', M => { M.ret = 1; M.dm *= .8; }, { rq: ['proj'], sv: 0 }),
+  retorno: R('Retorno', '#8fdcff', 'rRetorno', 'pj', 2, 1.3, 'No fim do caminho ou ao acertar, o projétil volta para você ferindo de novo.', ['Projéteis retornam e acertam na volta'], ['Suporta com 20% menos dano'], 'fibra', M => { M.ret = 1; M.dm *= .8; }, { rq: ['proj'], nao: ['maq'], sv: 0 }),
   multi: R('Legião', '#ffd97a', 'rMulti', 'pj', 3, 1.5, 'Dispara mais dois projéteis.', ['+2 projéteis'], ['Cada projétil causa 55% menos dano'], 'presa', M => { M.multi++; }, { rq: ['proj'], nao: ['gira'] }),
   perfura: R('Perfuração', '#dfe8f2', 'pierce', 'pj', 1, 1.2, 'O projétil atravessa mais dois inimigos.', ['Atravessa +2 inimigos'], ['Suporta com 12% menos dano'], 'ferro', M => { M.perf += 2; M.dm *= .88; }, PJ),
   ricochete: R('Ricochete', '#c59bff', 'rRico', 'pj', 2, 1.35, 'Depois de acertar, salta para alvos próximos.', ['Salta para +2 alvos'], ['Suporta com 20% menos dano'], 'ambar', M => { M.chain += 2; M.dm *= .8; }, { rq: ['proj', 'cadeia'] }),
@@ -30,7 +31,7 @@ export const RUNES = {
   veloz: R('Flecha do Vento', '#c8fff0', 'rVeloz', 'pj', 1, 1.15, 'O projétil voa mais rápido e mais longe.', ['Projéteis 45% mais velozes', 'Alcance maior'], ['Suporta com 6% menos dano'], 'alga', M => { M.sp *= 1.45; M.dm *= .94; }, PJ),
   pesado: R('Projétil Colossal', '#ffc48a', 'rPesado', 'pj', 3, 1.45, 'O projétil fica enorme, lento e pesado.', ['Suporta com 28% mais dano', 'Projéteis 60% maiores', 'Empurra mais'], ['Projéteis 40% mais lentos', 'Recarga 20% maior'], 'cristal', M => { M.dm *= 1.28; M.tz *= 1.6; M.sp *= .6; M.kb *= 1.3; M.cd *= 1.2; }, PJ),
   espiral: R('Espiral', '#a4ffb8', 'rEspiral', 'pj', 2, 1.25, 'O projétil voa serpenteando e varre uma faixa larga.', ['O tiro serpenteia', 'Atravessa +1 inimigo'], ['Suporta com 14% menos dano', '20% mais lento'], 'esporo', M => { M.esp = 1; M.perf++; M.sp *= .8; M.dm *= .86; }, PJ),
-  orbita: R('Órbita', '#9fb8ff', 'rOrbita', 'pj', 3, 1.5, 'Em vez de ir embora, o projétil gira em volta de você.', ['Projéteis orbitam você por 2,4 s', 'Podem ferir o mesmo alvo a cada volta'], ['Suporta com 45% menos dano', 'Perde o alcance'], 'cristal', M => { M.orb = 1; M.dm *= .55; }, { rq: ['proj'], nao: ['gira'], sv: 0 }),
+  orbita: R('Órbita', '#9fb8ff', 'rOrbita', 'pj', 3, 1.5, 'Em vez de ir embora, o projétil gira em volta de você.', ['Projéteis orbitam você por 2,4 s', 'Podem ferir o mesmo alvo a cada volta'], ['Suporta com 45% menos dano', 'Perde o alcance'], 'cristal', M => { M.orb = 1; M.dm *= .55; }, { rq: ['proj'], nao: ['gira', 'maq'], sv: 0 }),
   roda: R('Rosa dos Ventos', '#ffe08a', 'rRoda', 'pj', 4, 1.8, 'Os projéteis saem para todos os lados de uma vez.', ['Dispara em 6 direções'], ['Cada projétil causa 55% menos dano', 'Recarga 15% maior'], 'coroa', M => { M.roda = 1; M.cd *= 1.15; }, { rq: ['proj'], nao: ['gira'] }),
   final: R('Ponto Final', '#ff9a7a', 'rFim', 'pj', 2, 1.35, 'O projétil explode onde o caminho termina.', ['Explode no fim por 60% do dano'], ['Suporta com 15% menos dano'], 'nucleo', M => { M.fim = 1; M.dm *= .85; }, PJ),
   onda: R('Corte Voador', '#eaf4ff', 'rOnda', 'pj', 2, 1.35, 'O próprio corte se solta da lâmina e voa para a frente. Depois disso, aceita runas de Projétil.', ['Cada golpe solta o corte à frente'], ['Suporta com 18% menos dano'], 'ferro', M => { M.onda = 1; M.dm *= .82; }, { rq: ['corte'], tg: 'proj', sv: 0 }),
@@ -75,7 +76,7 @@ export const RUNES = {
   colheita: R('Colheita', '#d8f07a', 'folha', 'vi', 2, 1.3, 'Cada derrota adianta a próxima.', ['Derrotar tira 0,6 s da recarga'], ['Suporta com 10% menos dano'], 'erva', M => { M.colh = 1; M.dm *= .9; }, { sv: 0, atk: 0 }),
 };
 // ---------- Técnicas: a mesma habilidade, levada mais longe. Só servem na classe e na peça dela ----------
-const INK = { espada: '#ffcf6b', arco: '#7df0b4', mago: '#b79bff', necro: '#b6f26a', pist: '#ffa05c' }, PO = { espada: 'ferro', arco: 'fibra', mago: 'cristal', necro: 'esporo', pist: 'nucleo' };
+const INK = { espada: '#ffcf6b', arco: '#7df0b4', mago: '#b79bff', necro: '#b6f26a', pist: '#ffa05c', eng: '#5fd3c4' }, PO = { espada: 'ferro', arco: 'fibra', mago: 'cristal', necro: 'esporo', pist: 'nucleo', eng: 'ferro' };
 const T = (cls, i, l, n, ic, d, mais, menos, o = {}) => { RUNES[cls + i + l] = { n, c: o.c || INK[cls], ic, g: 'te', t: 3, mp: o.mp || 1.25, d, mais, menos, m: PO[cls], tec: 1, cls, i, tg: o.tg, f: M => { M.va = l; if (o.dm) M.dm *= o.dm; if (o.cd) M.cd *= o.cd; } }; };
 T('espada', 0, 'a', 'Investida Espelhada', 'dash', 'Um reflexo de luz refaz a sua investida logo atrás de você.', ['A investida se repete com 60% da força'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.4 });
 T('espada', 0, 'b', 'Rastro do Sol', 'dash', 'O caminho da investida fica em brasa.', ['O caminho queima por 3 s'], ['Investida com 20% menos dano'], { dm: .8, mp: 1.35 });
@@ -117,6 +118,14 @@ T('pist', 2, 'a', 'Dinamite Grudenta', 'dina', 'As bombas grudam nos inimigos e 
 T('pist', 2, 'b', 'Pavio Curto', 'dina', 'As bombas estouram quase na hora, uma empurrando a outra.', ['Explodem em 0,5 s'], ['Área 20% menor', '8% menos dano'], { dm: .92, mp: 1.35 });
 T('pist', 3, 'a', 'Cruzamento', 'trem', 'Um segundo trem cruza o caminho do primeiro.', ['2 trens em cruz'], ['Cada um causa 38% menos dano', 'Recarga 10% maior'], { dm: .62, cd: 1.1, mp: 1.45 });
 T('pist', 3, 'b', 'Trilhos em Brasa', 'trem', 'Os trilhos continuam em chamas depois que o trem passa.', ['Trilhos queimam por 4 s'], ['Trem com 18% menos dano'], { dm: .82, mp: 1.35 });
+T('eng', 0, 'a', 'Torreta Morteiro', 'torreta', 'A torreta troca os rebites por granadas que explodem em área.', ['Tiros explodem em área', 'Cada granada causa o dobro'], ['Atira 55% mais devagar'], { mp: 1.4 });
+T('eng', 0, 'b', 'Caldeira Instável', 'torreta', 'A torreta já nasce no limite. Poucas marteladas e ela vai pelos ares.', ['Sobrecarrega com 5 golpes em vez de 10', 'Explosão 40% mais forte e 15% maior'], ['Tiros com 25% menos dano', 'Recarga 10% maior'], { dm: .75, cd: 1.1, mp: 1.4 });
+T('eng', 1, 'a', 'Esquadrilha', 'drone', 'Dois drones menores no lugar de um, girando em lados opostos.', ['2 drones ao mesmo tempo'], ['Cada bomba causa 38% menos dano'], { dm: .62, mp: 1.45 });
+T('eng', 1, 'b', 'Último Voo', 'drone', 'Quando o combustível acaba, o drone mergulha no inimigo mais perto.', ['Mergulha e explode por 340%'], ['Bombas com 18% menos dano'], { dm: .82, mp: 1.35 });
+T('eng', 2, 'a', 'Encanamento Rompido', 'valvula', 'O cano estoura por baixo da terra e abre gêiseres em fila à sua frente.', ['4 gêiseres que atordoam'], ['Jatos com 22% menos dano', 'Recarga 10% maior'], { dm: .78, cd: 1.1, mp: 1.4 });
+T('eng', 2, 'b', 'Panela de Pressão', 'valvula', 'O vapor não vai embora: fica em volta, fervendo.', ['Nuvem que fere e deixa lento por 4 s'], ['Jatos com 25% menos dano'], { dm: .75, mp: 1.35, tg: 'dur' });
+T('eng', 3, 'a', 'Mochila de Foguetes', 'meka', 'O Meka vem com lançadores nos ombros.', ['Salva de 4 foguetes a cada 3 s'], ['Minigun com 25% menos dano', 'Recarga 10% maior'], { cd: 1.1, mp: 1.45 });
+T('eng', 3, 'b', 'Contrato Curto', 'meka', 'O Meka fica menos tempo e se despede em grande estilo.', ['Explosão final 90% mais forte e 20% maior', 'Recarga 20% menor'], ['Luta por 8 s em vez de 15'], { cd: .8, mp: 1.35 });
 // Runas de Poder das versões antigas viram Técnicas da classe
 const VELHAS = { pLanca: '0a', pOrbe: '2a', pLaminas: '2b', pTotem: '1a', pPasso: '3a', pTornado: '1a' }, SLI = { elmo: 0, peito: 1, botas: 2, amuleto: 3 };
 export const troca = (k, cls, sl) => VELHAS[k] ? cls + (sl in SLI ? SLI[sl] : VELHAS[k][0]) + VELHAS[k][1] : k;

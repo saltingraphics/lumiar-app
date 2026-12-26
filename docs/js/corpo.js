@@ -82,7 +82,7 @@ export const lacoG = (st, f, c, m) => memo(['lc', st, f, c, m].join(), () => { c
 // ---------- tronco, membros ----------
 const SAIA = { mago: 1, necro: 1 };
 // Mesmo molde de roupa, dois corpos: ele com ombro largo e túnica curta; ela com cintura e saia rodada
-export const corta = (g, f, cls) => { const p = g.attributes.position, lg = SAIA[cls]; for (let i = 0; i < p.count; i++) { let y = p.getY(i), k, z; if (f) { k = .93 - .1 * ss(.17, .07, y) * ss(-.03, .05, y) + Math.min(.36, Math.max(0, -y)) * (lg ? .85 : 1.25); z = k + .02; } else { k = .98 + .17 * ss(.1, .3, y) - ss(0, -.2, y) * (lg ? .12 : .05); z = .99 + .05 * ss(.1, .28, y) - ss(0, -.2, y) * .08; if (y < 0 && !lg) p.setY(i, y * .74); } p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * z); } g.computeVertexNormals(); return g; };
+export const corta = (g, f, cls) => { const p = g.attributes.position, calca = cls === 'eng', lg = SAIA[cls]; for (let i = 0; i < p.count; i++) { let y = p.getY(i), k, z; if (f) { k = .93 - .1 * ss(.17, .07, y) * ss(-.03, .05, y) + (calca ? 0 : Math.min(.36, Math.max(0, -y)) * (lg ? .85 : 1.25)); z = k + .02; } else { k = .98 + .17 * ss(.1, .3, y) - ss(0, -.2, y) * (lg ? .12 : .05); z = .99 + .05 * ss(.1, .28, y) - ss(0, -.2, y) * .08; if (y < 0 && !lg && !calca) p.setY(i, y * .74); } p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * z); } g.computeVertexNormals(); return g; };
 // babado da saia dela
 export const babado = (T, c, y = -.215, r = .262) => { for (let i = 0; i < 22; i++) { const a = i / 22 * 2 * PI; T.ball(.05, ['#e9e4f2', c], [S(a) * r, y, K(a) * r], [1, .62, 1], undefined, 7); } };
 // mão fechada: palma, três dedos dobrados e polegar

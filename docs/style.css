@@ -121,3 +121,4 @@ html.t .pt{grid-template-columns:repeat(2,112px);gap:4px}html.t .pm{width:auto;p
 .rmt>div{align-content:start}.rc>div:not(.ri){align-content:start;align-items:start;display:flex;flex-direction:column;gap:5px}.rc>div p{margin:0;flex:none}.rc>div .bt{margin-top:4px}
 @media(max-width:900px),(max-height:480px){.rmt{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.rmt>div{padding:7px 9px}.rmt small{display:none}.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:3px}}
 .tabs{max-width:none!important}.pn header{scrollbar-width:none}.pn header::-webkit-scrollbar{display:none}
+@media(min-width:761px) and (max-height:900px){.cl0{gap:7px}.cc:not(.on) small{display:none}}

@@ -47,6 +47,7 @@ export class Sim {
     if (k === 'say') { const m = String(a.m ?? '').replace(/[<>&"'`]/g, '').trim().slice(0, 120); if (m) this.emit('say', p.i, v.name, m); return; }
     if (k === 'home') { if (p.down) return this.respawn(p); if (this.t - p.hurt > 5) { const h = this.homeOf(p); this.warp(p, h.x, h.z); } return; }
     if (k === 'go') { const w = WAYS[a.w]; if (w && Number.isInteger(a.w) && v.ways.includes(a.w) && !p.down) { if (this.t - p.hurt > TELE) this.warp(p, w.x + 1.6, w.z + 1.6); else this.tell(p, 'msg', 'Espere a luta esfriar para viajar.'); } return; }
+    if (k === 'praca') { const w = WAYS.find(q => q.n === 'Reino de Aurélia'); if (p.down) return; if (this.t - p.hurt > TELE) this.warp(p, w.x + 1.6, w.z + 1.6); else this.tell(p, 'msg', 'Espere a luta esfriar para viajar.'); return; } // a praça é aberta a todos, mesmo sem o marco aceso
     if (k === 'emo') { if (!p.down) this.emit('emo', p.i, a.e === 1 ? 1 : 0); return; }
     if (p.down) return;
     if (k === 'atk' || k === 'sk' || k === 'dash') { if (k === 'dash' && this.voando(p)) { if (this.t > (p.vbT || 0)) { p.vbT = this.t + 2.4; p.vb = this.t + .9; this.emit('rasa', p.i); } return; } if (p.ride) { if (!this.desce(p)) return; p.ride = false; this.emit('ride', p.i, 0); } if (fin(a.a)) p.a = a.a; return k === 'atk' ? this.attack(p, a) : k === 'dash' ? this.dash(p) : this.skill(p, a); }

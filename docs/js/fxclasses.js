@@ -6,7 +6,7 @@ import { EL } from './data.js';
 import { gear, caveira } from './arsenal.js';
 import { H, WATER } from './terrain.js';
 import { LITE } from './device.js';
-import { Oficina, atacaEng, engEv } from './fxengenho.js';
+import { Oficina, atacaEng, engEv } from './fxengenho.js'; import { atacaBardo, bardoEv } from './fxbardo.js';
 const F = FX.prototype, S = Math.sin, K = Math.cos, TAU = 6.2832, rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), GC = new Map(), memo = (k, f) => { if (!GC.has(k)) GC.set(k, f()); return GC.get(k); }, gy = (x, z) => Math.max(H(x, z), WATER - .35), N = n => LITE ? Math.ceil(n * .5) : n, cor = (el, d) => EL[el] && el !== 'fis' ? EL[el] : d, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 const OSSO = ['#b9ae8c', '#fffaf0'], ALMA = '#8dffb0', LUZ = (c, k = 1.6) => memo('lz' + c + k, () => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })), VC = memo('vc', () => new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.5, 1.5, 1.5) }));
 const curva = (k, pts, r0, r1, c, n = 9) => { const q = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); for (let i = 0; i < n; i++) { const a = q.getPoint(i / n), b = q.getPoint((i + 1) / n), d = b.clone().sub(a), L = d.length(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); k.cyl(r0 + (r1 - r0) * (i + 1) / n, r0 + (r1 - r0) * i / n, L * 1.12, c, [(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2], [e.x, e.y, e.z], 7); } };
@@ -80,17 +80,17 @@ F.skill = function (cls, i, x, z, a, tx, tz, who) {
   if (i === 1) this.giraMoeda(who); if (i === 3) { fumo(this, x, y + 1.6, z, 5, 1); } if (i === 4) this.meioDia(tx, tz, el);
 };
 const area0 = F.area; F.area = function (k, x, z, r, l, who, el) { return k === 'ossos' ? this.jaula(x, z, r, l, el) : area0.call(this, k, x, z, r, l, who, el); };
-const SKO = ['cast', 'x'], anims = { necro: ['alma', 'ergue', 'jaula', 'ceifa', 'ultN'], pist: ['valsa', 'moeda', 'dina', 'trem', 'ultP'], eng: ['planta', 'drone', 'valvula', 'chama', 'ultE'] }, sons = { necro: ['alma', 'ergue', 'ossos', 'ceifa'], pist: ['valsa', 'moeda', 'dina', 'apito'], eng: ['joga', 'droneS', 'valvulaS', 'sinaliza'] };
+const SKO = ['cast', 'x'], anims = { necro: ['alma', 'ergue', 'jaula', 'ceifa', 'ultN'], pist: ['valsa', 'moeda', 'dina', 'trem', 'ultP'], eng: ['planta', 'drone', 'valvula', 'chama', 'ultE'], bardo: ['bAharpa', 'bAalaude', 'bAflauta', 'bAocarina', 'ultB'] }, sons = { necro: ['alma', 'ergue', 'ossos', 'ceifa'], pist: ['valsa', 'moeda', 'dina', 'apito'], eng: ['joga', 'droneS', 'valvulaS', 'sinaliza'], bardo: ['harpaS', 'alaudeS', 'flautaS', 'ocarinaS'] };
 export const animDe = (c, i) => anims[c][i], somDe = (c, i) => sons[c][i];
 const V = new THREE.Vector3();
 // Ataque básico das duas classes. a = [id, ângulo, combo, runas, elemento, área]
 export function ataque(h, a, fx, snd, LEVES) {
-  if (h.h.cls === 'eng') return atacaEng(h, a, fx, snd, LEVES); const cb = a[2], el = a[4]; if (h.h.cls === 'necro') { h.h.play('nc' + cb); setTimeout(() => { if (!h.h.g.parent) return; h.h.boca(V); const c = cor(el, ALMA); fx.flash(V.x, V.y, V.z, c, 1.4, .16); fx.burst(V.x, V.y, V.z, [c, '#ffffff'], N(8), { v: 2.6, s: .24, k: 0, g: -2, l: .4 }); if (a[3]) fx.runas(a[3], V.x, V.y, V.z, h.a, LEVES); }, 145); snd.play('fatuo'); return; }
+  if (h.h.cls === 'eng') return atacaEng(h, a, fx, snd, LEVES); if (h.h.cls === 'bardo') return atacaBardo(h, a, fx, snd, LEVES); const cb = a[2], el = a[4]; if (h.h.cls === 'necro') { h.h.play('nc' + cb); setTimeout(() => { if (!h.h.g.parent) return; h.h.boca(V); const c = cor(el, ALMA); fx.flash(V.x, V.y, V.z, c, 1.4, .16); fx.burst(V.x, V.y, V.z, [c, '#ffffff'], N(8), { v: 2.6, s: .24, k: 0, g: -2, l: .4 }); if (a[3]) fx.runas(a[3], V.x, V.y, V.z, h.a, LEVES); }, 145); snd.play('fatuo'); return; }
   const w = h.h.tipo || 'pistola'; h.lado = !h.lado; h.h.play(w === 'pistola' ? cb === 2 ? 'tp2' : h.lado ? 'tp0' : 'tp1' : { rifle: 'tr', escopeta: 'te', sniper: 'tn' }[w]); setTimeout(() => { if (!h.h.g.parent) return; for (const e of w === 'pistola' ? cb === 2 ? [0, 1] : [h.lado ? 0 : 1] : [0]) { h.h.boca(V, e); const X = h.x + S(h.a) * .95, Z = h.z + K(h.a) * .95; fx.boca((V.x + X) / 2, Math.max(h.y + .75, V.y), (V.z + Z) / 2, h.a, w, el); } if (a[3] && (w !== 'rifle' || Math.random() < .3)) fx.runas(a[3], h.x + S(h.a), h.y + .95, h.z + K(h.a), h.a, LEVES); if (w === 'escopeta' || w === 'sniper') fx.shake = Math.max(fx.shake, w === 'sniper' ? .22 : .28); }, 55); snd.play({ pistola: 'tiro', rifle: 'rajada', escopeta: 'chumbo', sniper: 'snipe' }[w]);
 }
 // Acontecimentos vindos da simulação. Devolve true quando tratou.
 export function classeEv(e, a, X) {
-  if (engEv(e, a, X)) return true; const { fx, HS, snd } = X, perto = (k, x, z, g) => { const d = Math.hypot(x - X.me.x, z - X.me.z); if (d < 32) snd.perto(k, d, g); };
+  if (engEv(e, a, X) || bardoEv(e, a, X)) return true; const { fx, HS, snd } = X, perto = (k, x, z, g) => { const d = Math.hypot(x - X.me.x, z - X.me.z); if (d < 32) snd.perto(k, d, g); };
   switch (e) {
     case 'ergue': fx.erguer(a[0], a[1], a[2], a[3]); if (a[3] !== 9) setTimeout(() => perto('osso', a[0], a[1], 60), a[3] * 90); return true;
     case 'servocai': fx.servoCai(a[1], a[2], a[3]); perto(a[3] ? 'boom' : 'osso', a[1], a[2]); return true;

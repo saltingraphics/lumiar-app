@@ -16,7 +16,7 @@ export class FX {
   part(x, y, z, vx, vy, vz, c, s, l, kind = 0, grav = 0, drag = 1.5, br = 1.5) { const i = this.n; this.n = (i + 1) % MAX; this.p.set([x, y, z], i * 3); this.v.set([vx, vy, vz], i * 3); C.set(this.col(c)); if (kind > 1.5) br = 1; this.c.set([C.r * br, C.g * br, C.b * br, 1], i * 4); this.k.set([s, kind, rnd(6.28)], i * 3); this.li.set([l, l, grav, drag], i * 4); this.sz = this.sz || new Float32Array(MAX); this.sz[i] = s; }
   burst(x, y, z, c, n = 14, o = {}) { for (let i = 0; i < n; i++) { const a = rnd(6.28), e = rnd(-.2, 1), v = (o.v || 5) * rnd(.4, 1), q = Math.sqrt(Math.max(0, 1 - e * e)); this.part(x, y, z, Math.sin(a) * q * v, e * v * (o.up || 1), Math.cos(a) * q * v, Array.isArray(c) ? c[i % c.length] : c, (o.s || .3) * rnd(.6, 1.3), (o.l || .6) * rnd(.6, 1.2), o.k || 0, o.g ?? 6, o.d ?? 2.5, o.b || 1.6); } }
   // Runa de elemento tinge a habilidade inteira; Vastidão aumenta o desenho
-  tinted(tn, rk, f) { const a = this.tn, b = this.rk; this.tn = tn; this.rk = rk; try { f(); } finally { this.tn = a; this.rk = b; } }
+  tinted(tn, rk, f) { if (this.uqT) tn = this.uqT; const a = this.tn, b = this.rk; this.tn = tn; this.rk = rk; try { f(); } finally { this.tn = a; this.rk = b; } }
   col(c) { if (!this.tn || c === '#fff' || c === '#ffffff' || c === '#d8c8a2') return c; return this.tn; }
   live(m, l, f, par) { const tn = this.tn, rk = this.rk; if (tn || rk) { const g = f; f = (u, M, dt) => this.tinted(tn, rk, () => g(u, M, dt)); } (par || this.sc).add(m); this.L.push({ m, l, t: 0, f }); f(0, m, 0); return m; }
   tick(dt) {

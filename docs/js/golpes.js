@@ -27,6 +27,15 @@ export const MV = {
   uivo: G('uivo', 'grito', .8, .6, .4, 12, 0, { cd: 18 }),
   toque: G('avanca', 'bote', .5, .28, .6, 5, 1, { L: 4, dreno: 1, cd: 3 }),
   gira: G('gira', 'gira', .6, 1.3, .8, 4, .6, { ar: 2.5, v: 5, cd: 8 }),
+  serra: G('gira', 'gira', .55, 1, .8, 3.4, .5, { ar: 1.7, v: 4.4, cd: 9 }),
+  faisca: G('tiro', 'tiro', .7, .18, .5, 10, .9, { n: 1, sp: 14, pr: 'faisca', cd: 1.9 }),
+  faisca3: G('tiro', 'tiro', .95, .2, .7, 10, .7, { n: 3, sp: 11, an: .3, pr: 'faisca', cd: 6 }),
+  vaporada: G('urra', 'sopro', .6, .8, .7, 3.2, .45, { an: .7, L: 3.6, el: 'vapor', cd: 5 }),
+  // o mecha
+  socao: G('soco', 'cone', .7, .25, .55, 3.6, 1.2, { an: 1, kb: 1.4, cr: 1, cd: 2.2 }),
+  rajada: G('tiro', 'sopro', 1, 1.9, .8, 12, .34, { mn: 2, an: .26, L: 13, el: 'bala', cd: 7 }),
+  foguetes: G('urra', 'chuva', .9, .6, .8, 24, 1.15, { n: 8, ar: 1.9, tm: 1.15, pr: 'fogo', cd: 11 }),
+  serra3: G('gira', 'gira', .8, 2, 1, 7, .65, { ar: 3.1, v: 5.6, cd: 11 }),
   // chefes
   urro: G('urra', 'grito', .7, .9, .5, 30, 0, { cd: 30 }),
   terremoto: G('pisa', 'aneis', 1, .3, 1.1, 14, 1.3, { n: 3, kb: 1, cr: 1, cd: 12 }),

@@ -2,20 +2,22 @@
 // Regra da casa: runa nenhuma troca a habilidade por outra. Ela apoia (e cobra por isso) ou leva a mesma habilidade mais longe (Técnica).
 import { CLS, SERVO, tropa } from './data.js';
 import { pedraDe } from './icons.js';
+import { UNICOS } from './unicos.js';
 // Qual tecla cada peça comanda. 0 a 3 são as habilidades, 4 a suprema, 5 o ataque básico.
 export const LINK = { arma: [5, 4], elmo: [0], peito: [1], botas: [2], amuleto: [3] };
 export const PIECE = ['elmo', 'peito', 'botas', 'amuleto', 'arma', 'arma'];
-export const GRUPO = { pj: { n: 'Projétil', f: 'losango' }, ar: { n: 'Forma', f: 'circulo' }, el: { n: 'Elemento', f: 'hexagono' }, fo: { n: 'Força', f: 'escudo' }, vi: { n: 'Sustento', f: 'gota' }, te: { n: 'Técnica', f: 'estrela' } };
+export const GRUPO = { pj: { n: 'Projétil', f: 'losango' }, ar: { n: 'Forma', f: 'circulo' }, el: { n: 'Elemento', f: 'hexagono' }, fo: { n: 'Força', f: 'escudo' }, vi: { n: 'Sustento', f: 'gota' }, ri: { n: 'Ritmo', f: 'circulo' }, co: { n: 'Conversão', f: 'hexagono' }, te: { n: 'Técnica', f: 'estrela' } };
 // Graus: quanto mais forte, mais rara, mais cara de gravar e mais pesada de usar
 export const GRAU = [null, { n: 'Comum', c: '#c9d1d6' }, { n: 'Rara', c: '#62b4ff' }, { n: 'Épica', c: '#c58bff' }, { n: 'Mítica', c: '#ffb547' }];
 // O que cada habilidade é: a runa só entra onde faz sentido
-export const TAGN = { proj: 'projéteis', area: 'área', dur: 'duração', corte: 'golpes corpo a corpo', cadeia: 'saltos entre alvos' };
+export const TAGN = { proj: 'projéteis', area: 'área', dur: 'duração', corte: 'golpes corpo a corpo', cadeia: 'saltos entre alvos', efis: 'dano físico', efogo: 'dano de fogo', egelo: 'dano de gelo', eraio: 'dano de raio', evento: 'dano de vento', eluz: 'dano de luz', ealma: 'dano de alma' };
 const TAG = {
   espada: [['corte', 'area'], ['corte', 'area', 'gira'], ['area', 'dur'], ['area'], ['area'], ['corte', 'area']],
   arco: [['proj'], ['proj'], ['area', 'dur'], ['area'], ['proj'], ['proj']],
   mago: [['proj', 'area'], ['area'], ['cadeia'], ['area', 'dur'], ['area', 'dur'], ['proj', 'area']],
   necro: [['proj'], ['inv'], ['area', 'dur'], ['area'], ['area', 'dur'], ['proj']],
   pist: [['proj', 'gira'], ['cadeia'], ['area'], ['area'], ['area'], ['proj']],
+  bardo: [['proj'], ['area', 'dur'], ['proj', 'area'], ['area', 'dur'], ['area', 'dur'], ['proj']],
   eng: [['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['area', 'gira'], ['area', 'dur'], ['area', 'dur'], ['corte', 'area']],
 };
 // t grau · mp quanto multiplica a mana · mais/menos: as linhas da descrição · rq o que a habilidade precisa ter · nao onde não entra
@@ -74,9 +76,50 @@ export const RUNES = {
   sifao: R('Sifão', '#6fb0ff', 'rSifao', 'vi', 2, 1, 'Cada acerto devolve um gole de mana.', ['Acertos devolvem 1,2% da mana'], ['Suporta com 14% menos dano'], 'gelA', M => { M.sif = 1; M.dm *= .86; }),
   casca: R('Casca', '#b8d0a0', 'shield', 'vi', 2, 1.4, 'Usar a habilidade levanta uma casca de proteção.', ['Escudo de 8% da vida por 4 s'], ['Suporta com 16% menos dano'], 'gelV', M => { M.casca = 1; M.dm *= .84; }, { sv: 0, atk: 0 }),
   colheita: R('Colheita', '#d8f07a', 'folha', 'vi', 2, 1.3, 'Cada derrota adianta a próxima.', ['Derrotar tira 0,6 s da recarga'], ['Suporta com 10% menos dano'], 'erva', M => { M.colh = 1; M.dm *= .9; }, { sv: 0, atk: 0 }),
+  // ---------- ritmo: mexem no herói inteiro, não só na habilidade ----------
+  asas: R('Passo Alado', '#bff5e4', 'rAsa', 'ri', 1, 1.1, 'Enquanto estiver encaixada, você anda mais rápido.', ['+7% de velocidade de movimento'], ['Suporta com 8% menos dano'], 'fibra', M => { M.dm *= .92; }, { st: { vel: 7 }, sv: 0 }),
+  pulso: R('Pulso Rápido', '#ffd9a0', 'rPulso', 'ri', 2, 1.15, 'Seu ataque básico acelera.', ['+10% de velocidade de ataque'], ['Suporta com 10% menos dano'], 'presa', M => { M.dm *= .9; }, { st: { vatk: 10 }, sv: 0 }),
+  compasso: R('Compasso', '#a8d4ff', 'rCompasso', 'ri', 3, 1.25, 'Todas as habilidades voltam mais cedo, não só esta.', ['Todas as recargas 6% menores'], ['Suporta com 14% menos dano'], 'gelA', M => { M.dm *= .86; }, { st: { cd: 6 }, sv: 0 }),
+  mare: R('Maré Curta', '#7fd4ff', 'rMare', 'ri', 2, 1.45, 'A habilidade volta logo, mas bebe muita mana.', ['Recarga 16% menor'], [], 'alga', M => { M.cd *= .84; }, { sv: 0 }),
+  embalo: R('Embalo', '#d6ff9a', 'rEmbalo', 'ri', 2, 1.2, 'Usar a habilidade solta as suas pernas.', ['+22% de velocidade por 2,5 s ao usar'], ['Suporta com 8% menos dano'], 'fibra', M => { M.emb = 1; M.dm *= .92; }, { sv: 0, atk: 0 }),
+  cadencia: R('Cadência', '#ffb27a', 'rCad', 'ri', 3, 1.25, 'Cada acerto acelera o próximo ataque.', ['+3% de velocidade de ataque por acerto, até 15%'], ['Suporta com 12% menos dano', 'Perde tudo após 3 s sem acertar'], 'presa', M => { M.cad = 1; M.dm *= .88; }, { sv: 0 }),
+  contratempo: R('Contratempo', '#ffe9ff', 'rInf', 'ri', 4, 1.5, 'De vez em quando o tempo esquece de cobrar.', ['20% de chance de voltar na hora'], ['Suporta com 14% menos dano'], 'coroa', M => { M.livre = .2; M.dm *= .86; }, { sv: 0, atk: 0 }),
+  folego: R('Fôlego Curto', '#c8fff0', 'run', 'ri', 1, 1.1, 'A esquiva volta mais rápido.', ['Esquiva recarrega 15% mais rápido'], ['Suporta com 7% menos dano'], 'erva', M => { M.dm *= .93; }, { st: { dash: 15 }, sv: 0 }),
+  acumulador: R('Acumulador', '#ffcf6b', 'estrela', 'ri', 2, 1.2, 'A suprema carrega mais depressa.', ['Suprema carrega 14% mais rápido'], ['Suporta com 10% menos dano'], 'nucleo', M => { M.dm *= .9; }, { st: { ult: 14 }, sv: 0 }),
+  paciente: R('Golpe Paciente', '#d9b38c', 'rRelogio', 'ri', 3, 1.4, 'Quem sabe esperar bate uma vez só.', ['Suporta com 42% mais dano'], ['Recarga 50% maior'], 'ferro', M => { M.dm *= 1.42; M.cd *= 1.5; }, { atk: 0 }),
+  // ---------- conversão: um tipo de dano vira outro ----------
+  aurora: R('Aurora', '#ffe08a', 'rSol', 'co', 2, 1.3, 'Converte a habilidade em luz, que marca quem toca.', ['Todo o dano vira luz', 'Alvo recebe 7% mais dano por 3 s'], ['Recarga 8% maior'], 'ambar', M => { M.el = 'luz'; M.mk = 1; M.dm *= 1.02; M.cd *= 1.08; }),
+  penumbra: R('Penumbra', '#8dffb0', 'rLua', 'co', 2, 1.3, 'Converte a habilidade em alma, que devolve um pouco de vida.', ['Todo o dano vira alma', '1,2% do dano volta como vida'], ['Recarga 8% maior'], 'esporo', M => { M.el = 'alma'; M.leech += 1.2; M.dm *= 1.02; M.cd *= 1.08; }),
+  ferro: R('Punho de Ferro', '#d8dee8', 'arma', 'co', 2, 1.25, 'Tira a magia e deixa só o peso.', ['Todo o dano vira físico', 'Suporta com 14% mais dano', 'Empurra 30% mais'], ['Perde queima, gelo e reações do elemento original'], 'ferro', M => { M.el = 'fis'; M.dm *= 1.14; M.kb *= 1.3; }, { nao: ['efis'] }),
+  meiofogo: R('Meia Chama', '#ff9a5c', 'rMeia', 'co', 1, 1.2, 'Parte o golpe em dois: metade continua como era, metade vira fogo.', ['50% do dano vira fogo'], ['O total fica 4% menor'], 'nucleo', M => meia(M, 'fogo'), { nao: ['efogo'] }),
+  meiogelo: R('Meia Geada', '#a4e2ff', 'rMeia', 'co', 1, 1.2, 'Metade do golpe continua como era, metade vira gelo.', ['50% do dano vira gelo', 'Deixa lento'], ['O total fica 4% menor'], 'gelo', M => meia(M, 'gelo'), { nao: ['egelo'] }),
+  meioraio: R('Meia Tormenta', '#cfa8ff', 'rMeia', 'co', 2, 1.25, 'Metade do golpe continua como era, metade vira raio.', ['50% do dano vira raio'], ['O total fica 4% menor'], 'ambar', M => meia(M, 'raio'), { nao: ['eraio'] }),
+  meialuz: R('Meia Alvorada', '#ffe6a0', 'rMeia', 'co', 2, 1.25, 'Metade do golpe continua como era, metade vira luz.', ['50% do dano vira luz'], ['O total fica 4% menor'], 'ambar', M => meia(M, 'luz'), { nao: ['eluz'] }),
+  meiaalma: R('Meia Assombração', '#a6ffc4', 'rMeia', 'co', 2, 1.25, 'Metade do golpe continua como era, metade vira alma.', ['50% do dano vira alma'], ['O total fica 4% menor'], 'esporo', M => meia(M, 'alma'), { nao: ['ealma'] }),
+  fisfogo: R('Ferro em Brasa', '#ff7a4a', 'rTroca', 'co', 2, 1.3, 'Só para golpe físico: esquenta o metal até ele virar fogo.', ['Dano físico vira fogo', 'Suporta com 16% mais dano'], ['Recarga 10% maior'], 'ferro', M => { M.el = 'fogo'; M.dm *= 1.16; M.cd *= 1.1; }, { rq: ['efis'] }),
+  fogogelo: R('Cinza Fria', '#9fd4ff', 'rTroca', 'co', 2, 1.3, 'Só para fogo: a chama congela no ar.', ['Dano de fogo vira gelo', 'Suporta com 12% mais dano', 'Deixa lento'], ['Não queima mais'], 'gelo', M => { M.el = 'gelo'; M.dm *= 1.12; }, { rq: ['efogo'] }),
+  geloraio: R('Geleira Elétrica', '#b9a8ff', 'rTroca', 'co', 2, 1.35, 'Só para gelo: o frio estala e vira raio.', ['Dano de gelo vira raio', 'Suporta com 16% mais dano'], ['Não deixa mais lento'], 'ambar', M => { M.el = 'raio'; M.dm *= 1.16; }, { rq: ['egelo'] }),
+  raioluz: R('Tempestade Santa', '#fff0a8', 'rTroca', 'co', 3, 1.35, 'Só para raio: o trovão vira clarão.', ['Dano de raio vira luz', 'Suporta com 18% mais dano', 'Alvo recebe 7% mais dano por 3 s'], ['Recarga 10% maior', 'Não ganha força na chuva'], 'cristal', M => { M.el = 'luz'; M.mk = 1; M.dm *= 1.18; M.cd *= 1.1; }, { rq: ['eraio'] }),
+  luzalma: R('Eclipse', '#7ee0a6', 'rTroca', 'co', 3, 1.35, 'Só para luz: apaga o brilho e solta o que havia atrás dele.', ['Dano de luz vira alma', 'Suporta com 12% mais dano', '1,5% do dano volta como vida'], ['Você recebe 4% mais dano'], 'esporo', M => { M.el = 'alma'; M.leech += 1.5; M.dm *= 1.12; M.vul += 4; }, { rq: ['eluz'] }),
+  ventoveneno: R('Vento Pestilento', '#b6f06a', 'rTroca', 'co', 2, 1.35, 'Só para vento: a rajada carrega esporos.', ['Dano de vento vira veneno', 'Mais 45% do dano em 4 s'], ['Suporta com 14% menos dano na hora'], 'esporo', M => { M.el = 'veneno'; M.ven = 1; M.dm *= .86; }, { rq: ['evento'] }),
+  almafogo: R('Fogo-Fátuo', '#ffb07a', 'rTroca', 'co', 2, 1.3, 'Só para alma: o espírito pega fogo.', ['Dano de alma vira fogo', 'Suporta com 14% mais dano', 'Pode queimar'], ['Recarga 8% maior'], 'nucleo', M => { M.el = 'fogo'; M.dm *= 1.14; M.cd *= 1.08; }, { rq: ['ealma'] }),
+  caldeirao: R('Choque Térmico', '#ffc0d8', 'rVapor', 'co', 4, 1.8, 'Gelo primeiro, fogo em seguida. Os dois se provocam sozinhos.', ['Todo o dano vira fogo', 'Soma 30% como gelo', 'Fogo em alvo gelado causa 70% a mais'], ['Suporta com 34% menos dano', 'Recarga 15% maior'], 'nucleo', M => { M.el = 'fogo'; M.ad.push(['gelo', .3]); M.dm *= .66; M.cd *= 1.15; }),
+  // ---------- mais força e sustento ----------
+  perto: R('Cara a Cara', '#ff9a8a', 'rPerto', 'fo', 1, 1.2, 'Feita para quem briga colado.', ['+20% de dano a até 4 m de você'], ['12% menos dano além de 8 m'], 'presa', M => { M.pt = 1; }),
+  longe: R('Mira Distante', '#ffe0a0', 'rLonge', 'fo', 1, 1.2, 'Quanto mais longe, melhor.', ['+20% de dano além de 8 m'], ['12% menos dano a até 4 m'], 'fibra', M => { M.lg = 1; }, { sv: 0 }),
+  abertura: R('Primeira Palavra', '#ffc46a', 'rUm', 'fo', 2, 1.3, 'O primeiro golpe é o que mais conta.', ['+45% de dano em quem está com a vida cheia'], ['Suporta com 8% menos dano'], 'ambar', M => { M.cheio = 1; M.dm *= .92; }),
+  muralha: R('Muralha', '#c4cfe0', 'rMuro', 'vi', 2, 1.2, 'Pedra sobre pedra.', ['Você recebe 5% menos dano'], ['Suporta com 12% menos dano'], 'ferro', M => { M.dm *= .88; }, { st: { red: 5 }, sv: 0 }),
+  raiz: R('Raiz Funda', '#9ee07a', 'rRaiz', 'vi', 2, 1.15, 'Vida que vem do chão.', ['+8% de vida máxima'], ['Suporta com 10% menos dano'], 'erva', M => { M.dm *= .9; }, { st: { hpp: 8 }, sv: 0 }),
+  nascente: R('Nascente', '#6fd0ff', 'rMare', 'vi', 1, 1, 'A mana brota mais depressa.', ['+12% de mana máxima', 'Mana volta 25% mais rápido'], ['Suporta com 9% menos dano'], 'gelA', M => { M.dm *= .91; }, { st: { mpp: 12, mreg: 25 }, sv: 0 }),
+  brotar: R('Brotar', '#b8f08a', 'folha', 'vi', 1, 1.1, 'Você se fecha aos poucos, sem parar.', ['Recupera 0,4% da vida por segundo'], ['Suporta com 9% menos dano'], 'erva', M => { M.dm *= .91; }, { st: { reg: .4 }, sv: 0 }),
+  espinheiro: R('Casca de Espinho', '#a8d070', 'rEspinho', 'vi', 2, 1.2, 'Quem bate em você se machuca.', ['Devolve 60% do dano recebido'], ['Suporta com 9% menos dano'], 'presa', M => { M.dm *= .91; }, { st: { esp: 60 }, sv: 0 }),
+  ima: R('Ímã da Fortuna', '#ffd66b', 'rIma', 'vi', 2, 1.15, 'As coisas boas rolam para o seu lado.', ['+12% de sorte'], ['Suporta com 12% menos dano'], 'coroa', M => { M.dm *= .88; }, { st: { sorte: 12 }, sv: 0 }),
+  suspiro: R('Último Suspiro', '#ffd0d8', 'coracao', 'vi', 4, 1.4, 'Uma vez, quando tudo acaba, não acaba.', ['Golpe fatal deixa você com 25% da vida', 'Intocável por 2 s'], ['Só funciona a cada 90 s', 'Suporta com 20% menos dano'], 'selo', M => { M.dm *= .8; }, { st: { ultimo: 1 }, sv: 0 }),
 };
+// Metade do golpe troca de elemento: o que já era fica com metade, o resto entra somado
+const meia = (M, el) => { M.dm *= .5; M.ad.push([el, .92]); };
 // ---------- Técnicas: a mesma habilidade, levada mais longe. Só servem na classe e na peça dela ----------
-const INK = { espada: '#ffcf6b', arco: '#7df0b4', mago: '#b79bff', necro: '#b6f26a', pist: '#ffa05c', eng: '#5fd3c4' }, PO = { espada: 'ferro', arco: 'fibra', mago: 'cristal', necro: 'esporo', pist: 'nucleo', eng: 'ferro' };
+const INK = { espada: '#ffcf6b', arco: '#7df0b4', mago: '#b79bff', necro: '#b6f26a', pist: '#ffa05c', eng: '#5fd3c4', bardo: '#ff9ed8' }, PO = { espada: 'ferro', arco: 'fibra', mago: 'cristal', necro: 'esporo', pist: 'nucleo', eng: 'ferro', bardo: 'cristal' };
 const T = (cls, i, l, n, ic, d, mais, menos, o = {}) => { RUNES[cls + i + l] = { n, c: o.c || INK[cls], ic, g: 'te', t: 3, mp: o.mp || 1.25, d, mais, menos, m: PO[cls], tec: 1, cls, i, tg: o.tg, f: M => { M.va = l; if (o.dm) M.dm *= o.dm; if (o.cd) M.cd *= o.cd; } }; };
 T('espada', 0, 'a', 'Investida Espelhada', 'dash', 'Um reflexo de luz refaz a sua investida logo atrás de você.', ['A investida se repete com 60% da força'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.4 });
 T('espada', 0, 'b', 'Rastro do Sol', 'dash', 'O caminho da investida fica em brasa.', ['O caminho queima por 3 s'], ['Investida com 20% menos dano'], { dm: .8, mp: 1.35 });
@@ -126,12 +169,21 @@ T('eng', 2, 'a', 'Encanamento Rompido', 'valvula', 'O cano estoura por baixo da 
 T('eng', 2, 'b', 'Panela de Pressão', 'valvula', 'O vapor não vai embora: fica em volta, fervendo.', ['Nuvem que fere e deixa lento por 4 s'], ['Jatos com 25% menos dano'], { dm: .75, mp: 1.35, tg: 'dur' });
 T('eng', 3, 'a', 'Mochila de Foguetes', 'meka', 'O Meka vem com lançadores nos ombros.', ['Salva de 4 foguetes a cada 3 s'], ['Minigun com 25% menos dano', 'Recarga 10% maior'], { cd: 1.1, mp: 1.45 });
 T('eng', 3, 'b', 'Contrato Curto', 'meka', 'O Meka fica menos tempo e se despede em grande estilo.', ['Explosão final 90% mais forte e 20% maior', 'Recarga 20% menor'], ['Luta por 8 s em vez de 15'], { cd: .8, mp: 1.35 });
+T('bardo', 0, 'a', 'Acorde Aberto', 'harpa', 'A segunda mão responde: outra rajada de notas sai logo depois.', ['Duas rajadas'], ['Cada nota causa 34% menos dano'], { dm: .66, mp: 1.45 });
+T('bardo', 0, 'b', 'Nota Sustentada', 'harpa', 'A última nota continua vibrando no lugar onde a rajada termina.', ['Deixa um acorde no chão por 3,5 s', 'Fere inimigos e cura aliados'], ['Rajada com 20% menos dano'], { dm: .8, mp: 1.4 });
+T('bardo', 1, 'a', 'Contraponto', 'alaude', 'Uma segunda aura, mais larga, responde entre um pulso e outro.', ['Pulso extra 40% mais largo, com metade da força'], ['Suporta com 12% menos dano', 'Recarga 12% maior'], { dm: .88, cd: 1.12, mp: 1.45 });
+T('bardo', 1, 'b', 'Serenata', 'alaude', 'A aura fica tocando sozinha onde você estava.', ['A aura fica no lugar', 'Área 30% maior', 'Dura 50% mais'], ['Não acompanha você'], { mp: 1.35 });
+T('bardo', 2, 'a', 'Rei da Manada', 'flauta', 'Em vez de muitos, um só, do tamanho de uma casa.', ['Um javali gigante que atravessa tudo', 'Causa o triplo e atordoa'], ['Só um javali', 'Recarga 10% maior'], { cd: 1.1, mp: 1.35 });
+T('bardo', 2, 'b', 'Debandada', 'flauta', 'A manada vem de todos os lados e se encontra no alvo.', ['Javalis de 8 direções', 'Puxa os inimigos para o meio'], ['Cada um causa 15% menos dano'], { dm: .85, mp: 1.4 });
+T('bardo', 3, 'a', 'Metamorfose', 'ocarina', 'Quando a música acaba, as borboletas estouram em pó venenoso.', ['Termina num estouro de 260%'], ['Dura 25% menos'], { mp: 1.4 });
+T('bardo', 3, 'b', 'Revoada', 'ocarina', 'As borboletas também pousam nos amigos.', ['Aliados ganham metade da velocidade e da cura'], ['Você corre 30% menos'], { mp: 1.35 });
 // Runas de Poder das versões antigas viram Técnicas da classe
 const VELHAS = { pLanca: '0a', pOrbe: '2a', pLaminas: '2b', pTotem: '1a', pPasso: '3a', pTornado: '1a' }, SLI = { elmo: 0, peito: 1, botas: 2, amuleto: 3 };
 export const troca = (k, cls, sl) => VELHAS[k] ? cls + (sl in SLI ? SLI[sl] : VELHAS[k][0]) + VELHAS[k][1] : k;
 // ---------- onde cada runa entra ----------
+const BASEL = { mago: ['efogo', 'egelo', 'eraio'], necro: ['ealma'], bardo: ['eluz'] }, base = (cls, i) => [...TAG[cls][i], ...(i < 5 ? ['e' + CLS[cls].sk[i].el] : BASEL[cls] || ['efis'])];
 const pede = (r, tg, i) => (!r.rq || r.rq.some(q => tg.includes(q))) && !(r.nao && r.nao.some(q => tg.includes(q))) && !(r.atk === 0 && i === 5);
-export const tagsDe = (cls, i, ru = []) => { const t = [...TAG[cls][i]]; for (const k of ru) { const r = RUNES[k]; if (r && r.tg && (r.tec ? r.i === i : pede(r, TAG[cls][i], i))) t.push(r.tg); } return t; };
+export const tagsDe = (cls, i, ru = []) => { const t = base(cls, i); for (const k of ru) { const r = RUNES[k]; if (r && r.tg && (r.tec ? r.i === i : pede(r, base(cls, i), i))) t.push(r.tg); } return t; };
 export const serve = (k, cls, i, ru = []) => { const r = RUNES[k]; return !!r && (r.tec ? r.cls === cls && r.i === i : pede(r, tagsDe(cls, i, ru), i)); };
 export const cabe = (k, cls, sl, ru = []) => LINK[sl].some(i => serve(k, cls, i, ru));
 export const porque = (k, cls, sl, ru = []) => { const r = RUNES[k]; if (r.tec) return r.cls !== cls ? 'É de outra classe' : r.i !== LINK[sl][0] ? 'É de outra habilidade' : ''; if (cabe(k, cls, sl, ru)) return ''; return r.rq && !LINK[sl].some(i => r.rq.some(q => tagsDe(cls, i, ru).includes(q))) ? 'Só em habilidade com ' + r.rq.map(q => TAGN[q]).join(' ou ') : 'Não combina com esta habilidade'; };
@@ -139,7 +191,7 @@ export const porque = (k, cls, sl, ru = []) => { const r = RUNES[k]; if (r.tec) 
 export const arruma = (it, cls, devolve) => { for (let n = 0; n < 5; n++) { const x = it.ru.findIndex((k, i) => !cabe(k, cls, it.sl, it.ru) || it.ru.indexOf(k) !== i || RUNES[k].tec && it.ru.findIndex(q => RUNES[q].tec) !== i); if (x < 0) break; devolve(it.ru.splice(x, 1)[0]); } };
 // ---------- servos: cada morto-vivo tem os próprios encaixes ----------
 export const encS = v => v.lv >= 25 ? 2 : 1;
-export const tagsS = D => D.pj ? ['proj', ...(D.sp2 ? ['area'] : [])] : D.ar ? ['corte', 'area'] : ['corte'];
+export const tagsS = D => ['e' + (D.el || 'fis'), ...(D.pj ? ['proj', ...(D.sp2 ? ['area'] : [])] : D.ar ? ['corte', 'area'] : ['corte'])];
 export const serveS = (k, D) => { const r = RUNES[k]; return !!r && !r.tec && r.sv !== 0 && pede(r, tagsS(D), 0); };
 export function modsS(v, D, n) { const M = NEU(); for (const k of ((v.svr || [])[n] || []).slice(0, encS(v))) if (serveS(k, D)) { M.L.push(k); M.n++; M.mp *= RUNES[k].mp; RUNES[k].f(M); } return M; }
 // ---------- gravar ----------
@@ -147,15 +199,16 @@ const CU = [0, [120, { po: 4, lasca: 4 }, 4], [320, { po: 8, lasca: 8, tinta: 2 
 export const runeCost = k => { const r = RUNES[k], [gold, m, n] = CU[r.t]; return { gold, m: { ...m, [r.m]: (m[r.m] || 0) + n } }; };
 export const runePo = k => ({ po: RUNES[k].t * 2, lasca: RUNES[k].t * 2 - 1 });
 export const rndRune = (lv = 1, rnd = Math.random, cls) => { const u = rnd() * (1 + lv * .004), t = u > .985 ? 4 : u > .86 ? 3 : u > .5 ? 2 : 1, L = Object.keys(RUNES).filter(k => RUNES[k].t === t && (RUNES[k].tec ? RUNES[k].cls === cls : !cls || PIECE.some((s, i) => serve(k, cls, i, ['onda'])))); return L[rnd() * L.length | 0] || 'perfura'; };
-export const NEU = () => ({ L: [], n: 0, dm: 1, cd: 1, mp: 1, ar: 1, kb: 1, sp: 1, tz: 1, du: 1, nc: 1, critd: 0, fork: 0, ret: 0, multi: 0, perf: 0, chain: 0, home: 0, eco: 0, expl: 0, shard: 0, trail: 0, el: '', sangue: 0, leech: 0, crit: 0, exe: 0, gig: 0, atd: 0, ma: 0, va: '', ad: [], vul: 0, i: 0 });
+export const NEU = () => ({ L: [], n: 0, dm: 1, cd: 1, mp: 1, ar: 1, kb: 1, sp: 1, tz: 1, du: 1, nc: 1, critd: 0, fork: 0, ret: 0, multi: 0, perf: 0, chain: 0, home: 0, eco: 0, expl: 0, shard: 0, trail: 0, el: '', sangue: 0, leech: 0, crit: 0, exe: 0, gig: 0, atd: 0, ma: 0, va: '', ad: [], vul: 0, i: 0, emb: 0, cad: 0, livre: 0, mk: 0, pt: 0, lg: 0, cheio: 0 });
 export function mods(v, c) {
-  const A = [0, 1, 2, 3, 4, 5].map(i => { const M = NEU(), it = v.eq[PIECE[i]], ru = (it && it.ru) || []; M.i = i; if (c) M.ar *= Math.sqrt(1 + (c.area || 0) / 100); for (const k of ru) { if (!serve(k, v.cls, i, ru)) continue; const r = RUNES[k]; M.L.push(k); M.n++; M.mp *= r.mp; r.f(M); } M.ma = M.sangue ? 0 : Math.max(0, Math.round((M.mp - 1) * 40) / 10); return M; });
-  A.vul = [0, 1, 2, 3, 5].reduce((s, i) => s + (A[i].vul || (i === 5 ? A[4].vul : 0)), 0); if (v.cls === 'necro') A[1].svm = tropa(v).reduce((s, k, n) => s + (modsS(v, SERVO[k], n).mp - 1) * .35, 0); return A;
+  const A = [0, 1, 2, 3, 4, 5].map(i => { const M = NEU(), it = v.eq[PIECE[i]], ru = (it && it.ru) || []; M.i = i; if (c) M.ar *= Math.sqrt(1 + (c.area || 0) / 100); for (const k of ru) { if (!serve(k, v.cls, i, ru)) continue; const r = RUNES[k]; M.L.push(k); M.n++; M.mp *= r.mp; r.f(M); } if (c) { const w = i < 4 ? i : -1; if (w >= 0) { M.dm *= 1 + (c['s' + w + 'd'] || 0) / 100; M.cd *= 1 - (c['s' + w + 'c'] || 0) / 100; } if (i === 4) M.dm *= 1 + (c.ultd || 0) / 100; if (i < 5) { M.dm *= 1 + (c.skd || 0) / 100; M.mp *= 1 + (c.mpc || 0) / 100; } } M.ma = M.sangue ? 0 : Math.max(0, Math.round((M.mp - 1) * 40) / 10); return M; });
+  for (const s in v.eq) { const u = v.eq[s] && UNICOS[v.eq[s].uq]; if (u && u.f) { const n = LINK[s]; u.f(A, n, v, c); } } A.vul = [0, 1, 2, 3, 5].reduce((s, i) => s + (A[i].vul || (i === 5 ? A[4].vul : 0)), 0); if (v.cls === 'necro') A[1].svm = tropa(v).reduce((s, k, n) => s + (modsS(v, SERVO[k], n).mp - 1) * .35, 0); return A;
 }
 // Habilidade já com runas: nome, elemento, custo e recarga de verdade
 export function skillOf(v, i, M = mods(v)[i]) { const b = CLS[v.cls].sk[i], q = M.va && RUNES[v.cls + i + M.va], x = v.cls === 'necro' && i === 1 ? M.svm || 0 : 0; return { ...b, n: q ? q.n : b.n, base: b.n, d: q ? q.d : b.d, el: M.el || b.el, cd: b.cd * M.cd, mp: M.sangue ? 0 : Math.round(b.mp * (M.mp + x)), blood: M.sangue, M }; }
+export const ELN = { luz: 'luz', vento: 'vento', fogo: 'fogo', gelo: 'gelo', raio: 'raio', fis: 'dano físico', alma: 'alma', veneno: 'veneno' };
 // Frase que explica a combinação das runas
-export function combo(M) { const o = []; if (M.onda) o.push('solta o corte à frente'); if (M.roda) o.push('sai em seis direções'); if (M.orb) o.push('gira em volta de você'); if (M.esp) o.push('serpenteia'); if (M.fork && M.ret) o.push('divide no primeiro alvo e as partes voltam para você'); else if (M.fork) o.push('divide no primeiro alvo'); else if (M.ret) o.push('volta para você'); if (M.multi) o.push(`+${M.multi * 2} projéteis`); if (M.chain) o.push('salta entre alvos'); if (M.perf) o.push('atravessa'); if (M.home) o.push('persegue'); if (M.eco) o.push('se repete'); if (M.casc) o.push('abre para os lados'); if (M.vor) o.push('puxa'); if (M.expl) o.push('explode'); if (M.fim) o.push('explode no fim'); if (M.shard) o.push('solta estilhaços'); if (M.trail) o.push('marca o chão'); if (M.arc) o.push('solta faíscas'); if (M.ven) o.push('envenena'); for (const [e, f] of M.ad) o.push(`+${Math.round(f * 100)}% de ${{ fogo: 'fogo', gelo: 'gelo', raio: 'raio' }[e]}`); if (M.exe) o.push('termina os feridos'); if (M.gig) o.push('derruba os grandes'); if (M.atd) o.push('atordoa'); if (M.fur) o.push('cresce com pouca vida'); if (M.casca) o.push('protege'); if (M.sif) o.push('devolve mana'); if (M.colh) o.push('volta antes a cada derrota'); if (M.ava) o.push('rende mais itens'); return o.join(', '); }
+export function combo(M) { const o = []; if (M.onda) o.push('solta o corte à frente'); if (M.roda) o.push('sai em seis direções'); if (M.orb) o.push('gira em volta de você'); if (M.esp) o.push('serpenteia'); if (M.fork && M.ret) o.push('divide no primeiro alvo e as partes voltam para você'); else if (M.fork) o.push('divide no primeiro alvo'); else if (M.ret) o.push('volta para você'); if (M.multi) o.push(`+${M.multi * 2} projéteis`); if (M.chain) o.push('salta entre alvos'); if (M.perf) o.push('atravessa'); if (M.home) o.push('persegue'); if (M.eco) o.push('se repete'); if (M.casc) o.push('abre para os lados'); if (M.vor) o.push('puxa'); if (M.expl) o.push('explode'); if (M.fim) o.push('explode no fim'); if (M.shard) o.push('solta estilhaços'); if (M.trail) o.push('marca o chão'); if (M.arc) o.push('solta faíscas'); if (M.ven) o.push('envenena'); for (const [e, f] of M.ad) o.push(`+${Math.round(f * 100)}% de ${ELN[e]}`); if (M.mk) o.push('marca o alvo'); if (M.emb) o.push('solta suas pernas'); if (M.cad) o.push('acelera a cada acerto'); if (M.livre) o.push('às vezes volta na hora'); if (M.pt) o.push('dói mais de perto'); if (M.lg) o.push('dói mais de longe'); if (M.cheio) o.push('castiga quem está inteiro'); if (M.exe) o.push('termina os feridos'); if (M.gig) o.push('derruba os grandes'); if (M.atd) o.push('atordoa'); if (M.fur) o.push('cresce com pouca vida'); if (M.casca) o.push('protege'); if (M.sif) o.push('devolve mana'); if (M.colh) o.push('volta antes a cada derrota'); if (M.ava) o.push('rende mais itens'); return o.join(', '); }
 export const pedra = k => pedraDe(RUNES[k], GRUPO[RUNES[k].g].f);
 const vir = n => n.toFixed(2).replace('.', ',').replace(/,?0+$/, '');
 // Linhas da descrição: o que dá, o que tira e quanto pesa na mana

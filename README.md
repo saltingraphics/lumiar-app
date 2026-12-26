@@ -14,16 +14,18 @@ Não precisa instalar nada. Sem conta, os heróis ficam só naquele navegador. C
 
 | Computador | Arquivo |
 |---|---|
-| Windows 10 ou 11, 64 bits | [Lumiar-Windows.msi](../../releases/latest/download/Lumiar-Windows.msi) |
+| Windows 10 ou 11, 64 bits | [Lumiar.exe](../../releases/latest/download/Lumiar.exe) |
 | Mac com chip Apple, macOS 13.3 ou mais novo | [Lumiar-Mac.dmg](../../releases/latest/download/Lumiar-Mac.dmg) |
 
 O jogo roda no seu próprio computador.
 
-## Instalar no Windows
+## Abrir no Windows
 
-1. Abra o `Lumiar-Windows.msi`. O jogo ainda não tem assinatura, então o Windows pode avisar: clique em **Mais informações** e **Executar assim mesmo**.
-2. Abra o Lumiar pelo menu Iniciar.
-3. Se a janela ficar em branco, instale o [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) da Microsoft.
+1. Baixe o `Lumiar.exe` e dê dois cliques. É um arquivo só, não precisa instalar.
+2. O jogo ainda não tem assinatura, então o Windows pode avisar: clique em **Mais informações** e **Executar assim mesmo**.
+3. Ele abre numa janela própria do Edge, que já vem no Windows, ou do Chrome.
+
+Tinha instalado o `.msi` antigo e a janela ficava em branco? Desinstale o Lumiar pelas Configurações do Windows e use o `Lumiar.exe`. Seus heróis continuam lá.
 
 ## Instalar no Mac
 
@@ -51,6 +53,6 @@ A conta é opcional e pede só apelido e senha. Guarde o código que aparece ao 
 ## Conferir o download
 
 ```
-f0f6b38a6019c3c5273be295c3f1d4939d945f126625d8cb17171ab31da5b0f1  Lumiar-Windows.msi
+883a595c5d6c350afac4513a4b7e7f0966d9a862fe456113aae39e595b85a3ea  Lumiar.exe
 54a872e95f358e3f914525a1f1c5f82aed02b561b68b5463eb66b0050f979f81  Lumiar-Mac.dmg
 ```

@@ -32,7 +32,7 @@ O jogo roda no seu próprio computador.
 
 ## Jogar com amigos
 
-No menu **Grupo**, abra uma sala e passe o código. A sala fecha quando quem abriu sai. Algumas redes bloqueiam a ligação direta.
+Com conta, quem está on-line se vê andando no Reino de Aurélia, conversa e se chama para o grupo com um toque. Também dá para abrir uma sala no menu **Grupo** e passar o código. A sala fecha quando quem abriu sai. Algumas redes bloqueiam a ligação direta.
 
 ## Conta e privacidade
 
@@ -41,6 +41,7 @@ A conta é opcional e pede só apelido e senha. Guarde o código que aparece ao 
 - **O que fica no servidor:** apelido, heróis e uma prova da senha. A senha em si não sai do seu aparelho. Não pedimos e-mail nem nome.
 - **Endereço de internet:** entra embaralhado, só para barrar excesso de tentativas, e é apagado em até dois dias. O servidor roda na Cloudflare, que recebe esse endereço como em qualquer site.
 - **Salas:** os computadores do grupo se ligam direto e, por isso, um pode ver o endereço de internet do outro. Passe o código só para quem você conhece.
+- **Praça:** quem está on-line vê o seu apelido, o seu herói, onde ele está na cidade e o que você escreve na conversa. Isso passa pelo servidor e não é gravado. Dá para desligar em Ajustes.
 - **Apagar:** em "Apagar a conta", dentro do jogo. Apaga na hora a conta e os heróis do servidor.
 
 ## Bom saber

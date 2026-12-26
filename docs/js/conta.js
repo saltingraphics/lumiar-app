@@ -1,25 +1,45 @@
-// Conta do jogador. Sem servidor de contas (ou sem querer entrar), o jogo continua salvando só neste aparelho.
+// Conta do jogador. Sem servidor (ou sem querer entrar), o jogo continua salvando só neste aparelho.
 import { clean } from './data.js';
 import { heroes, saveHero, dropHero, useStore, setRev } from './net.js';
-export const WEB = location.hostname.endsWith('.github.io'); // página pública: só arquivos, sem servidor de contas
+import { NUVEM, chama, provaDe, chaveDe } from './nuvem.js';
+export const WEB = location.hostname.endsWith('.github.io'), TEM = !!NUVEM;
 export let conta = null, online = false, velho = false; const Q = new Map(); let busy = false, onConf = () => { };
-async function api(m, p, b, keep) { let r; try { r = await fetch('/api/' + p, { method: m, credentials: 'same-origin', keepalive: !!keep, headers: b ? { 'content-type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined }); } catch { throw Object.assign(Error('Sem conexão com o servidor.'), { s: 0 }); } const o = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(o.erro || 'Algo deu errado.'), { s: r.status, o }); return o; }
+const SES = 'lumiar.sessao', ler = () => { try { const o = JSON.parse(localStorage.getItem(SES)); return o && typeof o.t === 'string' && o.conta && typeof o.conta.id === 'string' ? o : null; } catch { return null; } }, guardar = o => { try { o ? localStorage.setItem(SES, JSON.stringify(o)) : localStorage.removeItem(SES); } catch { } }, tk = () => ler()?.t;
+const esquecer = () => { conta = null; Q.clear(); guardar(null); useStore(''); };
 // Junta o que está no servidor com o que ainda não tinha subido deste aparelho
-function enter(o) { conta = o.conta; velho = velho || !!o.velho; online = true; if (!conta) { useStore(''); return null; } useStore(conta.id); const L = new Map(heroes().map(h => [h.id, h])); for (const h of o.herois) { const l = L.get(h.id), p = clean(h.p); if (!p) continue; if (l && l.d && l.rev === h.rev) Q.set(h.id, l.p); else saveHero(h.id, p, h.rev, 0); L.delete(h.id); } for (const h of L.values()) if (h.rev) dropHero(h.id); else Q.set(h.id, h.p); flush(); return conta; }
-export const init = async f => { onConf = f; if (WEB) return; try { enter(await api('GET', 'eu')); } catch (e) { online = e.s > 0 && e.s !== 404; } };
-export const criar = async (email, senha, apelido) => { const o = await api('POST', 'conta', { email, senha, apelido }); enter(o); return o.codigo; };
-export const entrar = async (email, senha) => enter(await api('POST', 'entrar', { email, senha }));
-export const recuperar = async (email, codigo, senha) => { const o = await api('POST', 'recuperar', { email, codigo, senha }); enter(o); return o.codigo; };
-export const trocar = (atual, nova) => api('POST', 'senha', { atual, nova });
-export const sair = async () => { await flush(); await api('POST', 'sair', {}); if (!Q.size) wipe(); conta = null; useStore(''); Q.clear(); };
-export const apagar = async senha => { await api('DELETE', 'conta', { senha }); wipe(); conta = null; Q.clear(); useStore(''); };
+function enter(o, t) {
+  conta = { id: String(o.conta.id), apelido: String(o.conta.apelido) }; online = true; guardar({ t: t || tk(), conta }); useStore(conta.id); const L = new Map(heroes().map(h => [h.id, h]));
+  for (const h of o.herois) { const l = L.get(h.id), p = clean(h.p); L.delete(h.id); if (!p) continue; if (l && l.d && l.rev === h.rev) Q.set(h.id, l.p); else saveHero(h.id, p, h.rev, 0); } for (const h of L.values()) if (h.rev) dropHero(h.id); else Q.set(h.id, h.p); flush(); return conta;
+}
+// Contas antigas valiam só neste computador: os heróis delas viram heróis deste aparelho, prontos para a conta nova
+function mudanca() { try { if (localStorage.getItem('lumiar.mudou')) return; useStore(''); const tem = new Set(heroes('').map(h => h.id)); for (const k of Object.keys(localStorage)) { const m = k.match(/^lumiar\.herois\.(LUM-.+)$/); if (m) for (const h of heroes(m[1])) if (!tem.has(h.id)) { tem.add(h.id); saveHero(h.id, h.p, 0, 1); } } localStorage.setItem('lumiar.mudou', '1'); } catch { } }
+export const init = async f => {
+  onConf = f; if (!WEB) fetch('/api/app').then(r => r.ok ? r.json() : {}).then(o => { velho = !!o.velho; if (velho) f(null); }).catch(() => { }); if (!TEM) return; mudanca(); const s = ler(); if (!s) { online = true; return; } conta = s.conta; useStore(conta.id); f(null); // já mostra os heróis guardados aqui, mesmo sem internet
+  await religar();
+};
+async function religar() { const t = tk(); if (!t || !conta) return; try { const o = await chama('eu', { t }); if (tk() === t && !jogando) enter(o); else online = true; } catch (e) { if (e.s === 401 && tk() === t) { esquecer(); online = true; onConf('', e.message); } else online = false; } }
+let jogando = false; export const emJogo = v => { jogando = v; if (!v && conta && !online) religar().then(() => onConf(null)); };
+const senhaOk = s => { if (s.length < 8 || s.length > 200) throw Error('A senha precisa ter 8 letras ou mais.'); if (/^(.)\1*$/.test(s) || ['12345678', '123456789', '1234567890', 'password', 'senha123', 'qwertyui', 'lumiar123'].includes(s.toLowerCase())) throw Error('Essa senha é muito fácil de adivinhar.'); return s; };
+const nomeOk = s => { if (chaveDe(s).length < 3) throw Error('Use de 3 a 16 letras ou números no apelido.'); return s; };
+export const criar = async (apelido, senha) => { nomeOk(apelido); if (chaveDe(senha) === chaveDe(apelido)) throw Error('A senha não pode ser o apelido.'); const o = await chama('criar', { apelido, d: await provaDe(apelido, senhaOk(senha)) }); enter(o, o.t); return o.codigo; };
+export const entrar = async (apelido, senha) => { const o = await chama('entrar', { apelido, d: await provaDe(apelido, senha) }); return enter(o, o.t); };
+export const recuperar = async (apelido, codigo, senha) => { const o = await chama('recuperar', { apelido, codigo, d: await provaDe(apelido, senhaOk(senha)) }); enter(o, o.t); return o.codigo; };
+export const trocar = async (atual, nova) => chama('senha', { t: tk(), atual: await provaDe(conta.apelido, atual), nova: await provaDe(conta.apelido, senhaOk(nova)) });
+export const sair = async () => { await flush(); const t = tk(); if (!Q.size) wipe(); esquecer(); chama('sair', { t }).catch(() => { }); };
+export const apagar = async senha => { await chama('apagar', { t: tk(), d: await provaDe(conta.apelido, senha) }); wipe(); esquecer(); };
 const wipe = () => { for (const h of heroes()) dropHero(h.id); };
 // ---------- heróis ----------
 export function salvar(id, p) { saveHero(id, p, undefined, 1); if (conta) Q.set(id, p); }
 export async function flush(keep) {
-  if (!conta || (busy && !keep)) return; busy = true; try { for (const [id, p] of [...Q]) { const h = heroes().find(h => h.id === id); if (!h) { Q.delete(id); continue; } try { const r = await api('PUT', 'heroi', { id, p, rev: h.rev || 0 }, keep); if (Q.get(id) === p) Q.delete(id); setRev(id, r.rev); } catch (e) { if (e.s === 409) { Q.delete(id); const q = e.o.p && clean(e.o.p); if (q) saveHero(id, q, e.o.rev, 0); onConf(id, e.message); } else if (e.s === 401) { conta = null; Q.clear(); useStore(''); onConf(id, 'Sua sessão terminou. Entre de novo.'); return; } else if (e.s === 400 || e.s === 413) Q.delete(id); else return; } } } finally { busy = false; }
+  const t = tk(); if (!conta || !t || busy) return; busy = true; try {
+    for (const [id, p] of [...Q]) {
+      const h = heroes().find(h => h.id === id); if (!h) { Q.delete(id); continue; }
+      const corpo = { t, id, p, rev: h.rev || 0 }; try { const r = await chama('heroi', corpo, { keep: keep && JSON.stringify(corpo).length < 60000 }); online = true; if (tk() !== t) return; if (Q.get(id) === p) Q.delete(id); setRev(id, r.rev); if (Q.has(id)) saveHero(id, Q.get(id), r.rev, 1); }
+      catch (e) { if (tk() !== t) return; if (e.s === 409) { Q.delete(id); const q = e.o.p && clean(e.o.p); if (q) saveHero(id, q, e.o.rev, 0); else dropHero(id); onConf(id, e.message); } else if (e.s === 401) { esquecer(); onConf(id, e.message); return; } else if (e.s === 400 || e.s === 413) Q.delete(id); else { online = e.s > 0; return; } }
+    }
+  } finally { busy = false; }
 }
-export async function remover(id) { Q.delete(id); if (conta) await api('DELETE', 'heroi', { id }); dropHero(id); }
+export async function remover(id) { Q.delete(id); if (conta) await chama('remover', { t: tk(), id }); dropHero(id); }
 export const avulsos = () => conta ? heroes('') : []; // heróis salvos antes de ter conta
 export async function trazer() { for (const h of avulsos()) { if (heroes().length >= 6) break; saveHero(h.id, h.p, 0, 1); Q.set(h.id, h.p); dropHero(h.id, ''); } await flush(); }
-setInterval(() => Q.size && flush(), 20000);
+setInterval(() => Q.size && flush(), 60000); // e também ao esconder, sair ou fechar

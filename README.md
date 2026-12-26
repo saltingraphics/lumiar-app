@@ -8,7 +8,7 @@ Action RPG 3D em visual anime, com 3 classes, para jogar sozinho ou em grupo de 
 
 **[saltingraphics.github.io/lumiar-app](https://saltingraphics.github.io/lumiar-app/)**
 
-Não precisa instalar nada. Os heróis ficam salvos naquele navegador, sem conta. Limpar os dados do navegador apaga os heróis.
+Não precisa instalar nada. Sem conta, os heróis ficam só naquele navegador. Com conta, aparecem em qualquer aparelho.
 
 ## Baixar
 
@@ -34,14 +34,22 @@ O jogo roda no seu próprio computador.
 
 No menu **Grupo**, abra uma sala e passe o código. A sala fecha quando quem abriu sai. Algumas redes bloqueiam a ligação direta.
 
+## Conta e privacidade
+
+A conta é opcional e pede só apelido e senha. Guarde o código que aparece ao criar: é o único jeito de recuperar a conta.
+
+- **O que fica no servidor:** apelido, heróis e uma prova da senha. A senha em si não sai do seu aparelho. Não pedimos e-mail nem nome.
+- **Endereço de internet:** entra embaralhado, só para barrar excesso de tentativas, e é apagado em até dois dias. O servidor roda na Cloudflare, que recebe esse endereço como em qualquer site.
+- **Salas:** os computadores do grupo se ligam direto e, por isso, um pode ver o endereço de internet do outro. Passe o código só para quem você conhece.
+- **Apagar:** em "Apagar a conta", dentro do jogo. Apaga na hora a conta e os heróis do servidor.
+
 ## Bom saber
 
-- No app, contas e heróis ficam só no computador onde foram criados. Heróis do navegador e do app são separados.
-- No navegador você joga sempre a versão mais nova. O app, a partir da 0.4.2, busca o jogo novo sozinho ao abrir e funciona sem internet com a última versão que baixou. Quem tem a 0.4.0 ou a 0.4.1 precisa baixar o instalador mais uma vez.
+- No navegador você joga sempre a versão mais nova. O app, a partir da 0.4.2, busca o jogo novo sozinho ao abrir e funciona sem internet com a última versão que baixou. Quem tem uma versão anterior à 0.5.0 precisa baixar o instalador mais uma vez para usar a conta nova.
 
 ## Conferir o download
 
 ```
-6f85d423c7c2a0836bf21a0ab7ae5bc5c6b6e0448fe2cb196b314880a797a551  Lumiar-Windows.msi
-4dc9903af10507363709a868485f2f09f831b40ab9a04e9ed389cfb2a77ef36c  Lumiar-Mac.dmg
+f0f6b38a6019c3c5273be295c3f1d4939d945f126625d8cb17171ab31da5b0f1  Lumiar-Windows.msi
+54a872e95f358e3f914525a1f1c5f82aed02b561b68b5463eb66b0050f979f81  Lumiar-Mac.dmg
 ```

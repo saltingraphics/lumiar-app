@@ -1,6 +1,7 @@
 // Rede: sozinho, dono da sala ou convidado. Quem abre a sala roda a simulação e liga os outros direto por WebRTC.
 import { Sim } from './sim.js';
 import { clean } from './data.js';
+import { NUVEM, salaEm, reserva } from './nuvem.js';
 // Cada conta tem a própria gaveta neste aparelho; '' é a de quem joga sem conta
 const KEY = 'lumiar.herois'; let who = ''; const kOf = w => KEY + (w ? '.' + w : ''); export const useStore = w => who = w;
 export const heroes = (w = who) => { try { return (JSON.parse(localStorage.getItem(kOf(w))) || []).map(h => { const p = clean(h.p); return p && { id: h.id, p, rev: h.rev | 0, d: h.d | 0 }; }).filter(Boolean); } catch { return []; } };
@@ -19,7 +20,7 @@ export class Solo {
 }
 
 // ---------- salas pela internet ----------
-// Dois serviços públicos de mensagens (MQTT) só apresentam os jogadores, com o aviso cifrado pelo código da sala.
+// O servidor do Lumiar apresenta os jogadores; dois serviços públicos (MQTT) ficam de reforço. O aviso vai sempre cifrado pelo código da sala.
 const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] }, BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[b % 24]).join(''), enc = new TextEncoder(), dec = new TextDecoder();
 const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; }, mstr = s => { const b = enc.encode(s); return cat([b.length >> 8, b.length & 255], b); }, pkt = (h, ...b) => { const d = cat(...b), l = []; let n = d.length; do { let x = n % 128; n = n >> 7; if (n) x |= 128; l.push(x); } while (n); return cat([h], l, d); };
@@ -28,7 +29,15 @@ class Signal { // role: 'h' (dono) ou 'g' (convidado)
   async open() {
     const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('lumiar-rpg-v1'), iterations: 200000 }, await crypto.subtle.importKey('raw', enc.encode(this.code), 'PBKDF2', false, ['deriveBits']), 512));
     this.key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']); this.base = 'lumiar1/' + Array.from(bits.slice(32, 48), b => b.toString(16).padStart(2, '0')).join('') + '/';
-    try { await Promise.any(BROKERS.map((u, i) => this.link(u, i))); } catch { this.close(); throw Error('Sem conexão com o serviço de salas. Confira a internet.'); } return this;
+    try { await Promise.any([...BROKERS.map((u, i) => this.link(u, i)), ...(NUVEM ? [this.casa(BROKERS.length)] : [])]); } catch { this.close(); throw Error('Sem conexão com o serviço de salas. Confira a internet.'); } return this;
+  }
+  casa(i, n = 0) { // ponto de encontro próprio
+    return new Promise((ok, no) => {
+      if (this.bye) return no(); const w = this.ws[i] = new WebSocket(salaEm(this.base.slice(8, -1), this.me)); let hb, cai; w.binaryType = 'arraybuffer'; w.nosso = true; const t = setTimeout(() => { no(); w.close(); }, 12000);
+      w.onopen = () => { clearTimeout(t); w.up = true; n = 0; ok(); let vivo = true; w.bate = () => vivo = true; hb = setInterval(() => { if (!vivo) return w.close(); vivo = false; w.readyState === 1 && w.send('p'); }, 30000); }; w.onerror = () => no();
+      w.onmessage = e => { if (typeof e.data === 'string') return w.bate(); this.read(new Uint8Array(e.data)); };
+      w.onclose = () => { clearTimeout(t); clearInterval(hb); w.up = false; no(); if (!this.bye) setTimeout(() => this.casa(i, n + 1).catch(() => { }), Math.min(60000, 4000 * 2 ** n)); };
+    });
   }
   link(url, i) {
     return new Promise((ok, no) => {
@@ -40,7 +49,7 @@ class Signal { // role: 'h' (dono) ou 'g' (convidado)
     });
   }
   async read(d) { try { const m = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, this.key, d.slice(12)))); if (this.seen.has(m.id)) return; if (this.seen.size > 500) this.seen.clear(); this.seen.add(m.id); this.on && this.on(m); } catch { } }
-  async send(type, dst, sdp) { const iv = crypto.getRandomValues(new Uint8Array(12)), d = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.key, enc.encode(JSON.stringify({ id: rid(12), type, src: this.me, sdp })))), p = pkt(0x30, mstr(this.base + dst), iv, d); for (const w of this.ws) if (w && w.up && w.readyState === 1) w.send(p); }
+  async send(type, dst, sdp, reserva) { const iv = crypto.getRandomValues(new Uint8Array(12)), d = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.key, enc.encode(JSON.stringify({ id: rid(12), type, src: this.me, sdp, reserva })))), p = pkt(0x30, mstr(this.base + dst), iv, d), q = cat([dst.length], enc.encode(dst), iv, d); for (const w of this.ws) if (w && w.up && w.readyState === 1) w.send(w.nosso ? q : p); }
   close() { this.bye = true; for (const w of this.ws) if (w) w.close(); }
 }
 
@@ -54,8 +63,9 @@ export class Host extends Solo {
     if (m.type !== 'OFFER' || typeof m.src !== 'string' || !/^g[A-Z]{10}$/.test(m.src)) return; let p = this.peers.get(m.src); if (p) { if (p.ans) this.sig.send('ANSWER', m.src, p.ans); return; } if (this.peers.size > 8) return;
     const pc = new RTCPeerConnection(ICE); p = { pc, n: 0, win: 0, ev: [] }; this.peers.set(m.src, p); pc.onconnectionstatechange = () => { if (['failed', 'closed'].includes(pc.connectionState)) this.drop(m.src); };
     pc.ondatachannel = e => { const d = p.dc = e.channel; d.onmessage = e => this.msg(m.src, p, e.data); d.onclose = () => this.drop(m.src); }; setTimeout(() => { if (!p.id) this.drop(m.src); }, 25000);
-    await pc.setRemoteDescription(m.sdp); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc); p.ans = pc.localDescription; this.sig.send('ANSWER', m.src, p.ans);
+    if (m.reserva) { const g = await this.gelo(); if (g.length) pc.setConfiguration({ iceServers: [...ICE.iceServers, ...g] }); } await pc.setRemoteDescription(m.sdp); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc); p.ans = pc.localDescription; this.sig.send('ANSWER', m.src, p.ans);
   }
+  gelo() { if (!this.gl || Date.now() - this.glT > 36e5) { this.glT = Date.now(); this.gl = reserva(); } return this.gl; }
   msg(src, p, data) {
     if (typeof data !== 'string' || data.length > 40000) return; const n = Date.now(); if (n - p.win > 1000) { p.win = n; p.n = 0; } if (++p.n > 90) return; let m; try { m = JSON.parse(data); } catch { return; } if (!m || typeof m !== 'object') return;
     if (!p.id) { if (m.k !== 'join') return; if (Object.keys(this.sim.pl).length >= 4) return p.dc.send(JSON.stringify({ k: 'err', m: 'O grupo já tem 4 heróis.' })); const id = 'p' + (++this.seq); if (!this.sim.join(id, m.p)) return p.dc.send(JSON.stringify({ k: 'err', m: 'Herói inválido.' })); p.id = id; p.dc.send(JSON.stringify({ k: 'hi', id, s: this.sim.view(id), pv: this.sim.priv(id) })); }
@@ -72,14 +82,16 @@ export class Host extends Solo {
 const safe = t => JSON.parse(t, (k, v) => typeof v === 'string' ? v.replace(/[<>&"'`]/g, '') : v); // o que vem de fora nunca vira HTML
 export class Guest {
   constructor() { this.ev = []; this.solo = false; this.host = false; }
-  async connect(code, prof) {
-    this.code = code; const sig = this.sig = await new Signal(code, 'g').open(), pc = this.pc = new RTCPeerConnection(ICE), dc = this.dc = pc.createDataChannel('jogo', { ordered: true });
+  // Tenta a ligação direta; se uma das redes bloquear, tenta de novo pelo caminho reserva
+  async connect(code, prof, aviso) { try { return await this.tenta(code, prof); } catch (e) { if (!e.rede) throw e; const g = await reserva(); if (!g.length) throw e; aviso && aviso('A ligação direta não passou. Tentando o caminho reserva...'); return await new Guest().tenta(code, prof, g); } }
+  async tenta(code, prof, gelo) {
+    this.code = code; const sig = this.sig = await new Signal(code, 'g').open(), pc = this.pc = new RTCPeerConnection(gelo ? { iceServers: [...ICE.iceServers, ...gelo] } : ICE), dc = this.dc = pc.createDataChannel('jogo', { ordered: true });
     return new Promise((ok, no) => {
-      let up = false, ans = false, rep; const net = 'Achei a sala, mas uma das redes bloqueou a ligação direta. Tente outra rede.', fail = m => { clearTimeout(t); clearInterval(rep); if (up) { if (!this.bye) { this.bye = true; this.onlost && this.onlost(m); } } else { no(Error(m)); this.close(); } }, t = setTimeout(() => fail(ans ? net : 'Sala não encontrada. Confira o código e se o dono está com o jogo aberto.'), 18000);
-      sig.on = m => { if (m.type === 'ANSWER' && !ans) { ans = true; clearInterval(rep); pc.setRemoteDescription(m.sdp).catch(() => fail('A resposta da sala veio errada. Tente de novo.')); } };
+      let up = false, ans = false, rep, t; const net = 'Achei a sala, mas uma das redes bloqueou a ligação direta. Tente outra rede.', fail = m => { clearTimeout(t); clearInterval(rep); if (up) { if (!this.bye) { this.bye = true; this.onlost && this.onlost(m); } } else { no(Object.assign(Error(m), { rede: ans && m === net })); this.close(); } }; t = setTimeout(() => fail(ans ? net : 'Sala não encontrada. Confira o código e se o dono está com o jogo aberto.'), 18000);
+      sig.on = m => { if (m.type === 'ANSWER' && !ans) { ans = true; clearInterval(rep); if (NUVEM && !gelo) { clearTimeout(t); t = setTimeout(() => fail(net), 9000); } pc.setRemoteDescription(m.sdp).catch(() => fail('A resposta da sala veio errada. Tente de novo.')); } };
       pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') fail(up ? 'A conexão com a sala caiu.' : net); }; dc.onopen = () => dc.send(JSON.stringify({ k: 'join', p: prof })); dc.onclose = () => fail('A conexão com a sala caiu.');
       dc.onmessage = e => { const m = safe(e.data); if (m.k === 'hi') { clearTimeout(t); up = true; this.me = m.id; this.s = m.s; this.pv = m.pv; sig.close(); ok(this); } else if (m.k === 's') { this.s = m.s; if (m.pv) { this.pv = m.pv; this.changed = true; } this.ev.push(...m.ev); if (this.ev.length > 600) this.ev.splice(0, 300); } else if (m.k === 'err') fail(m.m); else if (m.k === 'end') fail('O dono da sala encerrou a partida.'); };
-      pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => gathered(pc)).then(() => { const f = () => sig.send('OFFER', 'h', pc.localDescription); f(); rep = setInterval(f, 4000); }).catch(() => fail('Este navegador não aceita a conexão direta.'));
+      pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => gathered(pc)).then(() => { const f = () => sig.send('OFFER', 'h', pc.localDescription, gelo ? 1 : undefined); f(); rep = setInterval(f, 4000); }).catch(() => fail('Este navegador não aceita a conexão direta.'));
     });
   }
   act(a) { if (this.dc.readyState === 'open') this.dc.send(JSON.stringify({ k: 'a', a })); }

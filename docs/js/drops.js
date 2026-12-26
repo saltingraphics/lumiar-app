@@ -20,7 +20,7 @@ const MD = {
   amuleto(c) { const k = new Kit(); k.tor(.2, .022, '#ffd45e', [0, .4, 0], undefined, 24); k.gem(.13, [c, '#ffffff'], [0, .14, 0], [.85, 1.25, .6]); k.tor(.1, .02, '#ffd45e', [0, .14, 0], undefined, 16); return k.geo(); },
 };
 function model(k, v) {
-  if (k === 'i' && v[0] === 'arma') { const g = new THREE.Group(), o = weaponObj(v[3] || 'espada', v[1]); o.scale.setScalar(.62); o.position.y = .4; o.rotation.z = .5; g.add(o); return g; }
+  if (k === 'i' && v[0] === 'arma') { const g = new THREE.Group(), o = weaponObj(v[3] || 'espada', v[1], v[4] || undefined, v[5]); o.scale.setScalar(.62); o.position.y = .4; o.rotation.z = .5; g.add(o); return g; }
   const key = k === 'i' ? 'i' + v[0] + v[1] : k + (k === 'm' || k === 'q' ? v[0] : k === 'r' ? v : ''); return mesh(memo(key, () => k === 'i' ? MD[v[0]](RAR[v[1]].c) : MD[k](v)), k === 'g' ? TM.metal : TM.base, OL.s || OL.b);
 }
 // Coluna de luz: quanto mais raro, mais alta

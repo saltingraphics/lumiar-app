@@ -46,7 +46,7 @@ Object.assign(RUNES, {
 });
 export const runeCost = k => RUNES[k].pod ? { gold: 260, m: { po: 10, [RUNES[k].m]: 5 } } : { gold: 90, m: { po: 4, [RUNES[k].m]: 4 } };
 export const rndRune = (lv = 1, rnd = Math.random) => { const L = Object.keys(RUNES).filter(k => !!RUNES[k].pod === (rnd() < .14 + lv * .004)); return L.length ? L[rnd() * L.length | 0] : 'garfo'; };
-const NAT = { espada: [0, 0, 0, 0, 0, 0], arco: [1, 1, 0, 0, 1, 1], mago: [1, 0, 0, 0, 0, 1] };
+const NAT = { espada: [0, 0, 0, 0, 0, 0], arco: [1, 1, 0, 0, 1, 1], mago: [1, 0, 0, 0, 0, 1], necro: [1, 0, 0, 0, 0, 1], pist: [1, 0, 0, 0, 0, 1] };
 export const NEU = () => ({ L: [], n: 0, dm: 1, cd: 1, mp: 1, ar: 1, kb: 1, fork: 0, ret: 0, multi: 0, perf: 0, chain: 0, home: 0, eco: 0, expl: 0, shard: 0, trail: 0, el: '', sangue: 0, leech: 0, pj: 0, pow: '', crit: 0, exe: 0, gig: 0, atd: 0, ma: 0 });
 export function mods(v, c) {
   return [0, 1, 2, 3, 4, 5].map(i => { const M = NEU(), it = v.eq[PIECE[i]]; if (c) M.ar *= Math.sqrt(1 + (c.area || 0) / 100); for (const k of (it && it.ru) || []) { const r = RUNES[k]; if (!r) continue; M.L.push(k); M.n++; M.mp *= r.mp; if (r.pod) { if (i < 4) M.pow = k; } else r.f(M); } M.ma = M.sangue ? 0 : Math.max(0, Math.round((M.mp - 1) * 40) / 10); M.nat = M.pow ? RUNES[M.pow].pod.pj ? 1 : 0 : NAT[v.cls][i]; return M; });

@@ -53,6 +53,6 @@ A conta é opcional e pede só apelido e senha. Guarde o código que aparece ao 
 ## Conferir o download
 
 ```
-883a595c5d6c350afac4513a4b7e7f0966d9a862fe456113aae39e595b85a3ea  Lumiar.exe
+c35bd10c543ed193500be17367aaee060bcc5bc50e9ade70ef6ed0332081fbff  Lumiar.exe
 54a872e95f358e3f914525a1f1c5f82aed02b561b68b5463eb66b0050f979f81  Lumiar-Mac.dmg
 ```

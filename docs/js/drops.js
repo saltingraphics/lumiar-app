@@ -2,11 +2,14 @@
 import * as THREE from 'three';
 import { TM, OL, mesh, Kit } from './mats.js';
 import { MATS, RAR } from './data.js';
+// Cor de cada bioma dos pergaminhos
+export const BIC = { campina: '#7fd05a', cerejal: '#ff9ebc', brejo: '#7fa86a', dunas: '#f0b454', neve: '#8fdcff', cinzas: '#ff7a3a', veu: '#b98cff', ruinas: '#9fd4c0' };
 import { RUNES } from './runas.js';
 import { weaponObj } from './chars.js';
 const mm = new Map(), memo = (k, f) => { if (!mm.has(k)) mm.set(k, f()); return mm.get(k); }, S = Math.sin, K = Math.cos;
-export const dropC = (k, v) => k === 'g' ? '#ffd23f' : k === 'm' ? MATS[v[0]].c : k === 'i' ? RAR[v[1]].c : k === 'r' ? RUNES[v].c : '#ff7f8f';
+export const dropC = (k, v) => k === 'g' ? '#ffd23f' : k === 'm' ? MATS[v[0]].c : k === 'i' ? RAR[v[1]].c : k === 'r' ? RUNES[v].c : k === 'q' ? BIC[v[0]] || '#e8d29a' : '#ff7f8f';
 const MD = {
+  q(v) { const c = BIC[v[0]] || '#e8d29a', k = new Kit(); k.box(.36, .5, .03, ['#d9b878', '#fff3d2'], [0, .36, 0], undefined, .01); for (const y of [.09, .63]) { k.cyl(.065, .065, .42, ['#c79a58', '#ffe9ba'], [0, y, 0], [0, 0, 1.571], 12); for (const s of [-1, 1]) k.ball(.055, c, [s * .24, y, 0], undefined, undefined, 10); } for (const s of [-1, 1]) { k.tor(.09, .014, c, [0, .37, s * .02], undefined, 18); k.gem(.05, [c, '#ffffff'], [0, .37, s * .025], [1, 1.3, .4]); } return k.geo(); },
   g() { const k = new Kit(); for (let i = 0; i < 6; i++) k.cyl(.17, .17, .06, ['#d9971e', '#ffe58a'], [i > 3 ? .24 : S(i * 2) * .03, .05 + (i % 4) * .065, i > 3 ? .1 : K(i * 2) * .03], i === 5 ? [.5, 0, .4] : undefined, 14); return k.geo(); },
   m(v) { const c = MATS[v[0]].c, k = new Kit(); k.gem(.2, [c, '#ffffff'], [0, .26, 0], [.8, 1.35, .8], [0, .3, .12]); k.gem(.11, [c, '#ffffff'], [.17, .15, .06], [.8, 1.3, .8], [0, 0, -.5]); k.gem(.1, [c, '#ffffff'], [-.15, .13, .1], [.8, 1.3, .8], [0, 0, .5]); return k.geo(); },
   p() { const k = new Kit(); k.lathe([[.02, 0], [.2, .03], [.24, .16], [.2, .3], [.08, .38], [.08, .48], [.11, .5], [.02, .52]], ['#d8344f', '#ffb3bd'], undefined, undefined, 16); k.cyl(.075, .085, .12, '#a8764a', [0, .55, 0], undefined, 10); k.tor(.09, .02, '#ffd45e', [0, .4, 0], [1.571, 0, 0], 14); return k.geo(); },
@@ -18,7 +21,7 @@ const MD = {
 };
 function model(k, v) {
   if (k === 'i' && v[0] === 'arma') { const g = new THREE.Group(), o = weaponObj(v[3] || 'espada', v[1]); o.scale.setScalar(.62); o.position.y = .4; o.rotation.z = .5; g.add(o); return g; }
-  const key = k === 'i' ? 'i' + v[0] + v[1] : k + (k === 'm' ? v[0] : k === 'r' ? v : ''); return mesh(memo(key, () => k === 'i' ? MD[v[0]](RAR[v[1]].c) : MD[k](v)), k === 'g' ? TM.metal : TM.base, OL.s || OL.b);
+  const key = k === 'i' ? 'i' + v[0] + v[1] : k + (k === 'm' || k === 'q' ? v[0] : k === 'r' ? v : ''); return mesh(memo(key, () => k === 'i' ? MD[v[0]](RAR[v[1]].c) : MD[k](v)), k === 'g' ? TM.metal : TM.base, OL.s || OL.b);
 }
 // Coluna de luz: quanto mais raro, mais alta
 const beamM = () => memo('bm', () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: 2 }));
@@ -27,7 +30,7 @@ const halo = c => memo('h' + c, () => { const g = new THREE.CircleGeometry(.62, 
 export class Drops {
   constructor(sc, fx, gy) { this.sc = sc; this.fx = fx; this.gy = gy; this.on = new Map(); this.fly = []; }
   add([i, k, v, x, z, x0, z0]) {
-    const c = dropC(k, v), g = new THREE.Group(), o = model(k, v), r = k === 'i' ? v[1] : k === 'r' ? RUNES[v].pod ? 3 : 2 : -1, L = new THREE.Mesh(halo(c), beamM()); L.position.y = .06; g.add(o, L); if (r >= 0) { const b = new THREE.Mesh(beam(c, [1.1, 2.2, 3.6, 5.5, 8.5][r]), beamM()); b.renderOrder = 6; g.add(b); L.b = b; b.visible = false; } L.visible = false; this.sc.add(g);
+    const c = dropC(k, v), g = new THREE.Group(), o = model(k, v), r = k === 'i' ? v[1] : k === 'r' ? RUNES[v].pod ? 3 : 2 : k === 'q' ? Math.min(4, 1 + v[2]) : -1, L = new THREE.Mesh(halo(c), beamM()); L.position.y = .06; g.add(o, L); if (r >= 0) { const b = new THREE.Mesh(beam(c, [1.1, 2.2, 3.6, 5.5, 8.5][r]), beamM()); b.renderOrder = 6; g.add(b); L.b = b; b.visible = false; } L.visible = false; this.sc.add(g);
     this.on.set(i, { i, k, v, c, r, g, o, L, x, z, x0, z0, t: 0, a: Math.random() * 6 }); return this.on.get(i);
   }
   tick(dt, list, me) {

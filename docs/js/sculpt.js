@@ -2,13 +2,13 @@
 import { LITE } from './device.js';
 import * as THREE from 'three';
 const C = new THREE.Color(), E = new THREE.Euler(), Q = new THREE.Quaternion();
-function prep(p) {
+export function prep(p) {
   C.set(p.c ?? 0xffffff); const o = { ...p, k: p.k ?? .08, cr: C.r, cg: C.g, cb: C.b };
   if (p.t !== 'c') { o.r = Array.isArray(p.r) ? p.r : [p.r, p.r, p.r]; o.rd = p.rd ?? .02; if (p.q) { Q.setFromEuler(E.set(...p.q)).invert(); const m = new THREE.Matrix4().makeRotationFromQuaternion(Q).elements; o.m = [m[0], m[4], m[8], m[1], m[5], m[9], m[2], m[6], m[10]]; } }
   else { o.rb = p.rb ?? p.ra; o.d = [p.b[0] - p.a[0], p.b[1] - p.a[1], p.b[2] - p.a[2]]; o.l2 = o.d[0] ** 2 + o.d[1] ** 2 + o.d[2] ** 2 || 1e-6; }
   return o;
 }
-function dist(o, x, y, z) {
+export function dist(o, x, y, z) {
   if (o.t === 'c') { const ax = x - o.a[0], ay = y - o.a[1], az = z - o.a[2]; let h = (ax * o.d[0] + ay * o.d[1] + az * o.d[2]) / o.l2; h = h < 0 ? 0 : h > 1 ? 1 : h; const a = ax - o.d[0] * h, b = ay - o.d[1] * h, c = az - o.d[2] * h; return Math.sqrt(a * a + b * b + c * c) - (o.ra + (o.rb - o.ra) * h); }
   let px = x - o.p[0], py = y - o.p[1], pz = z - o.p[2]; if (o.m) { const m = o.m, a = m[0] * px + m[1] * py + m[2] * pz, b = m[3] * px + m[4] * py + m[5] * pz, c = m[6] * px + m[7] * py + m[8] * pz; px = a; py = b; pz = c; }
   const r = o.r;

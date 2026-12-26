@@ -92,7 +92,7 @@ export class Host extends Solo {
     const d = P.canal(src), p = { pc: { close: () => d.close() }, dc: d, ponte: 1, n: 0, win: 0, ev: [] }; this.peers.set(src, p); d.onmessage = e => this.msg(src, p, e.data); d.onclose = () => this.drop(src); setTimeout(() => { if (!p.id) this.drop(src); }, 25000); d.send('{"k":"oi"}');
   }
   msg(src, p, data) {
-    if (typeof data !== 'string' || data.length > 40000) return; const n = Date.now(); if (n - p.win > 1000) { p.win = n; p.n = 0; } if (++p.n > 90) return; let m; try { m = JSON.parse(data); } catch { return; } if (!m || typeof m !== 'object') return;
+    if (typeof data !== 'string' || data.length > 60000) return; const n = Date.now(); if (n - p.win > 1000) { p.win = n; p.n = 0; } if (++p.n > 90) return; let m; try { m = JSON.parse(data); } catch { return; } if (!m || typeof m !== 'object') return;
     if (!p.id) { if (m.k !== 'join') return; if (Object.keys(this.sim.pl).length >= MAXG) return p.dc.send(JSON.stringify({ k: 'err', m: `O grupo já tem ${MAXG} heróis.` })); const id = 'p' + (++this.seq); if (!this.sim.join(id, m.p)) return p.dc.send(JSON.stringify({ k: 'err', m: 'Herói inválido.' })); p.id = id; p.dc.send(JSON.stringify({ k: 'hi', id, s: this.sim.view(id), pv: this.sim.priv(id) })); }
     else if (m.k === 'bye') this.drop(src); else if (m.k === 'a') { try { this.sim.act(p.id, m.a); } catch (e) { console.warn(e); } }
   }

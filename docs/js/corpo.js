@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { toon, Kit, tex } from './mats.js';
 import { sculpt } from './sculpt.js';
-import { SKIN, HAIR, EYES } from './chars.js';
+import { PELE as SKIN, HAIR, EYES } from './chars.js';
 const cl = (c, k) => { const q = {}, x = new THREE.Color(c); x.getHSL(q); return '#' + x.setHSL(q.h, q.s, Math.min(.97, q.l * k + .012)).getHexString(); }; // clareia sem acinzentar
 const S = Math.sin, K = Math.cos, PI = Math.PI, GC = new Map(), memo = (k, f) => { if (!GC.has(k)) GC.set(k, f()); return GC.get(k); }, ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const dk = (c, k) => '#' + new THREE.Color(c).multiplyScalar(k).getHexString(), lt = (c, k) => '#' + new THREE.Color(c).lerp(new THREE.Color('#fff'), k).getHexString();
@@ -80,7 +80,7 @@ export const lacoG = (st, f, c, m) => memo(['lc', st, f, c, m].join(), () => { c
   if (f) { if (st === 2) fita([0, .8, -.47], 1.3); if (st === 4) for (const s of [-1, 1]) anel([s * .43, .69, -.125], .085, [0, 1.57, 0]); if (st === 5) for (const s of [-1, 1]) anel([s * .27, .72, -.08], .13, [1.2, 0, -s * .4]); if (st === 6) fita([.25, -.63, .28], .75); if (st === 7) { n = 1; k.tor(.425, .024, c, [0, .4, -.03], [0, 0, 0], 28, PI); k.gem(.045, m, [0, .83, -.02]); } } else { if (st === 2) anel([0, .86, -.27], .085, [1.1, 0, 0]); if (st === 5) anel([0, .81, -.1], .1, [1.5, 0, 0]); if (st === 6) for (const y of [.02, -.2]) anel([0, y, -.45], .06, [1.57, 0, 0]); }
   return n ? k.geo() : null; });
 // ---------- tronco, membros ----------
-const SAIA = { mago: 1, necro: 1 };
+const SAIA = { mago: 1, necro: 1, reaper: 1 };
 // Mesmo molde de roupa, dois corpos: ele com ombro largo e túnica curta; ela com cintura e saia rodada
 export const corta = (g, f, cls) => { const p = g.attributes.position, calca = cls === 'eng', lg = SAIA[cls]; for (let i = 0; i < p.count; i++) { let y = p.getY(i), k, z; if (f) { k = .93 - .1 * ss(.17, .07, y) * ss(-.03, .05, y) + (calca ? 0 : Math.min(.36, Math.max(0, -y)) * (lg ? .85 : 1.25)); z = k + .02; } else { k = .98 + .17 * ss(.1, .3, y) - ss(0, -.2, y) * (lg ? .12 : .05); z = .99 + .05 * ss(.1, .28, y) - ss(0, -.2, y) * .08; if (y < 0 && !lg && !calca) p.setY(i, y * .74); } p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * z); } g.computeVertexNormals(); return g; };
 // babado da saia dela

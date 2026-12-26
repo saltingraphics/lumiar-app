@@ -1,6 +1,6 @@
 # Lumiar: Crônicas do Véu
 
-Action RPG 3D em visual anime, com 6 classes e a subclasse Bardo, para jogar sozinho ou em grupo de até 5. Versão de teste.
+Action RPG 3D em visual anime, com 6 classes e 3 especializações (Bardo, Malog Hul e Reaper Queen), para jogar sozinho ou em grupo de até 5. Versão de teste.
 
 ![Tela inicial](tela.jpg)
 

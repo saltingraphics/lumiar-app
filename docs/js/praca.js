@@ -1,4 +1,4 @@
-// Praça: todo mundo que entrou na conta se vê andando pelo Reino de Aurélia, conversa e se chama para o grupo.
+// Mundo vivo: todo mundo que entrou na conta se vê andando por Lumiar e Kazemori, conversa e se chama para o grupo.
 // Só presença e conversa passam por aqui. A aventura continua rodando no aparelho de quem joga; se a praça cair, o jogo segue.
 import { NUVEM } from './nuvem.js';
 import { LITE } from './device.js';
@@ -27,10 +27,18 @@ function chega([k, ...a]) {
 // Entre um aviso e outro (4 por segundo) o passo é completado aqui, para ninguém andar aos trancos
 const onde = (p, t) => { const u = Math.min(1, (t - p.t) / 290); return [p.ax + (p.x - p.ax) * u, p.az + (p.z - p.az) * u]; };
 export const fala = m => manda('f', m), gesto = e => manda('g', e ? 1 : 0), pede = id => { pedi = { id, t: agora() }; manda('e', id); }, pedido = id => { const s = pedi.id === id && agora() - pedi.t < 90000; if (s) pedi = {}; return s; }, recusa = id => manda('n', id), procura = v => { praca.busca = v ? 1 : 0; }, chama = (id, cod) => manda('c', id, cod), calado = ap => mudo.has(ap), cala = ap => { mudo.has(ap) ? mudo.delete(ap) : mudo.add(ap); };
-// A cada quadro: conta onde estou (só na cidade, só andando) e o que mudou no meu visual
+// Amigos: marcados com a estrela, guardados neste aparelho. Quem é amigo entra na minha sala sem esperar resposta
+let AM = []; try { AM = JSON.parse(localStorage.getItem('lumiar.amigos') || '[]').filter(a => typeof a === 'string').slice(0, 200); } catch { }
+export const amigo = ap => AM.includes(ap), marca = ap => { AM = amigo(ap) ? AM.filter(a => a !== ap) : [...AM, ap]; try { localStorage.setItem('lumiar.amigos', JSON.stringify(AM)); } catch { } return amigo(ap); };
+// Tem alguém a menos de 100 m? Só então vale mandar 4 passos por segundo; sozinho basta um a cada 1,2 s
+const acomp = me => { for (const p of G.values()) if (p.id !== praca.eu && p.s === 'c' && Math.hypot(p.x - me.x, p.z - me.z) < 100) return true; return false; };
+// A cada quadro: conta onde estou (só no mundo aberto, só andando) e o que mudou no meu visual
 export function tique(me, naCidade, grupo) {
   if (!praca.on) return; const t = agora(), b = praca.busca && grupo < 5 ? 1 : 0, s = (naCidade ? 'c' : 'a') + grupo + b; if (s !== est) { est = s; manda('s', s[0], grupo, b); ult = ''; }
-  if (naCidade && t - t0 > 250) { const m = me.v > .15 ? 1 : 0; if (!ult || Math.hypot(me.x - ux, me.z - uz) > .15 || m !== um) { t0 = t; ux = me.x; uz = me.z; um = m; ult = 1; manda('p', +me.x.toFixed(1), +me.z.toFixed(1), +me.a.toFixed(2), m); } }
+  if (naCidade && t - t0 > 250) { const m = me.v > .15 ? 1 : 0; if (ult && m && um && t - t0 < 1200 && !acomp(me)) return resto(t); if (!ult || Math.hypot(me.x - ux, me.z - uz) > .15 || m !== um) { t0 = t; ux = me.x; uz = me.z; um = m; ult = 1; manda('p', +me.x.toFixed(1), +me.z.toFixed(1), +me.a.toFixed(2), m); } }
+  resto(t);
+}
+function resto(t) {
   if (t - tV > 3000) { tV = t; const v = X.eu(), q = JSON.stringify(v); if (ultV && q !== ultV) manda('v', v); ultV = q; }
 }
 // Quem aparece na tela: os mais perto, chegando um por vez para não travar. No mesmo formato dos heróis do grupo

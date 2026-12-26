@@ -1,5 +1,6 @@
 // Efeitos do Necromante e do Pistoleiro, e os mortos-vivos em cena.
 import * as THREE from 'three';
+import { vulcaoEv, atacaMalog } from './fxvulcao.js'; import { ceifaEv, atacaReaper } from './fxceifa.js';
 import { FX } from './fx.js';
 import { Kit, toon, U } from './mats.js';
 import { EL } from './data.js';
@@ -80,17 +81,17 @@ F.skill = function (cls, i, x, z, a, tx, tz, who) {
   if (i === 1) this.giraMoeda(who); if (i === 3) { fumo(this, x, y + 1.6, z, 5, 1); } if (i === 4) this.meioDia(tx, tz, el);
 };
 const area0 = F.area; F.area = function (k, x, z, r, l, who, el) { return k === 'ossos' ? this.jaula(x, z, r, l, el) : area0.call(this, k, x, z, r, l, who, el); };
-const SKO = ['cast', 'x'], anims = { necro: ['alma', 'ergue', 'jaula', 'ceifa', 'ultN'], pist: ['valsa', 'moeda', 'dina', 'trem', 'ultP'], eng: ['planta', 'drone', 'valvula', 'chama', 'ultE'], bardo: ['bAharpa', 'bAalaude', 'bAflauta', 'bAocarina', 'ultB'] }, sons = { necro: ['alma', 'ergue', 'ossos', 'ceifa'], pist: ['valsa', 'moeda', 'dina', 'apito'], eng: ['joga', 'droneS', 'valvulaS', 'sinaliza'], bardo: ['harpaS', 'alaudeS', 'flautaS', 'ocarinaS'] };
+const SKO = ['cast', 'x'], anims = { necro: ['alma', 'ergue', 'jaula', 'ceifa', 'ultN'], pist: ['valsa', 'moeda', 'dina', 'trem', 'ultP'], eng: ['planta', 'drone', 'valvula', 'chama', 'ultE'], bardo: ['bAharpa', 'bAalaude', 'bAflauta', 'bAocarina', 'ultB'], malog: ['mlJ', 'mlE', 'mlC', 'mlA', 'mlU'], reaper: ['rpD', 'rpE', 'rpS', 'rpC', 'rpG'] }, sons = { necro: ['alma', 'ergue', 'ossos', 'ceifa'], pist: ['valsa', 'moeda', 'dina', 'apito'], eng: ['joga', 'droneS', 'valvulaS', 'sinaliza'], bardo: ['harpaS', 'alaudeS', 'flautaS', 'ocarinaS'], malog: ['peso', 'peso', 'fire', 'fire'], reaper: ['veuS', 'alma', 'ceifa', 'colheS'] };
 export const animDe = (c, i) => anims[c][i], somDe = (c, i) => sons[c][i];
 const V = new THREE.Vector3();
 // Ataque básico das duas classes. a = [id, ângulo, combo, runas, elemento, área]
 export function ataque(h, a, fx, snd, LEVES) {
-  if (h.h.cls === 'eng') return atacaEng(h, a, fx, snd, LEVES); if (h.h.cls === 'bardo') return atacaBardo(h, a, fx, snd, LEVES); const cb = a[2], el = a[4]; if (h.h.cls === 'necro') { h.h.play('nc' + cb); setTimeout(() => { if (!h.h.g.parent) return; h.h.boca(V); const c = cor(el, ALMA); fx.flash(V.x, V.y, V.z, c, 1.4, .16); fx.burst(V.x, V.y, V.z, [c, '#ffffff'], N(8), { v: 2.6, s: .24, k: 0, g: -2, l: .4 }); if (a[3]) fx.runas(a[3], V.x, V.y, V.z, h.a, LEVES); }, 145); snd.play('fatuo'); return; }
+  if (h.h.cls === 'eng') return atacaEng(h, a, fx, snd, LEVES); if (h.h.cls === 'bardo') return atacaBardo(h, a, fx, snd, LEVES); if (h.h.cls === 'malog') return atacaMalog(h, a, fx, snd, LEVES); if (h.h.cls === 'reaper') return atacaReaper(h, a, fx, snd, LEVES); const cb = a[2], el = a[4]; if (h.h.cls === 'necro') { h.h.play('nc' + cb); setTimeout(() => { if (!h.h.g.parent) return; h.h.boca(V); const c = cor(el, ALMA); fx.flash(V.x, V.y, V.z, c, 1.4, .16); fx.burst(V.x, V.y, V.z, [c, '#ffffff'], N(8), { v: 2.6, s: .24, k: 0, g: -2, l: .4 }); if (a[3]) fx.runas(a[3], V.x, V.y, V.z, h.a, LEVES); }, 145); snd.play('fatuo'); return; }
   const w = h.h.tipo || 'pistola'; h.lado = !h.lado; h.h.play(w === 'pistola' ? cb === 2 ? 'tp2' : h.lado ? 'tp0' : 'tp1' : { rifle: 'tr', escopeta: 'te', sniper: 'tn' }[w]); setTimeout(() => { if (!h.h.g.parent) return; for (const e of w === 'pistola' ? cb === 2 ? [0, 1] : [h.lado ? 0 : 1] : [0]) { h.h.boca(V, e); const X = h.x + S(h.a) * .95, Z = h.z + K(h.a) * .95; fx.boca((V.x + X) / 2, Math.max(h.y + .75, V.y), (V.z + Z) / 2, h.a, w, el); } if (a[3] && (w !== 'rifle' || Math.random() < .3)) fx.runas(a[3], h.x + S(h.a), h.y + .95, h.z + K(h.a), h.a, LEVES); if (w === 'escopeta' || w === 'sniper') fx.shake = Math.max(fx.shake, w === 'sniper' ? .22 : .28); }, 55); snd.play({ pistola: 'tiro', rifle: 'rajada', escopeta: 'chumbo', sniper: 'snipe' }[w]);
 }
 // Acontecimentos vindos da simulação. Devolve true quando tratou.
 export function classeEv(e, a, X) {
-  if (engEv(e, a, X) || bardoEv(e, a, X)) return true; const { fx, HS, snd } = X, perto = (k, x, z, g) => { const d = Math.hypot(x - X.me.x, z - X.me.z); if (d < 32) snd.perto(k, d, g); };
+  if (engEv(e, a, X) || bardoEv(e, a, X) || vulcaoEv(e, a, X) || ceifaEv(e, a, X)) return true; const { fx, HS, snd } = X, perto = (k, x, z, g) => { const d = Math.hypot(x - X.me.x, z - X.me.z); if (d < 32) snd.perto(k, d, g); };
   switch (e) {
     case 'ergue': fx.erguer(a[0], a[1], a[2], a[3]); if (a[3] !== 9) setTimeout(() => perto('osso', a[0], a[1], 60), a[3] * 90); return true;
     case 'servocai': fx.servoCai(a[1], a[2], a[3]); perto(a[3] ? 'boom' : 'osso', a[1], a[2]); return true;

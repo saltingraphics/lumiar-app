@@ -13,6 +13,8 @@ export const GRAU = [null, { n: 'Comum', c: '#c9d1d6' }, { n: 'Rara', c: '#62b4f
 export const TAGN = { proj: 'projéteis', area: 'área', dur: 'duração', corte: 'golpes corpo a corpo', cadeia: 'saltos entre alvos', efis: 'dano físico', efogo: 'dano de fogo', egelo: 'dano de gelo', eraio: 'dano de raio', evento: 'dano de vento', eluz: 'dano de luz', ealma: 'dano de alma' };
 const TAG = {
   espada: [['corte', 'area'], ['corte', 'area', 'gira'], ['area', 'dur'], ['area'], ['area'], ['corte', 'area']],
+  malog: [['area'], ['area'], ['area', 'dur'], ['area', 'dur'], ['area'], ['corte', 'area']],
+  reaper: [['corte', 'area'], ['proj'], ['corte', 'area'], ['area', 'dur'], ['area'], ['corte', 'area']],
   arco: [['proj'], ['proj'], ['area', 'dur'], ['area'], ['proj'], ['proj']],
   mago: [['proj', 'area'], ['area'], ['cadeia'], ['area', 'dur'], ['area', 'dur'], ['proj', 'area']],
   necro: [['proj'], ['inv'], ['area', 'dur'], ['area'], ['area', 'dur'], ['proj']],
@@ -119,7 +121,7 @@ export const RUNES = {
 // Metade do golpe troca de elemento: o que já era fica com metade, o resto entra somado
 const meia = (M, el) => { M.dm *= .5; M.ad.push([el, .92]); };
 // ---------- Técnicas: a mesma habilidade, levada mais longe. Só servem na classe e na peça dela ----------
-const INK = { espada: '#ffcf6b', arco: '#7df0b4', mago: '#b79bff', necro: '#b6f26a', pist: '#ffa05c', eng: '#5fd3c4', bardo: '#ff9ed8' }, PO = { espada: 'ferro', arco: 'fibra', mago: 'cristal', necro: 'esporo', pist: 'nucleo', eng: 'ferro', bardo: 'cristal' };
+const INK = { espada: '#ffcf6b', arco: '#7df0b4', mago: '#b79bff', necro: '#b6f26a', pist: '#ffa05c', eng: '#5fd3c4', bardo: '#ff9ed8', malog: '#ff6a2c', reaper: '#7dffa0' }, PO = { espada: 'ferro', arco: 'fibra', mago: 'cristal', necro: 'esporo', pist: 'nucleo', eng: 'ferro', bardo: 'cristal', malog: 'nucleo', reaper: 'esporo' };
 const T = (cls, i, l, n, ic, d, mais, menos, o = {}) => { RUNES[cls + i + l] = { n, c: o.c || INK[cls], ic, g: 'te', t: 3, mp: o.mp || 1.25, d, mais, menos, m: PO[cls], tec: 1, cls, i, tg: o.tg, f: M => { M.va = l; if (o.dm) M.dm *= o.dm; if (o.cd) M.cd *= o.cd; } }; };
 T('espada', 0, 'a', 'Investida Espelhada', 'dash', 'Um reflexo de luz refaz a sua investida logo atrás de você.', ['A investida se repete com 60% da força'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.4 });
 T('espada', 0, 'b', 'Rastro do Sol', 'dash', 'O caminho da investida fica em brasa.', ['O caminho queima por 3 s'], ['Investida com 20% menos dano'], { dm: .8, mp: 1.35 });
@@ -177,11 +179,27 @@ T('bardo', 2, 'a', 'Rei da Manada', 'flauta', 'Em vez de muitos, um só, do tama
 T('bardo', 2, 'b', 'Debandada', 'flauta', 'A manada vem de todos os lados e se encontra no alvo.', ['Javalis de 8 direções', 'Puxa os inimigos para o meio'], ['Cada um causa 15% menos dano'], { dm: .85, mp: 1.4 });
 T('bardo', 3, 'a', 'Metamorfose', 'ocarina', 'Quando a música acaba, as borboletas estouram em pó venenoso.', ['Termina num estouro de 260%'], ['Dura 25% menos'], { mp: 1.4 });
 T('bardo', 3, 'b', 'Revoada', 'ocarina', 'As borboletas também pousam nos amigos.', ['Aliados ganham metade da velocidade e da cura'], ['Você corre 30% menos'], { mp: 1.35 });
+T('malog', 0, 'a', 'Cratera Viva', 'marretaL', 'Onde a marreta cai, a lava fica.', ['Deixa uma cratera de lava por 4 s'], ['Impacto com 15% menos dano'], { dm: .85, mp: 1.35 });
+T('malog', 0, 'b', 'Peso do Mundo', 'marretaL', 'A marreta é tão pesada que tudo escorrega para perto dela.', ['Puxa os inimigos antes do impacto', 'Atordoa por mais tempo'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.3 });
+T('malog', 1, 'a', 'Coroa de Pedra', 'estacas', 'Uma segunda volta de estacas nasce mais longe.', ['Segundo anel, quase o dobro do tamanho'], ['Cada anel causa 25% menos dano'], { dm: .75, mp: 1.4 });
+T('malog', 1, 'b', 'Espinha da Terra', 'estacas', 'As estacas correm em linha, uma atrás da outra.', ['Cinco estacas em linha à sua frente'], ['Não protege as suas costas'], { mp: 1.3 });
+T('malog', 2, 'a', 'Casca Instável', 'couraca', 'Quando a couraça acaba, ela vai pelos ares.', ['Explode ao acabar por 260% do ataque'], ['Escudo 20% menor'], { mp: 1.3 });
+T('malog', 2, 'b', 'Irmãos de Forja', 'couraca', 'A lava também cobre quem luta ao seu lado.', ['Aliados perto ganham 60% do escudo'], ['O seu escudo é 20% menor'], { mp: 1.4 });
+T('malog', 3, 'a', 'Gêiseres', 'anelF', 'O chão não aguenta e cospe lava para cima.', ['A cada 2 s, três gêiseres estouram sob os inimigos'], ['Anel com 25% menos dano'], { dm: .75, mp: 1.4 });
+T('malog', 3, 'b', 'Boca do Vulcão', 'anelF', 'O círculo fica onde você o abriu, bem maior.', ['Área 40% maior'], ['O círculo não acompanha você'], { mp: 1.2 });
+T('reaper', 0, 'a', 'Sombra Atrasada', 'veuC', 'A sua sombra repete o corte logo depois.', ['O corte se repete com 60% da força'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.4 });
+T('reaper', 0, 'b', 'Rastro Podre', 'veuC', 'O caminho por onde você passou apodrece.', ['O caminho envenena por 3 s'], ['Corte com 20% menos dano'], { dm: .8, mp: 1.35 });
+T('reaper', 1, 'a', 'Ciranda', 'enxame', 'As almas giram em volta de você antes de sumir.', ['As almas orbitam e ferem quem chega perto'], ['Elas não perseguem'], { mp: 1.3 });
+T('reaper', 1, 'b', 'Almas Gordas', 'enxame', 'Metade das almas, o dobro da fome.', ['Cada alma causa 130% mais dano e atravessa um inimigo'], ['Metade das almas'], { mp: 1.35 });
+T('reaper', 2, 'a', 'Dupla Sentença', 'sentenca', 'A foice volta pelo mesmo caminho.', ['Um segundo corte com 60% da força'], ['Recarga 15% maior'], { cd: 1.15, mp: 1.4 });
+T('reaper', 2, 'b', 'Lua Cheia', 'sentenca', 'O corte dá a volta inteira.', ['Acerta em todas as direções'], ['20% menos dano'], { dm: .8, mp: 1.3 });
+T('reaper', 3, 'a', 'Última Safra', 'colheita', 'No fim, as mãos puxam tudo para o centro e estouram.', ['Termina puxando e causando 240%'], ['Cura 30% menor'], { mp: 1.4 });
+T('reaper', 3, 'b', 'Jardim que Anda', 'colheita', 'As mãos seguem os seus passos.', ['A área acompanha você'], ['Área 15% menor'], { mp: 1.35 });
 // Runas de Poder das versões antigas viram Técnicas da classe
 const VELHAS = { pLanca: '0a', pOrbe: '2a', pLaminas: '2b', pTotem: '1a', pPasso: '3a', pTornado: '1a' }, SLI = { elmo: 0, peito: 1, botas: 2, amuleto: 3 };
 export const troca = (k, cls, sl) => VELHAS[k] ? cls + (sl in SLI ? SLI[sl] : VELHAS[k][0]) + VELHAS[k][1] : k;
 // ---------- onde cada runa entra ----------
-const BASEL = { mago: ['efogo', 'egelo', 'eraio'], necro: ['ealma'], bardo: ['eluz'] }, base = (cls, i) => [...TAG[cls][i], ...(i < 5 ? ['e' + CLS[cls].sk[i].el] : BASEL[cls] || ['efis'])];
+const BASEL = { mago: ['efogo', 'egelo', 'eraio'], necro: ['ealma'], bardo: ['eluz'], malog: ['efogo'] }, base = (cls, i) => [...TAG[cls][i], ...(i < 5 ? ['e' + CLS[cls].sk[i].el] : BASEL[cls] || ['efis'])];
 const pede = (r, tg, i) => (!r.rq || r.rq.some(q => tg.includes(q))) && !(r.nao && r.nao.some(q => tg.includes(q))) && !(r.atk === 0 && i === 5);
 export const tagsDe = (cls, i, ru = []) => { const t = base(cls, i); for (const k of ru) { const r = RUNES[k]; if (r && r.tg && (r.tec ? r.i === i : pede(r, base(cls, i), i))) t.push(r.tg); } return t; };
 export const serve = (k, cls, i, ru = []) => { const r = RUNES[k]; return !!r && (r.tec ? r.cls === cls && r.i === i : pede(r, tagsDe(cls, i, ru), i)); };

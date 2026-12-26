@@ -9,5 +9,4 @@ export async function chama(acao, corpo, { keep, ms = 15000 } = {}) {
   let r; try { r = await fetch(NUVEM + '/v1/' + acao, { method: 'POST', credentials: 'omit', keepalive: !!keep, headers: { 'content-type': 'text/plain' }, body: JSON.stringify(corpo || {}), signal: AbortSignal.timeout(ms) }); } catch { throw Object.assign(Error('Sem conexão com o servidor.'), { s: 0 }); }
   const o = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(o.erro || 'O servidor não respondeu direito. Tente de novo.'), { s: r.status, o }); return o;
 }
-export const salaEm = (tema, eu) => NUVEM.replace(/^http/, 'ws') + '/v1/sala/' + tema + '?eu=' + eu;
-export const reserva = async () => { if (!NUVEM) return []; try { return (await chama('reserva', {}, { ms: 6000 })).gelo || []; } catch { return []; } };
+export const portaEm = (tipo, tema, eu) => NUVEM.replace(/^http/, 'ws') + '/v1/' + tipo + '/' + tema + '?eu=' + eu;

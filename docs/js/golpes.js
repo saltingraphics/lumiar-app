@@ -2,6 +2,26 @@
 // w prepara · s golpeia · r recupera · p pose · t tipo · R alcance · mn distância mínima · d dano · cd espera
 const G = (p, t, w, s, r, R, d, o = {}) => ({ p, t, w, s, r, R, d, cd: 2.5, ...o });
 export const MV = {
+  // yokais
+  jato: G('tiro', 'tiro', .6, .2, .5, 10, .95, { n: 1, sp: 14, pr: 'veneno', cd: 2.6 }),
+  sumo: G('avanca', 'bote', .6, .3, .6, 5.5, 1.2, { L: 4.6, kb: 1.4, cd: 4 }),
+  pirueta: G('gira', 'gira', .55, .9, .7, 3.2, .5, { ar: 1.7, v: 5, cd: 6 }),
+  brasa: G('urra', 'sopro', .6, .8, .6, 4.4, .42, { an: .55, L: 4.8, el: 'fogo', cd: 4 }),
+  fatuo: G('uivo', 'tiro', .75, .2, .6, 11, .8, { n: 3, sp: 8.5, an: .4, pr: 'fogo', cd: 4.5 }),
+  foice: G('pata', 'cone', .35, .16, .35, 2.4, .8, { an: 1.4, cb: 3, cd: 2.2 }),
+  vendaval: G('pata', 'leque', .7, .3, .6, 11, .9, { n: 3, an: .3, sp: 14, pr: 'lamina', cd: 5 }),
+  lufada: G('corte', 'leque', .75, .3, .6, 12, .95, { n: 5, an: .24, sp: 12, pr: 'lamina', cd: 5.5 }),
+  kanabo: G('clava', 'circ', .9, .25, .8, 3.4, 1.5, { ar: 2.5, off: 1.8, kb: 1.2, cr: 1, cd: 2.6 }),
+  teia: G('pata', 'alvo', .7, .35, .6, 12, 1.1, { ar: 2.2, tm: .9, n: 2, el: 'veneno', cd: 5 }),
+  lamento: G('conjura', 'tiro', .8, .3, .6, 11, .85, { n: 5, sp: 7.5, an: .32, pr: 'sombra', cd: 5 }),
+  iai: G('avanca', 'bote', .7, .18, .5, 7, 1.4, { mn: 2, L: 6.4, cd: 5.5 }),
+  atropela: G('avanca', 'carga', .7, .8, .8, 12, 1.2, { mn: 3, L: 11, v: 14, W: 1.1, kb: 1, cd: 5 }),
+  nevasca: G('invoca', 'chuva', .9, .5, .8, 18, 1, { n: 6, ar: 1.7, tm: 1, pr: 'pedra', cd: 8 }),
+  casulo: G('pata', 'raios', 1, 1.4, .8, 20, 1.1, { n: 7, ar: 1.9, tm: .85, cd: 10 }),
+  trovoada: G('uivo', 'raios', .9, 1.5, .8, 24, 1.15, { n: 9, ar: 1.8, tm: .8, cd: 9 }),
+  mao: G('esmaga', 'circ', 1.1, .3, .9, 7, 1.7, { ar: 4.2, off: 3.6, kb: 1.3, cr: 1, cd: 3.2 }),
+  oito: G('uivo', 'leque', 1, .6, .8, 30, 1, { n: 8, an: .3, sp: 11, pr: 'fogo', cd: 6 }),
+  veneno8: G('uivo', 'leque', .9, .5, .8, 30, .9, { n: 8, an: .785, sp: 9, pr: 'veneno', cd: 7 }),
   corte: G('corte', 'cone', .5, .22, .5, 2.2, 1, { an: 1.1, cd: 1.4 }),
   avanco: G('avanca', 'bote', .55, .3, .6, 6, 1.15, { mn: 2.6, L: 4.6, cd: 5 }),
   flecha: G('tiro', 'tiro', .8, .18, .5, 11, 1, { n: 1, sp: 15, pr: 'flecha', cd: 1.8 }),

@@ -18,7 +18,8 @@ export const init = async f => {
   await religar();
 };
 async function religar() { const t = tk(); if (!t || !conta) return; try { const o = await chama('eu', { t }); if (tk() === t && !jogando) enter(o); else online = true; } catch (e) { if (e.s === 401 && tk() === t) { esquecer(); online = true; onConf('', e.message); } else online = false; } }
-let jogando = false; export const emJogo = v => { jogando = v; if (!v && conta && !online) religar().then(() => onConf(null)); };
+let jogando = false; export const passe = () => conta ? tk() || '' : ''; // sessão, para entrar na praça
+export const emJogo = v => { jogando = v; if (!v && conta && !online) religar().then(() => onConf(null)); };
 const senhaOk = s => { if (s.length < 8 || s.length > 200) throw Error('A senha precisa ter 8 letras ou mais.'); if (/^(.)\1*$/.test(s) || ['12345678', '123456789', '1234567890', 'password', 'senha123', 'qwertyui', 'lumiar123'].includes(s.toLowerCase())) throw Error('Essa senha é muito fácil de adivinhar.'); return s; };
 const nomeOk = s => { if (chaveDe(s).length < 3) throw Error('Use de 3 a 16 letras ou números no apelido.'); return s; };
 export const criar = async (apelido, senha) => { nomeOk(apelido); if (chaveDe(senha) === chaveDe(apelido)) throw Error('A senha não pode ser o apelido.'); const o = await chama('criar', { apelido, d: await provaDe(apelido, senhaOk(senha)) }); enter(o, o.t); return o.codigo; };

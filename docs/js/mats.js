@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from './vendor-rbox.js';
 import { mergeGeometries } from './vendor-bgu.js';
-export const U = { time: { value: 0 }, sun: { value: new THREE.Vector3(.5, .8, .3) }, sunC: { value: new THREE.Color(1, 1, 1) }, amb: { value: new THREE.Color(.5, .6, .8) }, rim: { value: new THREE.Color(1, 1, 1) }, hero: { value: new THREE.Vector3() }, heroV: { value: new THREE.Vector3(0, 0, -20) }, night: { value: 0 }, wet: { value: 0 }, mask: { value: null }, bio: { value: null }, tread: { value: null } };
+export const U = { time: { value: 0 }, sun: { value: new THREE.Vector3(.5, .8, .3) }, sunC: { value: new THREE.Color(1, 1, 1) }, amb: { value: new THREE.Color(.5, .6, .8) }, rim: { value: new THREE.Color(1, 1, 1) }, hero: { value: new THREE.Vector3() }, heroV: { value: new THREE.Vector3(0, 0, -20) }, night: { value: 0 }, wet: { value: 0 }, mask: { value: null }, bio: { value: null }, tread: { value: null }, mapa: { value: new THREE.Vector4(0, 0, 1 / 764, 0) } }; // mapa: onde fica e que tamanho tem o mundo desenhado agora
 const gd = new Uint8Array(128); for (let i = 0; i < 128; i++) { let t = (i / 127 - .49) / .09; t = Math.max(0, Math.min(1, t)); t = t * t * (3 - 2 * t); let b = Math.max(0, Math.min(1, (i / 127 - .8) / .15)); gd[i] = 255 * (t * .86 + b * .14); }
 export const GRAD = new THREE.DataTexture(gd, 128, 1, THREE.RedFormat); GRAD.minFilter = GRAD.magFilter = THREE.LinearFilter; GRAD.needsUpdate = true;
 export const SEE = `{float SR=3.6;vec3 fv=-vViewPosition;float dz=fv.z-uHV.z;if(dz>1.2){vec2 q=fv.xy/fv.z*uHV.z-uHV.xy-vec2(0.,.4);float f=smoothstep(SR,SR*.47,length(q))*smoothstep(1.2,2.6,dz);if(f*.86>fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583)))))discard;}}`;

@@ -1,9 +1,13 @@
 // O mundo acontece sozinho: histórias da estrada, encontros de surpresa, chuva. Roda junto com a simulação.
 import { QUESTS, EVT, MOBS, mkItem } from './data.js';
 import { rndRune } from './runas.js';
+import { TRILHAS, passo, naHora } from './missoes.js';
+import { DEFK, EVTK, LOCALK, PUBK } from './eventoskz.js';
+import { noKaze } from './kaze.js';
+Object.assign(EVT, EVTK);
 import { H, WATER, POI, SPOT, SEALS, FARMS, SAFE, R_WORLD, solve, zoneAt, seaAt, ZLV } from './terrain.js';
 const hyp = Math.hypot, S = Math.sin, C = Math.cos, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], r2 = v => Math.round(v * 100) / 100;
-const LOCAL = { campina: ['verde', 'verde', 'azul'], sonho: ['verde', 'azul'], toca: ['verde', 'azul'], lago: ['azul', 'azul', 'verde'], bosque: ['cogu', 'cogu', 'azul'], ruinas: ['pedra', 'raio', 'raio'], brasas: ['fogo', 'fogo', 'raio'], campos: ['verde', 'verde', 'azul'], cerejal: ['petala', 'petala', 'verde'], costa: ['concha', 'azul', 'concha'], brejo: ['lodo', 'lodo', 'cogu'], dunas: ['areia', 'areia', 'raio'], neve: ['floco', 'floco', 'javneve'], cinzas: ['magma', 'magma', 'obsid'], veu: ['sombra', 'eco', 'sombra'] };
+const LOCAL = { campina: ['verde', 'verde', 'azul'], sonho: ['verde', 'azul'], toca: ['verde', 'azul'], lago: ['azul', 'azul', 'verde'], bosque: ['cogu', 'cogu', 'azul'], ruinas: ['pedra', 'raio', 'raio'], brasas: ['fogo', 'fogo', 'raio'], campos: ['verde', 'verde', 'azul'], cerejal: ['petala', 'petala', 'verde'], costa: ['concha', 'azul', 'concha'], brejo: ['lodo', 'lodo', 'cogu'], dunas: ['areia', 'areia', 'raio'], neve: ['floco', 'floco', 'javneve'], cinzas: ['magma', 'magma', 'obsid'], veu: ['sombra', 'eco', 'sombra'], ...LOCALK };
 // Nome das feras das caçadas: começo e fim sorteados
 const FERA = [['Barriga', 'Dente', 'Olho', 'Pé', 'Sombra', 'Goela'], ['de Trovão', 'de Panela', 'Torto', 'da Meia-Noite', 'sem Dono', 'de Mel', 'da Velha Ponte']];
 // Eventos que aparecem no minimapa de longe: tipo, peso
@@ -22,7 +26,7 @@ export class Eventos {
   ring(e, k, n, R, o) { const L = Array.isArray(k) ? k : [k], a0 = rnd(0, 6); for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283; this.mob(e, L[i % L.length], e.x + S(a) * R, e.z + C(a) * R, o); } }
   after(e, d, f) { this.s.at(d, () => { if (this.L.includes(e)) f(); }); }
   stage(e, st, tx) { e.st = st; e.t = 0; if (tx) e.tx = tx; }
-  start(k, x, z, o = {}) { const e = { id: this.uid++, k, x, z, st: 0, t: 0, age: 0, n: 0, tx: '', pg: -1, lf: 0, ac: [], R: 5, lv: this.lv(x, z), ...o }; this.L.push(e); DEF[k].start(this, e); if (e.pub) { for (const p of this.near(x, z, 175)) this.s.tell(p, 'evp', k, EVT[k], e.tx, r2(x), r2(z)); } else if (!o.quiet) for (const p of this.near(x, z, 45)) this.s.tell(p, 'evt', k, EVT[k], e.tx); return e; }
+  start(k, x, z, o = {}) { const e = { id: this.uid++, k, x, z, st: 0, t: 0, age: 0, n: 0, tx: '', pg: -1, lf: 0, ac: [], R: 5, lv: this.lv(x, z), zn: zoneAt(x, z), ...o }; this.L.push(e); DEF[k].start(this, e); if (e.pub) { for (const p of this.near(x, z, 175)) this.s.tell(p, 'evp', k, EVT[k], e.tx, r2(x), r2(z)); } else if (!o.quiet) for (const p of this.near(x, z, 45)) this.s.tell(p, 'evt', k, EVT[k], e.tx); return e; }
   end(e, w) { // w: prêmio, ou texto de como terminou
     if (!this.L.includes(e)) return; this.L = this.L.filter(q => q !== e); for (const m of this.mobs(e)) { if (w && m.keep && !m.d.calm) { m.ev = null; m.keep = 0; m.ag = -99; m.fade = this.s.t + 25; } else { m.ev = null; m.keep = 0; m.fade = this.s.t + 40; } m.prey = null; }
     if (!w || w.no) { if (w) for (const p of this.near(e.x, e.z, 60)) this.s.tell(p, 'evf', e.k, w.no); return; }
@@ -36,6 +40,7 @@ export class Eventos {
   // ---------- passo ----------
   tick(dt) {
     const s = this.s, T = s.t, P = Object.values(s.pl); for (const p of P) { const Q = QUESTS[p.v.qi]; if (Q && Q.t === 'evt' && !p.down && !this.L.some(e => e.k === Q.k) && T > (p.evT || 0)) { const c = SPOT[Q.k]; if (hyp(p.x - c.x, p.z - c.z) < 42) { p.evT = T + 6; this.start(Q.k, c.x, c.z, { story: 1, quiet: 1 }); } } }
+    for (const p of P) if (noKaze(p.x) && !p.down && T > (p.evT || 0)) for (const id in TRILHAS) { const q = passo(p.v, id); if (q && q.t === 'evt' && naHora(q, 0, s.day) && !this.L.some(e => e.k === q.k) && hyp(p.x - q.em.x, p.z - q.em.z) < 42) { p.evT = T + 6; this.start(q.k, q.em.x, q.em.z, { story: 1, quiet: 1 }); } }
     for (const e of [...this.L]) { e.t += dt; e.age += dt; for (const a of e.ac) if (a.go) { const dx = a.go[0] - a.x, dz = a.go[1] - a.z, d = hyp(dx, dz); if (d < .25) { a.go = null; a.m = 0; } else { const v = Math.min(d, a.sp * dt); a.x += dx / d * v; a.z += dz / d * v; a.a = Math.atan2(dx, dz); a.m = 1; if (!a.thru) solve(a, .35); } } if (e.pub && !e.on) { if (this.near(e.x, e.z, 46).length) { e.on = 1; e.age = 0; e.t = 0; } else { if (e.age > 240) this.end(e); continue; } } DEF[e.k].tick(this, e, dt); if (this.L.includes(e) && !this.near(e.x, e.z, e.story ? 90 : e.pub ? 85 : 62).length && e.age > 8 && !Object.values(s.pl).some(p => p.down && hyp(p.x - e.x, p.z - e.z) < 60)) this.end(e); }
     for (const m of s.mb.values()) if (m.fade && T > m.fade && !this.near(m.x, m.z, 16).length) s.mb.delete(m.i);
     if ((this.wt -= dt) < 0) { this.wx = this.wx ? 0 : 1; this.wt = this.wx ? rnd(55, 95) : rnd(240, 420); s.emit('chuva', this.wx); }
@@ -44,13 +49,14 @@ export class Eventos {
   }
   died(m) { const e = m.ev; if (!e || !this.L.includes(e)) return; e.n--; const f = DEF[e.k].died; if (f) f(this, e, m); }
   // Chão bom para um evento: seco, plano, sem obstáculo e fora de área segura
-  spot(x, z, r = 2.5) { const q = solve({ x, z }, r); return !(hyp(q.x - x, q.z - z) > .4 || hyp(x, z) > R_WORLD - 14 || H(x, z) < WATER + .5 || seaAt(x, z) > .05 || [...SAFE, 'arena'].includes(zoneAt(x, z)) || Math.abs(H(x + 3, z) - H(x - 3, z)) + Math.abs(H(x, z + 3) - H(x, z - 3)) > 3.4); }
+  spot(x, z, r = 2.5) { const q = solve({ x, z }, r); return !(hyp(q.x - x, q.z - z) > .4 || (!noKaze(x) && hyp(x, z) > R_WORLD - 14) || H(x, z) < WATER + .5 || seaAt(x, z) > .05 || [...SAFE, 'arena'].includes(zoneAt(x, z)) || Math.abs(H(x + 3, z) - H(x - 3, z)) + Math.abs(H(x, z + 3) - H(x, z - 3)) > 3.4); }
   publico(p) {
-    const clear = (x, z) => !this.L.some(e => hyp(e.x - x, e.z - z) < 40) && !Object.values(SPOT).some(q => q !== SPOT.horta && hyp(q.x - x, q.z - z) < 18), okLv = (x, z) => (ZLV[zoneAt(x, z)] || [1])[0] <= p.v.lv + 3, w = { ...PUB }; delete w[this.lastP]; if (w.invasao && !FARMS.some(f => clear(f.x, f.z) && okLv(f.x, f.z) && hyp(f.x - p.x, f.z - p.z) < 150)) delete w.invasao; let t = Object.values(w).reduce((a, b) => a + b, 0) * Math.random(), k; for (k in w) if ((t -= w[k]) <= 0) break;
+    const clear = (x, z) => !this.L.some(e => hyp(e.x - x, e.z - z) < 40) && !Object.values(SPOT).some(q => q !== SPOT.horta && hyp(q.x - x, q.z - z) < 18), okLv = (x, z) => (ZLV[zoneAt(x, z)] || [1])[0] <= p.v.lv + 3, w = noKaze(p.x) ? { ...PUBK } : { ...PUB }, noite = this.s.day > .77 || this.s.day < .23; delete w[this.lastP]; if (!noite) { delete w.desfile; delete w.ponte; } if (w.invasao && !FARMS.some(f => clear(f.x, f.z) && okLv(f.x, f.z) && hyp(f.x - p.x, f.z - p.z) < 150)) delete w.invasao; let t = Object.values(w).reduce((a, b) => a + b, 0) * Math.random(), k; for (k in w) if ((t -= w[k]) <= 0) break;
     if (k === 'invasao') { const f = pick(FARMS.filter(f => clear(f.x, f.z) && okLv(f.x, f.z) && hyp(f.x - p.x, f.z - p.z) < 150)); this.lastP = k; this.start(k, f.x, f.z, { pub: 1, f }); return true; }
     for (let i = 0; i < 24; i++) { const a = rnd(0, 6.283), d = rnd(45, 95), x = p.x + S(a) * d, z = p.z + C(a) * d; if (!this.spot(x, z) || !clear(x, z) || !okLv(x, z)) continue; this.lastP = k; this.start(k, x, z, { pub: 1 }); return true; } return false;
   }
   random(p) {
+    if (noKaze(p.x)) return false;
     const s = this.s, v = p.v, z0 = zoneAt(p.x, p.z), w = { ladrao: v.gold > 25 ? 1 : 0, tibo: v.mem.tibo ? .5 : 1.4, estouro: ['campina', 'toca', 'sonho', 'campos'].includes(z0) ? 1.1 : 0, disputa: ['campina', 'toca', 'sonho', 'lago', 'campos'].includes(z0) ? 1.1 : 0, macas: v.mem.teo && !v.mem.macas && ['campina', 'toca', 'sonho'].includes(z0) ? 2 : 0 }; delete w[this.last]; let t = Object.values(w).reduce((a, b) => a + b, 0) * Math.random(), k; for (k in w) if ((t -= w[k]) <= 0) break;
     for (let i = 0; i < 14; i++) { const a = p.a + rnd(-1, 1) * (.5 + i * .18), d = k === 'ladrao' ? 4 : rnd(13, 19), x = p.x + S(a) * d, z = p.z + C(a) * d, ok = this.spot(x, z); if (!ok) continue; this.last = k; this.start(k, x, z, { by: p.i }); return true; } return false;
   }
@@ -146,4 +152,4 @@ const DEF = {
     died(E, e) { if (e.fg && e.n <= 0) E.end(e, { xp: 45, gold: 20, mem: 'macas', tx: 'Téo desceu. As maçãs amassaram' }); },
   },
 };
-DEF.horta = DEF.invasao;
+DEF.horta = DEF.invasao; Object.assign(DEF, DEFK);

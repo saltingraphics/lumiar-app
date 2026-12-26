@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { MOBS } from './data.js';
 import { Build, Quad, Bipede, Serpe, memo, S, K, cl, mix, ss, PQ } from './rig.js';
 import { perna, carnePerna, pernas4, olho } from './montarias.js';
-import { MV } from './golpes.js'; import { automato, libelula, chaleira, valvula, titan, gira } from './automatos.js';
+import { MV } from './golpes.js'; import { automato, libelula, chaleira, valvula, titan, gira } from './automatos.js'; import { YK, usa, anima } from './yokais.js';
 const c = (j, a, b, ra, rb, c, k = .06, s) => ({ t: 'c', j, a, b, ra, rb, c, k, s }), e = (j, p, r, c, k = .1, s, q) => ({ j, p, r, c, k, s, q }), h = o => ({ ...o, hard: 1 }), sub = o => ({ ...o, sub: 1 });
 const PB2 = [{ n: 'a', p: [0, 0, 0] }, { n: 'b', p: [.5, .5, .5] }];
 // esqueleto humanoide padrão: q quadril, p peito, n cabeça, sx/sy ombro, co cotovelo, mo mão, px perna
@@ -122,6 +122,7 @@ function cavaleiro(tp) {
   return b;
 }
 const EM = { esq_g: ['b', () => esq('gue'), 1.02], esq_a: ['b', () => esq('arq'), 1.02], mago: ['b', () => vulto('mago'), 1.12], espec: ['b', () => vulto('espec'), 1.05], troll: ['b', () => troll(), 1.12], trolg: ['b', () => troll('gelo'), 1.18], golem: ['b', () => golem(), 1.08], golmag: ['b', () => golem('magma'), 1.14], cobra: ['s', () => cobra(), 1.15], naja: ['s', () => cobra('naja'), 1.3], lobo: ['q', () => lobo(), 1.12], lobso: ['q', () => lobo('sombra'), 1.2], quim: ['q', () => quimera(), 1.12], cavo: ['b', () => cavaleiro(), 1.18], quimam: ['q', () => quimera('ambar'), 2], skarn: ['b', () => troll('rei'), 1.95], colosso: ['b', () => golem('colosso'), 2.15], auberon: ['b', () => cavaleiro('rei'), 2.1], auto: ['b', () => automato(homem), 1.2], dron: ['b', () => libelula(homem), 1.1], chal: ['b', () => chaleira(homem), 1.15], valv: ['b', () => valvula(homem), 1.05], titan: ['b', () => titan(homem), 2.15] };
+usa(homem); Object.assign(EM, YK);
 export const TEM = k => !!EM[k], preparar = k => memo('mo' + k, () => EM[k][1]().pronto());
 const AQ = { // golpes de bicho de quatro patas: [preparação, golpe]
   morde: [{ px: -.05, y: -.08, nx: -.35, jaw: .5, z: -.12 }, { px: .1, nx: .5, jaw: 0, z: .35, hx2: .2 }], pata: [{ px: -.38, y: .06, z: -.12, nx: .25, jaw: .4, pt: 1 }, { px: .16, y: -.06, z: .3, nx: -.1, jaw: .8, pt: 2 }], pulo: [{ px: .1, y: -.2, z: -.2, cx: .2, nx: -.2, jaw: .2 }, { px: -.22, y: .1, z: .1, jaw: 1, asa: 1, voo: 1 }], sopro: [{ px: -.16, nx: -.55, jaw: .35, z: -.15, asa: .4 }, { px: .06, nx: .22, jaw: 1.05, z: .1, asa: .5 }], uivo: [{ px: -.05, nx: .3, y: -.06 }, { px: -.14, nx: -1.0, hx2: -.35, jaw: .7, y: .03, asa: .6 }], rabo: [{ py: -.6, y: -.08, ty: -.5 }, { py: 5.7, y: -.05, ty: 1, jaw: .6 }],
@@ -131,7 +132,7 @@ const Extra = B => class extends B {
   antes(dt, st, a) { this.born = Math.min(1, this.born + dt * 2.2); if (st !== this.st) { this.st = st; this.tt = 0; } this.tt += dt; const e = this.born, n = e < 1 ? 1 - Math.pow(1 - e, 3) + S(e * PI) * .12 : 1; this.s.scale.setScalar(this.k0 * Math.max(.05, n)); const g = this.g.rotation.y, tr = Math.atan2(S(g - this.pa), K(g - this.pa)) / Math.max(dt, .004); this.pa = g; this.trs = (this.trs || 0) + (cl(tr, -8, 8) - (this.trs || 0)) * Math.min(1, dt * 9); return this.trs; }
 };
 const PI = Math.PI;
-class MB extends Extra(Bipede) { tick(dt, st, fl, v, o = {}) { const tr = this.antes(dt, st); if (fl & 4) { v = 0; } this.corpo(dt, v, fl & 4 ? 0 : st, { tr, mv: o.mv }); if (fl & 4) { this.b.head.rotation.z += S(this.t * 5) * .3; this.b.chest.rotation.z += S(this.t * 5 + 1) * .12; } if (o.vira) this.s.rotation.y = 0; if (this.d.n && /^(auto|dron|chal|valv|titan)$/.test(this.kk)) gira(this, dt, fl & 4 ? 0 : st, o.mv); this.luz(dt, st, fl); } }
+class MB extends Extra(Bipede) { tick(dt, st, fl, v, o = {}) { const tr = this.antes(dt, st); if (fl & 4) { v = 0; } this.corpo(dt, v, fl & 4 ? 0 : st, { tr, mv: o.mv }); if (fl & 4) { this.b.head.rotation.z += S(this.t * 5) * .3; this.b.chest.rotation.z += S(this.t * 5 + 1) * .12; } if (o.vira) this.s.rotation.y = 0; if (this.d.n && /^(auto|dron|chal|valv|titan)$/.test(this.kk)) gira(this, dt, fl & 4 ? 0 : st, o.mv); if (this.kk === 'wanyu' || this.kk === 'orochi') anima(this, dt, fl & 4 ? 0 : st, v); this.luz(dt, st, fl); } }
 class MS extends Extra(Serpe) { tick(dt, st, fl, v, o = {}) { const tr = this.antes(dt, st); this.corpo(dt, v, fl & 4 ? 0 : st, { tr, mv: o.mv }); if (fl & 4) this.b.head.rotation.z += S(this.t * 5) * .4; this.luz(dt, st, fl); } }
 class MQ extends Extra(Quad) {
   tick(dt, st, fl, v, o = {}) { const tr = this.antes(dt, st), M = MV[o.mv] || {}, P = AQ[M.p] || AQ[this.dd.golpe] || AQ.morde; let A = {}, foot = null; if (fl & 4) st = 0; if (st === 2) { const u = ss(0, .6, this.tt / (M.w || .5)); for (const k in P[0]) A[k] = P[0][k] * u; } else if (st === 3) A = { ...P[1] }; else if (st === 4) { const u = 1 - ss(0, .7, this.tt / (M.r || .5)); for (const k in P[1]) if (k !== 'py') A[k] = P[1][k] * u; } if (st === 3 && P[1].py) A.py = P[1].py * ss(0, 1, this.tt / (M.s || .35));

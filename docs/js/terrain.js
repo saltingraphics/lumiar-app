@@ -1,5 +1,8 @@
 // Mapa compartilhado: relevo, caminhos, objetos e colisões. Sem nada de tela, para a simulação e os testes usarem.
-import { area, borda, empurra, HF, AR, PORTAS, BAUS } from './areas.js';
+import { area, dentro, borda, empurra, HF, AR, PORTAS, BAUS } from './areas.js';
+import { noise, fbm, ss } from './ruido.js';
+import { KB, KP, KLV, KSAFE, kzone, KH, KHG, ksolve, kvoo, kperto, kblocked, kpath, noKaze, KWAYS, KNPC, KNODES, KCAMPS } from './kaze.js';
+export { noise, fbm, dentro, noKaze };
 export { borda };
 export const R_WORLD = 340, SPAN = 720; // raio jogável e lado do quadrado do mapa
 export const POI = {
@@ -13,10 +16,10 @@ export const POI = {
 export const EXT = { cerejal: [[-185, 185, 58], [-118, 222, 44]], costa: [[196, 60, 44], [70, 214, 34]], dunas: [[262, -14, 62], [248, -88, 50]], cinzas: [[196, -204, 62], [232, -150, 46]], veu: [[0, -272, 60], [66, -250, 40], [-62, -252, 40]], neve: [[-186, -206, 64], [-206, -140, 50]], brejo: [[-258, 8, 62], [-246, 72, 44], [-240, -58, 46]] };
 export const CIR = {}; for (const k in POI) CIR[k] = [POI[k], ...(EXT[k] || []).map(([x, z, r]) => ({ x, z, r }))]; const EXTL = Object.keys(EXT);
 // Nível recomendado de cada área: [mínimo, máximo]
-export const ZLV = { campos: [1, 3], campina: [1, 3], sonho: [1, 3], cerejal: [3, 7], toca: [3, 5], lago: [3, 5], costa: [5, 9], bosque: [5, 7], ruinas: [7, 9], brasas: [9, 11], arena: [10, 10], brejo: [11, 16], dunas: [15, 20], neve: [21, 29], cinzas: [30, 38], veu: [39, 47], ilha: [1, 1], mapa: [50, 98], templo: [19, 21], salao: [28, 30], forja: [37, 39], trono: [46, 50], provacao: [30, 100] };
-export const SAFE = ['vila', 'reino', 'ilha', 'cidade'];
-export const zoneAt = (x, z) => { if (x > 700) return area(x); for (const k in POI) { const p = POI[k]; if (Math.hypot(x - p.x, z - p.z) < p.r + (k === 'lago' ? 7 : k === 'reino' || k === 'cidade' ? 0 : 2)) return k; } for (const k of EXTL) for (const [a, b, r] of EXT[k]) if (Math.hypot(x - a, z - b) < r) return k; return 'campina'; };
-export const ZN = k => k === 'campina' ? 'Campina Verde' : (POI[k] || AR[k]).n;
+export const ZLV = { campos: [1, 3], campina: [1, 3], sonho: [1, 3], cerejal: [3, 7], toca: [3, 5], lago: [3, 5], costa: [5, 9], bosque: [5, 7], ruinas: [7, 9], brasas: [9, 11], arena: [10, 10], brejo: [11, 16], dunas: [15, 20], neve: [21, 29], cinzas: [30, 38], veu: [39, 47], ilha: [1, 1], mapa: [50, 98], templo: [19, 21], salao: [28, 30], forja: [37, 39], trono: [46, 50], provacao: [30, 100], ...KLV };
+export const SAFE = ['vila', 'reino', 'ilha', 'cidade', ...KSAFE];
+export const zoneAt = (x, z) => { if (x > 700) return noKaze(x) ? kzone(x, z) : area(x); for (const k in POI) { const p = POI[k]; if (Math.hypot(x - p.x, z - p.z) < p.r + (k === 'lago' ? 7 : k === 'reino' || k === 'cidade' ? 0 : 2)) return k; } for (const k of EXTL) for (const [a, b, r] of EXT[k]) if (Math.hypot(x - a, z - b) < r) return k; return 'campina'; };
+export const ZN = k => k === 'campina' ? 'Campina Verde' : (POI[k] || AR[k] || KP[k] || KB[k]).n;
 const PATHS = [[[0, 46], [1, 26], [-3, 10], [0, -8], [3, -28], [-2, -46], [0, -76]], [[-3, 10], [-16, 12], [-28, 7]], [[0, -8], [18, -3], [34, -6], [50, -4]], [[3, -28], [-16, -36], [-32, -42], [-46, -46]], [[3, -28], [22, -38], [36, -47], [50, -52]], [[0, 46], [10, 46.8], [20, 47.5], [38, 43], [58, 38]], [[-16, 12], [-25, 21], [-32, 27]],
   // estrada real e trilhas das regiões novas
   [[10, 46.8], [19, 56], [15, 72], [4, 88], [-2, 108], [0, 124], [0, 172], [0, 190]], [[0, 172], [-17, 171], [-34, 168], [-52, 156], [-80, 132], [-112, 112], [-132, 92]], [[0, 172], [17, 171], [34, 168], [56, 158], [88, 140], [118, 122], [128, 112]], [[-2, 108], [-20, 104], [-40, 108], [-80, 132]], [[-2, 108], [22, 104], [44, 110], [88, 140]],
@@ -24,13 +27,10 @@ const PATHS = [[[0, 46], [1, 26], [-3, 10], [0, -8], [3, -28], [-2, -46], [0, -7
   // o anel de fora: estradas que ligam os biomas largos e descem até Porto Latão
   [[-52, 156], [-58, 190], [-46, 222], [-14, 236], [-10, 262]], [[56, 158], [58, 190], [40, 220], [14, 234], [-10, 240]], [[-112, 112], [-146, 148], [-185, 185], [-150, 214], [-118, 222], [-78, 224], [-46, 222]], [[132, 78], [166, 74], [196, 58], [216, 20], [262, -14]], [[172, 2], [214, -6], [262, -14], [262, -52], [248, -88], [240, -120], [232, -150], [196, -204]], [[122, -138], [158, -172], [196, -204], [130, -240], [66, -250]],
   [[30, -176], [48, -222], [66, -250], [0, -272], [-62, -252], [-46, -212], [-30, -178]], [[-62, -252], [-124, -238], [-186, -206], [-150, -170], [-112, -142]], [[-186, -206], [-206, -140], [-240, -58], [-258, 8], [-246, 72], [-222, 130], [-185, 185]], [[-160, 6], [-210, 2], [-258, 8]]];
-const h2 = (x, z) => { let n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return n - Math.floor(n); };
-export const noise = (x, z) => { const i = Math.floor(x), j = Math.floor(z); let f = x - i, g = z - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); const a = h2(i, j), b = h2(i + 1, j), c = h2(i, j + 1), d = h2(i + 1, j + 1); return a + (b - a) * f + (c - a) * g + (a - b - c + d) * f * g; };
-export const fbm = (x, z) => noise(x, z) * .55 + noise(x * 2.1 + 7, z * 2.1 + 3) * .3 + noise(x * 4.3 + 1, z * 4.3 + 9) * .15;
-const ss = (a, b, x) => { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
 // Trechos de caminho por quadrado de 12 m: a conta fica barata mesmo com o mapa grande. Longe de tudo devolve 14.
 const PC = 12, SEG = new Map(); for (const p of PATHS) for (let i = 0; i < p.length - 1; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1], E = 14; for (let u = Math.floor((Math.min(ax, bx) - E) / PC); u <= Math.floor((Math.max(ax, bx) + E) / PC); u++) for (let v = Math.floor((Math.min(az, bz) - E) / PC); v <= Math.floor((Math.max(az, bz) + E) / PC); v++) { const k = u * 1000 + v; if (!SEG.has(k)) SEG.set(k, []); SEG.get(k).push([ax, az, bx - ax, bz - az]); } }
 export function pathDist(x, z) {
+  if (x > 4500) return kpath(x, z);
   let m = 14; const L = SEG.get(Math.floor(x / PC) * 1000 + Math.floor(z / PC)); if (!L) return m; for (const [ax, az, dx, dz] of L) { let t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz); t = t < 0 ? 0 : t > 1 ? 1 : t; m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); }
   return m + (noise(x * .35, z * .35) - .5) * 1.6;
 }
@@ -43,8 +43,8 @@ export const FARMS = [{ x: 17, z: 114, a: -.4, n: 'Dona Cida', c: 0 }, { x: -22,
 // Porto Latão: ruas calçadas, cais de pedra com dois píeres, e a linha do trem que sai da montanha e cruza o mar
 export const TRI = 318, CAIS = 42, PIER = [[41, 61, 256, 260.4], [41, 61, 294, 298.4]];
 export const pav = (x, z) => { const n = (noise(x * .5, z * .5) - .5) * .7, R = (a, b, c, d) => Math.min(x - a, b - x, z - c, d - z) + n, m = Math.max(R(-13.6, -6.4, 234, 312), R(-56, 40, 272.6, 279.4), R(31, 43, 244, 312), R(-42, 24, 303, 314.6), R(-46, 32, 259.4, 262.8), R(-46, 32, 289, 292.4), 13.2 - Math.hypot(x + 10, z - 276) + n); return m < 0 ? 0 : m > .5 ? 1 : m * 2; };
-export function H(x, z) { if (x > 40 && x < 62 && z > 250) for (const [a, b, c, d] of PIER) if (x > a && x < b && z > c && z < d) return 1.02; return HG(x, z); }
-export function HG(x, z) { if (x > 700) return HF(x, z);
+export function H(x, z) { if (x > 4500) return KH(x, z); if (x > 40 && x < 62 && z > 250) for (const [a, b, c, d] of PIER) if (x > a && x < b && z > c && z < d) return 1.02; return HG(x, z); }
+export function HG(x, z) { if (x > 700) return x > 4500 ? KHG(x, z) : HF(x, z);
   const r = Math.hypot(x, z); let h = (fbm(x * .035 + 5, z * .035 + 2) - .42) * 7.5; h *= ss(1, 9, pathDist(x, z)) * .75 + .25; const at = (k, a, b) => { let m = 0; for (const p of CIR[k]) { const d = Math.hypot(x - p.x, z - p.z); if (d < p.r * b) m = Math.max(m, 1 - ss(p.r * a, p.r * b, d)); } return m; };
   if (r > 100) { // cada região tem o próprio relevo
     let q = at('dunas', .5, 1.15); if (q) h = h * (1 - q) + q * (Math.abs(((x * .06 + z * .025 + fbm(x * .02, z * .02) * 3) % 1 + 1) % 1 - .5) * 6 * ss(1, 8, pathDist(x, z)) + .4); q = at('neve', .3, 1.2); if (q) h += q * (3.4 + (fbm(x * .05, z * .05) - .4) * 9 * ss(1, 9, pathDist(x, z))); q = at('cinzas', .3, 1.2); if (q) h += q * (2.6 + (fbm(x * .06 + 4, z * .06) - .4) * 8 * ss(1, 8, pathDist(x, z)));
@@ -60,18 +60,19 @@ export function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = 
 export const HOUSES = [{ x: -13, z: 53, a: .9, k: 0 }, { x: 13, z: 54, a: -.9, k: 1 }, { x: -15, z: 40, a: 1.7, k: 2 }, { x: 15.5, z: 41, a: -1.7, k: 0 }, { x: 0, z: 62, a: 0, k: 3 }, ...[[13, 150, 0], [23, 157, 1], [-26, 179, 0], [26, 179, 2], [-21, 189, 1], [21, 189, 0], [13, 160.5, 2], [-9, 198, 0], [9, 198, 2], [0, 201, 1]].map(([x, z, k]) => ({ x, z, k, a: 0, r: 1 }))];
 export const CASTLE = { x: -16, z: 151 };
 export const NPCS = {
+  breno: { n: 'Breno', r: 'Comprador: vende os seus itens', x: 4.5, z: 176.6, a: -1.9, bn: 1, vd: 1 }, zuza: { n: 'Zuza', r: 'Compradora: vende os seus itens', x: -3.4, z: 38.4, a: 1.5, bn: 1, vd: 1 }, gaspar: { n: 'Gaspar', r: 'Comprador: vende os seus itens', x: -8, z: 270, a: .3, bn: 1, vd: 1 },
   aurelio: { n: 'Rei Aurélio', r: 'Soberano de Aurélia', x: -11.5, z: 164, a: .3 }, isolde: { n: 'Capitã Isolde', r: 'Guarda real', x: 4.6, z: 144.5, a: -2.6 }, odete: { n: 'Mestra Odete', r: 'Runas e encaixes', x: -11.5, z: 174.5, a: 1.6 }, dario: { n: 'Dário', r: 'Forja real: criar itens', x: 11.5, z: 174.5, a: -1.6 }, baltazar: { n: 'Baltazar', r: 'Chefe da estação', x: -5, z: 311, a: 3.1 }, cica: { n: 'Ciça', r: 'Luthier da praça', x: -20.4, z: 271.6, a: 1 }, nilo: { n: 'Nilo', r: 'Marujo aposentado', x: 36.5, z: 266, a: -1.4 }, olga: { n: 'Olga', r: 'Mercearia do porto', x: .4, z: 283.4, a: -2.2 }, celia: { n: 'Célia', r: 'Aparência e ateliê', x: -9, z: 184, a: 1.2 }, bento: { n: 'Bento', r: 'Poções e viagens', x: 8.5, z: 164.6, a: -2.2 },
   maelis: { n: 'Anciã Maelis', r: 'Guardiã da vila', x: 0, z: 53.5, a: 0 }, brom: { n: 'Brom', r: 'Ferreiro', x: -9.5, z: 41, a: 1.2 }, lira: { n: 'Lira', r: 'Loja e ateliê', x: 9.8, z: 51.5, a: -.9 }, taro: { n: 'Taro', r: 'Estábulo de montarias', x: 10.5, z: 39.5, a: -1.3 }, nina: { n: 'Nina', r: 'Mural de desafios', x: -8.5, z: 50.5, a: .9 }, dalia: { n: 'Dália', r: 'Gravadora de runas', x: 7.7, z: 45, a: -1.5 },
-  iara: { n: 'Iara', r: 'Barqueira do brejo', x: -143, z: 12.5, a: 1.9 }, salia: { n: 'Sália', r: 'Cantora das dunas', x: 131, z: 15, a: -1.9 }, hilda: { n: 'Hilda', r: 'Caçadora dos Picos', x: -97, z: -113.5, a: .4 }, tobias: { n: 'Tobias', r: 'Último ferreiro da montanha', x: 103, z: -109.5, a: -.3 }, noctelia: { n: 'Noctélia', r: 'A filha do rei', x: -22.5, z: -169.5, a: .7, q: 32 } };
+  iara: { n: 'Iara', r: 'Barqueira do brejo', x: -143, z: 12.5, a: 1.9 }, salia: { n: 'Sália', r: 'Cantora das dunas', x: 131, z: 15, a: -1.9 }, hilda: { n: 'Hilda', r: 'Caçadora dos Picos', x: -97, z: -113.5, a: .4 }, tobias: { n: 'Tobias', r: 'Último ferreiro da montanha', x: 103, z: -109.5, a: -.3 }, noctelia: { n: 'Noctélia', r: 'A filha do rei', x: -22.5, z: -169.5, a: .7, q: 32 }, ...KNPC };
 export const SEALS = [{ x: -31, z: 12.5, n: 'Selo do Lago' }, { x: -48, z: -52, n: 'Selo do Bosque' }, { x: 55, z: -6, n: 'Selo das Ruínas' }];
 // Marcos de viagem: tocou uma vez, dá para voltar de qualquer outro
-export const WAYS = [{ x: 5.5, z: 178.5, n: 'Reino de Aurélia' }, { x: -4.5, z: 34.5, n: 'Vila de Lumiar' }, { x: -106, z: 106, n: 'Vale das Cerejeiras' }, { x: 114, z: 118, n: 'Costa das Conchas' }, { x: -146, z: 9, n: 'Brejo da Névoa' }, { x: 134, z: 12, n: 'Dunas de Âmbar' }, { x: -100, z: -116, n: 'Picos Brancos' }, { x: 106, z: -112, n: 'Coroa de Cinzas' }, { x: -26, z: -172, n: 'Fenda do Véu' }, { x: -17.5, z: 283.5, n: 'Porto Latão' }, { x: -176, z: 176, n: 'Mãe das Cerejeiras' }, { x: 188, z: 66, n: 'Farol das Conchas' }, { x: 250, z: -5, n: 'Colosso Soterrado' }, { x: 206, z: -192, n: 'Boca do Vulcão' }, { x: -9, z: -262, n: 'Anel Partido' }, { x: -176, z: -196, n: 'Coroa de Gelo' }, { x: -249, z: 16, n: 'Cabana da Lanterneira' }];
+export const WAYS = [{ x: 5.5, z: 178.5, n: 'Reino de Aurélia' }, { x: -4.5, z: 34.5, n: 'Vila de Lumiar' }, { x: -106, z: 106, n: 'Vale das Cerejeiras' }, { x: 114, z: 118, n: 'Costa das Conchas' }, { x: -146, z: 9, n: 'Brejo da Névoa' }, { x: 134, z: 12, n: 'Dunas de Âmbar' }, { x: -100, z: -116, n: 'Picos Brancos' }, { x: 106, z: -112, n: 'Coroa de Cinzas' }, { x: -26, z: -172, n: 'Fenda do Véu' }, { x: -17.5, z: 283.5, n: 'Porto Latão' }, { x: -176, z: 176, n: 'Mãe das Cerejeiras' }, { x: 188, z: 66, n: 'Farol das Conchas' }, { x: 250, z: -5, n: 'Colosso Soterrado' }, { x: 206, z: -192, n: 'Boca do Vulcão' }, { x: -9, z: -262, n: 'Anel Partido' }, { x: -176, z: -196, n: 'Coroa de Gelo' }, { x: -249, z: 16, n: 'Cabana da Lanterneira' }, ...KWAYS];
 // Onde as histórias da estrada acontecem
 export const SPOT = { horta: FARMS[0], teo: { x: 4.5, z: 17 }, filhote: { x: 23, z: 47 }, toca: { x: 57, z: 38 }, duna: { x: 186, z: -6 }, geleao: { x: -124, z: -166 }, cinzal: { x: 134, z: -156 }, noturna: { x: 0, z: -200 }, templo: PORTAS.templo, salao: PORTAS.salao, forja: PORTAS.forja, trono: PORTAS.trono };
 export const RINGS = [[0, 18], [-15, 8], [-24, -10], [-22, -34], [0, -40], [22, -34], [28, -10], [6, 16]];
 export const OBJ = [], NODES = [];
 const GC = 6, grid = new Map(), reg = o => { if (!o.cr) return; const e = o.cr + 1; for (let i = Math.floor((o.x - e) / GC); i <= Math.floor((o.x + e) / GC); i++) for (let j = Math.floor((o.z - e) / GC); j <= Math.floor((o.z + e) / GC); j++) { const k = i * 1000 + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); } }, put = o => { if (o.cr && ([...Object.values(PORTAS), ...BAUS].some(q => Math.hypot(q.x - o.x, q.z - o.z) < 3.6 + o.cr))) return; OBJ.push(o); reg(o); };
-export const blocked = (x, z, d) => { const i = Math.floor(x / GC), j = Math.floor(z / GC); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const o of grid.get((i + a) * 1000 + j + b) || []) if (Math.hypot(o.x - x, o.z - z) < d + o.cr) return true; return false; };
+export const blocked = (x, z, d) => { if (x > 4500) return kblocked(x, z, d); const i = Math.floor(x / GC), j = Math.floor(z / GC); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const o of grid.get((i + a) * 1000 + j + b) || []) if (Math.hypot(o.x - x, o.z - z) < d + o.cr) return true; return false; };
 (() => {
   const r = rng(77), far = (x, z, d) => !blocked(x, z, d), RB = POI.reino, FA = FARMS, SP = [SPOT.duna, SPOT.geleao, SPOT.cinzal, SPOT.noturna];
   const free = (x, z, d) => pathDist(x, z) > d && !Object.values(NPCS).some(n => Math.hypot(n.x - x, n.z - z) < 4) && !SEALS.some(n => Math.hypot(n.x - x, n.z - z) < 5) && !WAYS.some(n => Math.hypot(n.x - x, n.z - z) < 4) && !FA.some(n => Math.hypot(n.x - x, n.z - z) < 13) && !SP.some(n => Math.hypot(n.x - x, n.z - z) < 13) && !RINGS.some(n => Math.hypot(n[0] - x, n[1] - z) < 3.5) && Math.hypot(x + 34, z - 32) > 9.5 && Math.hypot(x - 4.5, z - 17) > 5 && Math.hypot(x - 66, z - 43) > 5 && Math.hypot(x - RB.x, z - RB.z) > 38 && !(z > 306 && z < 330 && x > -125 && x < 70) && !(x > -58 && x < 62 && z > 236 && z < 316);
@@ -114,18 +115,19 @@ export const blocked = (x, z, d) => { const i = Math.floor(x / GC), j = Math.flo
   n = 0; const NK = { bosque: 'erva', ruinas: 'cristal', brasas: 'cristal', dunas: 'ferro', cinzas: 'ferro', neve: 'gelo', brejo: 'alga', costa: 'alga', campos: 'fibra', cerejal: 'fibra', veu: 'cristal' };
   for (let t = 0; t < 26000 && n < 340; t++) { const a = r() * 6.283, d = Math.sqrt(r()) * (R_WORLD - 12), x = Math.cos(a) * d, z = Math.sin(a) * d, q = zoneAt(x, z); if (['vila', 'arena', 'reino', 'cidade'].includes(q) || !free(x, z, 2) || !far(x, z, 1.4) || H(x, z) < WATER + .35 || NODES.some(o => Math.hypot(o.x - x, o.z - z) < 6)) continue; NODES.push({ x, z, k: r() < .25 ? 'erva' : NK[q] || ['erva', 'fibra', 'ferro', 'cristal'][r() * 4 | 0] }); n++; }
 })();
+NODES.push(...KNODES);
 // ---------- voo ----------
 // Altura de cada construção, para a montaria voadora passar por cima. Só a beirada do mundo segura quem voa.
 const ALT = { casa: 7.4, castelo: 23, celeiro: 5.4, moinho: 8.6, sonho: 11.5, predio: 13, torre: 27, c: 5 };
-export const teto = (x, z) => { let m = 0; for (const o of grid.get(Math.floor(x / GC) * 1000 + Math.floor(z / GC)) || []) { const a = o.h || ALT[o.k] || 0; if (a > m && Math.hypot(o.x - x, o.z - z) < o.cr + 2.6) m = a; } return m ? m + H(x, z) : -99; };
+export const teto = (x, z) => { let m = 0; for (const o of x > 4500 ? kperto(x, z) : grid.get(Math.floor(x / GC) * 1000 + Math.floor(z / GC)) || []) { const a = o.h || ALT[o.k] || 0; if (a > m && Math.hypot(o.x - x, o.z - z) < o.cr + 2.6) m = a; } return m ? m + H(x, z) : -99; };
 export const altV = (x, z) => Math.max(Math.max(H(x, z), WATER) + 6.4, teto(x, z) + 1.6);
-export function solveV(p) { if (p.x > 700) { const d = Math.hypot(p.x - AR.ilha.x, p.z), M = 40; if (d > M) { p.x = AR.ilha.x + (p.x - AR.ilha.x) * M / d; p.z *= M / d; } return p; } const d = Math.hypot(p.x, p.z), M = R_WORLD - 3; if (d > M) { p.x *= M / d; p.z *= M / d; } return p; }
-export const podeVoar = x => x < 700 || area(x) === 'ilha';
+export function solveV(p) { if (p.x > 4500) return kvoo(p); if (p.x > 700) { const d = Math.hypot(p.x - AR.ilha.x, p.z), M = 66; if (d > M) { p.x = AR.ilha.x + (p.x - AR.ilha.x) * M / d; p.z *= M / d; } return p; } const d = Math.hypot(p.x, p.z), M = R_WORLD - 3; if (d > M) { p.x *= M / d; p.z *= M / d; } return p; }
+export const podeVoar = x => !dentro(x) || area(x) === 'ilha';
 // Onde a montaria pousa: chão firme a poucos passos, ou nada
-export const pouso = (x, z) => { const q = solve({ x, z }, .4); return Math.hypot(q.x - x, q.z - z) > 7 || (q.x < 700 ? H(q.x, q.z) < WATER - .3 : borda(q.x, q.z) < .2) ? null : q; };
+export const pouso = (x, z) => { const q = solve({ x, z }, .4); return Math.hypot(q.x - x, q.z - z) > 7 || (!dentro(q.x) ? H(q.x, q.z) < WATER - .3 : borda(q.x, q.z) < .2) ? null : q; };
 // Empurra um corpo redondo para fora de obstáculos, água funda e borda do mapa
 export const WALLR = 35.5;
-export function solve(p, r = .4) { if (p.x > 700) return empurra(p, r);
+export function solve(p, r = .4) { if (p.x > 700) return p.x > 4500 ? ksolve(p, r) : empurra(p, r);
   for (let it = 0; it < 2; it++) for (const o of grid.get(Math.floor(p.x / GC) * 1000 + Math.floor(p.z / GC)) || []) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), m = o.cr + r; if (d < m) { const k = d > 1e-3 ? m / d : 1; p.x = o.x + (d > 1e-3 ? dx : m) * k; p.z = o.z + dz * k; } }
   for (let i = 0; i < 8 && H(p.x, p.z) < WATER - .35; i++) { let dx = H(p.x + .8, p.z) - H(p.x - .8, p.z), dz = H(p.x, p.z + .8) - H(p.x, p.z - .8); const d = Math.hypot(dx, dz) || 1; p.x += dx / d * .45; p.z += dz / d * .45; }
   const d = Math.hypot(p.x, p.z), M = R_WORLD - 6; if (d > M) { p.x *= M / d; p.z *= M / d; } return p;
@@ -133,3 +135,5 @@ export function solve(p, r = .4) { if (p.x > 700) return empurra(p, r);
 // ---------- trem ----------
 // O expresso segue o relógio da sala: chega em 12 s, para 40 s, parte em 14 s e some até a próxima volta.
 export const TREMX = 17, TREML = 53, TREMC = 80; export const tremX = p => p < 12 ? TREMX - 152 * (1 - p / 12) ** 2 : p < 52 ? TREMX : p < 68 ? TREMX + 1.5 * (p - 52) ** 2 : null; export const parado = p => p > 12 && p < 51;
+// a banca dos compradores também ocupa espaço
+for (const k in NPCS) { const n = NPCS[k]; if (n.bn) { n.bx = n.x + Math.cos(n.a) * 1.75; n.bz = n.z - Math.sin(n.a) * 1.75; reg({ x: n.bx, z: n.bz, cr: .85 }); } }

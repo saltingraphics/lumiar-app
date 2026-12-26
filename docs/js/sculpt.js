@@ -28,7 +28,7 @@ function field(P, x, y, z, wantCol) {
   }
   return d;
 }
-export function sculpt(prims, cell = .035, paint) { if (LITE) cell *= 1.3;
+export function sculpt(prims, cell = .035, paint, fast) { if (LITE) cell *= 1.3;
   const P = prims.map(prep), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], mk = P.reduce((q, o, i) => i && !o.sub ? Math.max(q, o.k) : q, 0); // folga para a união suave não ser cortada
   for (const o of P) if (!o.sub) for (let a = 0; a < 3; a++) {
     if (o.t === 'c') { lo[a] = Math.min(lo[a], o.a[a] - o.ra, o.b[a] - o.rb); hi[a] = Math.max(hi[a], o.a[a] + o.ra, o.b[a] + o.rb); }
@@ -36,14 +36,17 @@ export function sculpt(prims, cell = .035, paint) { if (LITE) cell *= 1.3;
   }
   for (let a = 0; a < 3; a++) { const m = cell * 2 + mk * .26; lo[a] -= m; hi[a] += m; }
   const nx = Math.ceil((hi[0] - lo[0]) / cell) + 1, ny = Math.ceil((hi[1] - lo[1]) / cell) + 1, nz = Math.ceil((hi[2] - lo[2]) / cell) + 1, V = new Float32Array(nx * ny * nz), at = (i, j, k) => i + nx * (j + ny * k);
-  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) { let i = 0; while (i < nx) { const d = field(P, lo[0] + i * cell, lo[1] + j * cell, lo[2] + k * cell); V[at(i, j, k)] = d; const skip = Math.floor(Math.abs(d) * .45 / cell); i++; for (let s = 1; s < skip && i < nx; s++, i++) V[at(i, j, k)] = d; } }
+  // modo rápido (muitas mechas): cada bloco da grade só consulta os volumes que passam perto dele
+  const BL = 5, bx = Math.ceil(nx / BL), by = Math.ceil(ny / BL), bz = Math.ceil(nz / BL), BK = fast ? new Array(bx * by * bz) : null, HD = BL * cell * .87 + cell, near = (i, j, k) => { const q = (i / BL | 0) + bx * ((j / BL | 0) + by * (k / BL | 0)); let l = BK[q]; if (l) return l; const x = lo[0] + ((i / BL | 0) + .5) * BL * cell, y = lo[1] + ((j / BL | 0) + .5) * BL * cell, z = lo[2] + ((k / BL | 0) + .5) * BL * cell, D = P.map(o => dist(o, x, y, z)); let m = 1e9; for (let a = 0; a < P.length; a++) if (!P[a].sub) m = Math.min(m, D[a]); l = P.filter((o, a) => !a || (o.sub ? D[a] < HD + o.k * 2 : D[a] < Math.max(m, -HD) + HD * 2 + o.k)); l.far = m > HD + mk ? m - HD : 0; return BK[q] = l; };
+  if (fast) for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const l = near(i, j, k); V[at(i, j, k)] = l.far || field(l, lo[0] + i * cell, lo[1] + j * cell, lo[2] + k * cell); }
+  else for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) { let i = 0; while (i < nx) { const d = field(P, lo[0] + i * cell, lo[1] + j * cell, lo[2] + k * cell); V[at(i, j, k)] = d; const skip = Math.floor(Math.abs(d) * .45 / cell); i++; for (let s = 1; s < skip && i < nx; s++, i++) V[at(i, j, k)] = d; } }
   const id = new Int32Array(nx * ny * nz).fill(-1), pos = [], nor = [], cs = [], idx = [], ED = [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]], v = new Float32Array(8);
   for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
     let m = 0; for (let c = 0; c < 8; c++) { v[c] = V[at(i + (c & 1), j + (c >> 1 & 1), k + (c >> 2))]; if (v[c] < 0) m |= 1 << c; } if (m === 0 || m === 255) continue;
     let sx = 0, sy = 0, sz = 0, n = 0; for (const [a, b] of ED) if ((v[a] < 0) !== (v[b] < 0)) { const t = v[a] / (v[a] - v[b]); sx += (a & 1) + ((b & 1) - (a & 1)) * t; sy += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * t; sz += (a >> 2) + ((b >> 2) - (a >> 2)) * t; n++; }
-    let x = lo[0] + (i + sx / n) * cell, y = lo[1] + (j + sy / n) * cell, z = lo[2] + (k + sz / n) * cell; const e = cell * .4;
-    let gx, gy, gz; for (let it = 0; it < 2; it++) { gx = field(P, x + e, y, z) - field(P, x - e, y, z); gy = field(P, x, y + e, z) - field(P, x, y - e, z); gz = field(P, x, y, z + e) - field(P, x, y, z - e); const l = Math.hypot(gx, gy, gz) || 1; gx /= l; gy /= l; gz /= l; if (!it) { const d = Math.max(-cell * .5, Math.min(cell * .5, field(P, x, y, z))); x -= gx * d; y -= gy * d; z -= gz * d; } }
-    field(P, x, y, z, true); let c = [col[0], col[1], col[2]]; if (paint) c = paint(x, y, z, c, gx, gy, gz) || c;
+    const N = fast ? near(i, j, k) : P; let x = lo[0] + (i + sx / n) * cell, y = lo[1] + (j + sy / n) * cell, z = lo[2] + (k + sz / n) * cell; const e = cell * .4;
+    let gx, gy, gz; for (let it = 0; it < 2; it++) { gx = field(N, x + e, y, z) - field(N, x - e, y, z); gy = field(N, x, y + e, z) - field(N, x, y - e, z); gz = field(N, x, y, z + e) - field(N, x, y, z - e); const l = Math.hypot(gx, gy, gz) || 1; gx /= l; gy /= l; gz /= l; if (!it) { const d = Math.max(-cell * .5, Math.min(cell * .5, field(N, x, y, z))); x -= gx * d; y -= gy * d; z -= gz * d; } }
+    field(N, x, y, z, true); let c = [col[0], col[1], col[2]]; if (paint) c = paint(x, y, z, c, gx, gy, gz) || c;
     id[at(i, j, k)] = pos.length / 3; pos.push(x, y, z); nor.push(gx, gy, gz); cs.push(c[0], c[1], c[2]);
   }
   const quad = (a, b, c, d, f) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; f ? idx.push(a, b, c, a, c, d) : idx.push(a, c, b, a, d, c); };

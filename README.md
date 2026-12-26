@@ -37,11 +37,11 @@ No menu **Grupo**, abra uma sala e passe o código. A sala fecha quando quem abr
 ## Bom saber
 
 - No app, contas e heróis ficam só no computador onde foram criados. Heróis do navegador e do app são separados.
-- No navegador você joga sempre a versão mais nova. O app instalado não se atualiza sozinho: baixe a versão nova aqui.
+- No navegador você joga sempre a versão mais nova. O app, a partir da 0.4.2, busca o jogo novo sozinho ao abrir e funciona sem internet com a última versão que baixou. Quem tem a 0.4.0 ou a 0.4.1 precisa baixar o instalador mais uma vez.
 
 ## Conferir o download
 
 ```
-923997e8c61960b96eadf00546fc9490ea607d9d1b9e8f342eef4274410e1aea  Lumiar-Windows.msi
-bf995a548edfbc70e856d07cf4d98d36d85aa446125cbf5bdf8f4ccd2b8ca434  Lumiar-Mac.dmg
+6f85d423c7c2a0836bf21a0ab7ae5bc5c6b6e0448fe2cb196b314880a797a551  Lumiar-Windows.msi
+4dc9903af10507363709a868485f2f09f831b40ab9a04e9ed389cfb2a77ef36c  Lumiar-Mac.dmg
 ```

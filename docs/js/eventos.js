@@ -2,7 +2,7 @@
 import { QUESTS, EVT, MOBS, mkItem } from './data.js';
 import { rndRune } from './runas.js';
 import { TRILHAS, passo, naHora } from './missoes.js';
-import { DEFK, EVTK, LOCALK, PUBK } from './eventoskz.js';
+import { DEFK, EVTK, LOCALK, PUBK } from './eventoskz.js'; import { DEFV } from './eventosvale.js';
 import { noKaze } from './kaze.js';
 Object.assign(EVT, EVTK);
 import { H, WATER, POI, SPOT, SEALS, FARMS, SAFE, R_WORLD, solve, zoneAt, seaAt, ZLV } from './terrain.js';
@@ -152,4 +152,4 @@ const DEF = {
     died(E, e) { if (e.fg && e.n <= 0) E.end(e, { xp: 45, gold: 20, mem: 'macas', tx: 'Téo desceu. As maçãs amassaram' }); },
   },
 };
-DEF.horta = DEF.invasao; Object.assign(DEF, DEFK);
+DEF.horta = DEF.invasao; Object.assign(DEF, DEFK, DEFV);

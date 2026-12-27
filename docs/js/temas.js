@@ -2,6 +2,7 @@
 // a principal · b clara · d escura · o metal/acabamento · g brilho · f família de formato
 const T = (n, s, a, b, d, o, g, f) => ({ n, s, a, b, d, o, g, f });
 export const TEMAS = {
+  yokaria: T('de Yokaria', 'do Vale de Yokaria', '#b8404a', '#ffe6c0', '#3a2440', '#e8b04a', '#ffb45a', 'lua'),
   simples: T('Simples', 'Simples', '#b58a5e', '#e2c79a', '#6a4a34', '#a8a29a', '', 'pano'), viajante: T('do Viajante', 'do Viajante', '#7f9a6a', '#d9cfa0', '#4a4a34', '#b48a4a', '', 'capuz'), vila: T('da Vila', 'da Vila', '#c9695a', '#ffe2b8', '#7a3a3c', '#c9a24a', '', 'pano'),
   polido: T('Polido', 'Polido', '#8f9bb0', '#e6edf7', '#4f5a70', '#d9dfe8', '', 'placa'), campina: T('da Campina', 'da Campina', '#5fae4a', '#d9f0a0', '#2f6b3c', '#e0b84a', '#c8ff8a', 'folha'), orvalho: T('do Orvalho', 'do Orvalho', '#4fa8d8', '#d8f6ff', '#2a5a9a', '#cfe6f2', '#8fe6ff', 'gota'),
   bosque: T('do Bosque', 'do Bosque', '#3f7a52', '#a9c97a', '#4a3324', '#a4693f', '#9dff8a', 'galho'), tempestade: T('da Tempestade', 'da Tempestade', '#5a5fc0', '#cfd4ff', '#2a2a5c', '#ffd84a', '#ffe96a', 'asa'), ruinas: T('das Ruínas', 'das Ruínas', '#8a9488', '#d4d9c6', '#4f5a55', '#4ad8c8', '#6ff0e0', 'pedra'),

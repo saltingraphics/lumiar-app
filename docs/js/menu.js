@@ -1,5 +1,5 @@
 // Tela de início, conta e criação do herói. A cena de fundo é o próprio reino, com os heróis de verdade.
-import { CLS, STORY, OUTFITS, newProfile } from './data.js';
+import { CLS, STORY, newProfile } from './data.js';
 import { Hero } from './chars.js';
 import { H } from './terrain.js';
 import { heroes, Guest } from './net.js';

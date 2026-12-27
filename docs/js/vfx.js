@@ -22,19 +22,93 @@ const NOISE = { // devolve intensidade e; v.x ao longo do arco, v.y da base à p
   vento: 'float e=0.;for(int i=0;i<5;i++){float k=float(i)*.17+.18;e+=smoothstep(.045,.0,abs(y-k-.05*sin(x*7.+float(i)*2.+t*8.)))*(.4+k);}',
 };
 const arco = w => memo('sl' + w, () => { const g = new THREE.BufferGeometry(), p = [], u = [], I = []; for (let i = 0; i <= 34; i++) { const t = i / 34, q = (t - .5) * w; for (const r of [.36, .7, 1]) { p.push(S(q) * r, r === .7 ? .05 : 0, K(q) * r); u.push(t, (r - .36) / .64); } if (i < 34) for (const o of [0, 1]) { const a = i * 3 + o; I.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(I); return g; });
-F.corte = function (x, z, a, cb, el, R = 2.8, o = {}) {
-  el = NOISE[el] ? el : 'fis'; const P = pal(el), w = cb === 2 ? 2.7 : 2.35, m = this.sm({ c2: { value: new THREE.Color(P[2]) } }, 'uniform vec3 c2;void main(){float x=v.x,y=v.y,h=u*1.75-.15;float b=smoothstep(h-.8,h,x)*smoothstep(h+.03,h-.02,x);' + NOISE[el] + 'float k=smoothstep(.55,1.,y);vec3 qc=mix(c2,c,clamp(y*1.25,0.,1.));gl_FragColor=vec4((qc*1.7+k*1.1)*b*e*(1.-u*.25),1.);}');
-  m.uniforms.c.value.set(P[1]); const s = new THREE.Mesh(arco(w), m); s.position.set(x, gy(x, z) + .8 + (o.h || 0), z); s.rotation.order = 'YXZ'; s.rotation.set(0, a, cb === 2 ? 1.3 : cb ? -.32 : .32); s.renderOrder = 7; const f = cb === 1 ? -1 : 1; this.live(s, o.l || .28, u => { m.uniforms.u.value = u; const k = R * (.86 + .2 * Math.sqrt(u)); s.scale.set(f * k, k, k); });
-  if (o.eco) return; const d = cb === 1 ? -1 : 1; for (let i = 0; i < N(10); i++) { const t = i / 10, q = a + (t - .5) * w * d, X = x + S(q) * R * .9, Z = z + K(q) * R * .9, Y = gy(x, z) + .8; setTimeout(() => this.lasca(el, X, Y, Z, K(q) * d * 4, rnd(1, 2.5), -S(q) * d * 4), t * 130); }
-};
-// Partícula própria de cada elemento
+// Corte em três planos de cor. O mesmo arco acompanha a espada, a foice e os ecos.
+function pincel(f,x,z,a,cb,el,R,o={},tinta){
+ const P=pal(el),w=cb===2?2.7:2.35,dir=cb===1?-1:1;
+ const mat=f.sm({c2:{value:new THREE.Color(tinta||P[2])}},`
+ uniform vec3 c2;
+ float linha(float d,float r){return 1.-smoothstep(r,r+.012,abs(d));}
+ void main(){
+   float x=v.x,y=v.y;
+   `+(NOISE[el]||NOISE.fis)+`
+   float frente=1.01*(1.-pow(1.-min(1.,u*1.68),2.));
+   float cauda=smoothstep(.15,1.,u);
+   float p=clamp((x-cauda)/max(.001,frente-cauda),0.,1.);
+   float pulso=pow(max(0.,sin(p*3.14159)),.62);
+   float janela=smoothstep(cauda,cauda+.06,x)*(1.-smoothstep(frente-.025,frente,x));
+   float borda=.928-.055*(1.-p)*(1.-p)-.022*sin(x*7.-u*4.);
+   float largura=(.32+.16*step(.6,e))*pulso;
+   float d=borda-y;
+   float base=smoothstep(-.012,.012,d)*(1.-smoothstep(largura,largura+.018,d));
+   float nervo=linha(d-.028*pulso,.012+.03*pulso);
+   float fita=linha(d-.17*pulso,.009+.008*pulso)*step(.32,p);
+   float fio=linha(d-.61*pulso,.009)*step(.24,ns(vec2(x*9.-u*6.,1.)));
+   float fora=linha(d+.055,.005)*smoothstep(.22,.5,p);
+   float rasgo=smoothstep(.25,.55,d)*step(.56,ns(vec2(x*9.,y*44.+u*3.)));
+   vec3 tinta=mix(c2*.65,c*1.55,clamp(1.-d*3.,0.,1.));
+   vec3 luz=mix(tinta,vec3(1.35,1.28,1.12),max(nervo,fita*.78));
+   luz+=c*(fio+fora)*1.8;
+   float alpha=max(base*(.71+.26*e)*(1.-rasgo),max(nervo,max(fio,fora)))*janela*(1.-smoothstep(.63,1.,u));
+   gl_FragColor=vec4(luz,clamp(alpha,0.,1.));
+ }`,undefined,{blending:THREE.NormalBlending});
+ mat.uniforms.c.value.set(tinta||P[1]);
+ const m=new THREE.Mesh(arco(w),mat);
+ m.position.set(x,gy(x,z)+.8+(o.h||0),z);
+ m.rotation.set(0,a,cb===2?1.26:dir*.32,'YXZ');m.renderOrder=7;
+ const total=o.eco?0:N(cb===2?16:10),pt=new THREE.Vector3(),vel=new THREE.Vector3();
+ let i=0;
+ f.live(m,o.l||(cb===2?.35:.31),u=>{
+   mat.uniforms.u.value=u;
+   const rad=R*(.86+.17*Math.sqrt(u));
+   m.scale.set(dir*rad,rad,rad);
+   const frente=1-(1-Math.min(1,u*1.68))**2;
+   while(i<total&&(i+.5)/total<=frente){
+     const ang=((i+.5)/total-.5)*w,ss=S(ang),cc=K(ang);
+     pt.set(dir*ss*.93,.018,cc*.93).multiplyScalar(rad).applyQuaternion(m.quaternion).add(m.position);
+     vel.set(dir*cc*3.3,rnd(.4,2.2),-ss*3.3).applyQuaternion(m.quaternion);
+     f.part(pt.x,pt.y,pt.z,vel.x,vel.y,vel.z,i%3?tinta||P[1]:P[0],rnd(.085,.19),rnd(.16,.34),i%3?4:1,3.4,3,1.8);
+     if(i%3===1&&!tinta)f.lasca(el,pt.x,pt.y,pt.z,vel.x,vel.y,vel.z,.72);
+     i++;
+   }
+ });
+}
+F.corte=function(x,z,a,cb,el,R=2.8,o={}){pincel(this,x,z,a,cb,el,R,o)};
+F.slash=function(x,z,a,cb,c='#dff1ff',R=2.6){pincel(this,x,z,a,cb,'fis',R*(this.rk||1),{},this.col(c))};
+
+// Estrela de impacto em espaço de câmera. Sem flash global.
+const vertexImpacto=`varying vec2 v;void main(){
+ v=uv;vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.);
+ p.xy+=position.xy*length(modelMatrix[0].xyz);p.z+=.14;
+ gl_Position=projectionMatrix*p;}`;
+const fragImpacto=`uniform float crit;uniform float ang;
+void main(){
+ vec2 p=(v-.5)*2.;float r=length(p);
+ float a=atan(p.y,p.x)+ang+.22*u;
+ float k=pow(abs(cos(a*2.)),12.);
+ float n=pow(abs(sin(a*4.)),16.);
+ float rayon=.115+.74*k*k*k*k+.29*n*n;
+ float b=1.-smoothstep(rayon-.024,rayon,r);
+ float coeur=1.-smoothstep(rayon*.61,rayon*.72,r);
+ float onde=abs(r-(.12+.73*sqrt(u)));
+ float anneau=(1.-smoothstep(.008,.022,onde))*step(.04,sin(5.*a+u*4.))*crit;
+ float opacity=max(b*(1.-smoothstep(.23,.8,u)),anneau*(1.-u));
+ gl_FragColor=vec4(mix(c*1.5,vec3(1.6,1.52,1.36),coeur),opacity);
+}`;
+function impactoAnime(f,x,y,z,cor,cr){
+ const m=f.sm({crit:{value:cr?1:0},ang:{value:rnd(.8)}},fragImpacto,vertexImpacto,{blending:THREE.NormalBlending});
+ m.uniforms.c.value.set(cr?'#ff9c23':cor);
+ const o=new THREE.Mesh(memo('impactoAnime',()=>new THREE.PlaneGeometry(2,2)),m);
+ o.position.set(x,y,z);o.renderOrder=9;
+ f.live(o,cr?.275:.182,u=>{m.uniforms.u.value=u;o.scale.setScalar((cr?1.09:.68)*(.49+.55*Math.sin(Math.min(1,u*3)*PI*.5)))});
+}
+
 F.lasca = function (el, x, y, z, vx, vy, vz, k = 1) {
   const P = pal(el); if (el === 'fogo') this.part(x, y, z, vx * .5, vy + 1.6, vz * .5, P[1 + (Math.random() < .3)], .34 * k * rnd(.7, 1.3), .5, 0, -3, 2.2); else if (el === 'gelo') this.part(x, y, z, vx, vy + 1, vz, P[Math.random() < .5 ? 0 : 1], .2 * k * rnd(.7, 1.4), .6, 2, 11, .8); else if (el === 'raio') this.part(x, y, z, vx * 1.7, vy * rnd(-1, 2), vz * 1.7, P[Math.random() < .4 ? 0 : 1], .15 * k, .22, 1, 0, 5, 2.4); else if (el === 'vento') this.part(x, y, z, vx * 1.3, vy * .4, vz * 1.3, P[Math.random() < .4 ? 0 : 1], .2 * k, .5, Math.random() < .35 ? 2 : 0, .5, 1.4); else if (el === 'veneno' || el === 'sombra' || el === 'alma') this.part(x, y, z, vx * .4, vy * .7, vz * .4, P[1 + (Math.random() < .5)], .32 * k, .8, 3, -1.2, 2); else this.part(x, y, z, vx, vy, vz, P[Math.random() * 3 | 0], .16 * k, .32, 1, 3, 2, 2);
 };
 // ---------- impacto: faísca na direção do golpe, clarão em cruz e marca do elemento ----------
 F.cruz = function (x, y, z, c, s, l = .16) { const g = memo('cruz', () => new THREE.PlaneGeometry(2, 2)), m = this.sm({}, 'void main(){vec2 p=(v-.5)*2.;float e=smoothstep(.09*(1.-u),.0,abs(p.x)*abs(p.y)*6.+abs(p.x*p.y))*smoothstep(1.,.1,length(p));float o=smoothstep(.45,.0,length(p))*(1.-u);gl_FragColor=vec4((c*e*1.8+o*1.2)*(1.-u),1.);}', 'varying vec2 v;uniform float r;void main(){v=uv;vec4 m=modelViewMatrix*vec4(0.,0.,0.,1.);float a=r,s=length(modelMatrix[0].xyz);vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*position.xy*s;gl_Position=projectionMatrix*(m+vec4(q,.6,0.));}', { depthTest: false }); m.uniforms.r = { value: rnd(1.5) }; m.uniforms.c.value.set(c); const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.renderOrder = 9; this.live(o, l, u => { m.uniforms.u.value = u; o.scale.setScalar(s * (.6 + .6 * u)); }); };
 F.impacto = function (x, y, z, el, a, cr, corpo) {
-  const P = pal(el), k = cr ? 1.5 : 1, n = N(cr ? 15 : 8); this.cruz(x, y, z, P[1], .85 * k, cr ? .22 : .15); for (let i = 0; i < n; i++) { const q = a + rnd(-.9, .9), v = rnd(4, 9) * k; this.lasca(el, x, y, z, S(q) * v, rnd(-1, 5), K(q) * v, k); } if (corpo) this.pecas(x, y, z, corpo, cr ? 5 : 2, { v: 2.4, s: .13, dx: S(a) * 3, dz: K(a) * 3 });
+  const P = pal(el), k = cr ? 1.5 : 1, n = N(cr ? 15 : 8); impactoAnime(this,x,y,z,P[1],cr); for (let i = 0; i < n; i++) { const q = a + rnd(-.9, .9), v = rnd(4, 9) * k; this.lasca(el, x, y, z, S(q) * v, rnd(-1, 5), K(q) * v, k); } if (corpo) this.pecas(x, y, z, corpo, cr ? 5 : 2, { v: 2.4, s: .13, dx: S(a) * 3, dz: K(a) * 3 });
   if (el === 'fogo') this.burst(x, y, z, P, N(5), { v: 1.6, s: .5, l: .5, g: -4 }); else if (el === 'gelo') { if (cr) this.espinhos(x, z, 1.1, 5); } else if (el === 'raio') { for (let i = 0; i < (cr ? 3 : 1); i++) { const q = rnd(6.28); this.bolt([x, y, z], [x + S(q) * 1.6, y + rnd(-.6, 1), z + K(q) * 1.6], P[1]); } } else if (el === 'vento') this.ring(x, z, 1.5 * k, P[1], .3);
 };
 F.espinhos = function (x, z, r, n = 9, c = '#9fe4ff', l = .9) { const g = memo('esp', () => { const k = new Kit(); k.gem(.5, ['#6ab4f4', '#ffffff'], [0, .5, 0], [.34, 1.5, .34]); return k.geo(); }), mt = memo('espm' + c, () => new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(c).lerp(new THREE.Color('#fff'), .35).multiplyScalar(1.25) })); const G = new THREE.Group(); for (let i = 0; i < n; i++) { const a = i * 2.4 + rnd(.4), d = Math.sqrt((i + .3) / n) * r, o = new THREE.Mesh(g, mt); o.position.set(x + S(a) * d, gy(x + S(a) * d, z + K(a) * d), z + K(a) * d); o.rotation.set(K(a) * .4 * d / r, rnd(6), -S(a) * .4 * d / r); o.h = rnd(.6, 1.25) * (1.25 - d / r * .5) * Math.min(1.5, .5 + r * .35); o.dl = d / r * .12; G.add(o); } this.live(G, l, u => { for (const o of G.children) { const q = Math.min(1, Math.max(0, u * l - o.dl) * 14), b = q < 1 ? q * (1.35 - .35 * q) : 1; o.scale.setScalar(Math.max(.001, o.h * b * Math.min(1, (1 - u) * 5))); } }); };
@@ -126,4 +200,16 @@ F.passo = function (x, z, chao, k = 1) { const c = { neve: ['#ffffff', '#dcecff'
 F.orbes = function (x, z, get, n) { for (let i = 0; i < Math.min(14, n); i++) { const a = rnd(6.28), o = new THREE.Object3D(), p = [x, gy(x, z) + .5, z], v = [S(a) * rnd(2, 5), rnd(4, 7), K(a) * rnd(2, 5)]; o.fim = 0; this.live(o, 1.3 + rnd(.4), (u, m, dt) => { const h = get(); if (!h || o.fim || !dt) return; const k = Math.max(0, u - .22) * 95, dx = h.x - p[0], dy = h.y + .9 - p[1], dz = h.z - p[2], d = Math.hypot(dx, dy, dz) || 1; v[1] -= (u < .25 ? 14 : 0) * dt; for (const [j, q] of [[0, dx], [1, dy], [2, dz]]) { v[j] += q / d * k * dt; v[j] *= Math.exp(-dt * (u < .25 ? 1 : 4)); p[j] += v[j] * dt; } if (u > .3 && d < .7) { o.fim = 1; this.flash(p[0], p[1], p[2], '#8fe8ff', .5, .12); return; } this.part(p[0], p[1], p[2], 0, 0, 0, i % 3 ? '#8fe8ff' : '#fff2b0', .2, .22, 1, 0, 0, 2); }); } };
 // Projéteis dos monstros usam os desenhos que já existem, na cor certa
 const shot0 = F.shot, PJ = { flecha: ['fl', 'fis'], sombra: ['orb', 'raio'], veneno: ['orb', 'veneno'], lamina: ['lanca', 'raio'], pedra: ['caco', 'fis'], faisca: ['orb', 'faisca'] };
-F.shot = function (i, k, x, z, a, sp, l, el, sc) { const q = PJ[k]; return q ? shot0.call(this, i, q[0], x, z, a, sp, l, q[1], (sc || 1) * (k === 'sombra' ? 1.7 : k === 'veneno' ? 1.4 : k === 'pedra' ? 1.6 : 1)) : shot0.call(this, i, k, x, z, a, sp, l, el, sc); };
+F.shot = function (i, k, x, z, a, sp, l, el, sc) { const q = PJ[k]; const res=q ? shot0.call(this, i, q[0], x, z, a, sp, l, q[1], (sc || 1) * (k === 'sombra' ? 1.7 : k === 'veneno' ? 1.4 : k === 'pedra' ? 1.6 : 1)) : shot0.call(this, i, k, x, z, a, sp, l, el, sc);
+ const tiro=this.pr.get(i);
+ if(tiro&&['fl','orb','lanca','bala','flecha','faisca','orbe','sombra','lamina'].includes(k)){
+   const original=tiro.trail,cores=pal(el||q?.[1]||(k==='bala'?'bala':'fis'));
+   let atraso=0;
+   tiro.trail=(p,dt)=>{
+     original(p,dt);atraso+=dt;
+     if(atraso<(LITE?.096:.055))return;
+     atraso=0;const lado=rnd(-1,1),forca=lado*1.45;
+     this.part(p.x,p.y,p.z,K(p.a)*forca,rnd(.18,1.1),-S(p.a)*forca,cores[1],.115,.23,1,2,1.1,1.9);
+   };
+ }
+ return res; };

@@ -62,6 +62,308 @@ const wingG = c => memo('wg' + c, () => { const k = new Kit(1); for (let r = 0; 
 // ---------- herói ----------
 const LG = 1.02, AR = 1, HB = .012; // perna e braço curtos: a cabeça manda na silhueta
 const clampv = (x, a, b) => x < a ? a : x > b ? b : x;
+// Perfis visuais. Massa, base das pernas, rotação de guarda, folga do braço, ritmo respiratório.
+const posturaLumiar={
+ espada:[1,.066,.13,.07,1.95], arco:[.87,.032,-.2,.08,1.82],
+ mago:[.82,.016,.095,.11,1.58], necro:[.95,.037,.155,.125,1.43],
+ pistola:[.76,.075,-.095,.075,2.14], rifle:[1.04,.08,-.14,.04,1.89],
+ escopeta:[1.23,.105,-.18,.06,1.74], sniper:[1.34,.065,-.21,.05,1.47],
+ eng:[1.12,.075,.13,.085,1.93], bardo:[.78,.03,.17,.04,2.05],
+ marreta:[1.55,.134,.23,.06,1.5], machado:[1.31,.112,.2,.065,1.7],
+ bastao:[1.1,.088,.16,.075,1.87], reaper:[1.07,.052,.22,.13,1.48]
+};
+const largurasTraje=new WeakMap();
+function prepararPostura(h,roupa,peito){
+ const J=h.J, tipo=h.tipo||h.cls, perfil=posturaLumiar[tipo];
+ if(!perfil||!h.wp)return;
+ let largura=largurasTraje.get(roupa);
+ if(largura===undefined){
+   const p=roupa.attributes.position;largura=.15;
+   for(let i=0;i<p.count;i++)if(p.getY(i)>.065&&p.getY(i)<.335&&Math.abs(p.getZ(i))<.19)
+     largura=Math.max(largura,Math.abs(p.getX(i)));
+   largurasTraje.set(roupa,largura);
+ }
+ const forte=h.cls==='malog',agil=h.cls==='arco'||h.cls==='pist';
+ const folga=clampv(largura-J.aL.position.x+.032,0,.052)+(peito?.017:0);
+ // Roupa e acessórios herdam o mesmo tronco e a mesma cabeça.
+ J.chest.scale.set(forte?1.075:agil?.977:1,forte?1.035:1,forte?1.055:1);
+ J.head.scale.divide(J.chest.scale);
+ for(const s of [-1,1]){
+   const a=s<0?J.aR:J.aL;
+   a.position.x+=s*(folga+(forte?.016:0));
+   (s<0?J.lR:J.lL).position.x+=s*(forte?.019:agil?.004:.008);
+ }
+ h.mov={tipo,perfil,folga,duas:h.cls==='malog'||h.cls==='pist'&&tipo!=='pistola',largura:clampv(largura,.15,.23)+(peito?.017:0)};
+}
+function guardaLumiar(h,P,run,t,sn,dt){
+ const {perfil:[peso,base,giro,espaco,ritmo],tipo,folga}=h.mov;
+ const q=1-run,b=Math.sin(t*ritmo),u=Math.sin(.81*t+.6),v=Math.sin(t*.81-.42);
+ const apoio=q*u,balanco=run*sn;
+ P.hipX+=apoio*.019;P.hipY-=base*.086+q*.008*u*u;
+ P.lRz-=base*(1-.66*run);P.lLz+=base*(1-.66*run);
+ P.hz+=apoio*.035;P.cz-=q*v*.045;P.cy+=q*(giro+.048*v);
+ P.headY-=.065*apoio;P.headX+=.029*q*Math.sin(t*ritmo-.55);
+ P.cx+=q*(.022*b+(peso-1)*.095);P.hy-=giro*.36*q;
+ P.aRz-=espaco+folga*.95;P.aLz+=espaco*.65+folga*.95;
+ P.aRx+=q*.048*Math.sin(t*ritmo-.28);P.fRx-=q*.05*Math.sin(t*ritmo-.7);
+ P.aLx-=q*.04*b;P.fLx+=q*.057*v;
+ P.wr+=.048*Math.sin(t*ritmo-.87)*q-.075*h.ac*peso-.036*balanco*peso;
+ P.rz-=h.tr*.052*run*peso;
+ if(tipo==='espada'){P.aRx+=.19*q;P.fRx-=.16*q;P.wr+=.38*q}
+ if(tipo==='arco'){P.aLz+=.18*run;P.aLx=P.aLx*(1-.78*run)-.28*run;P.fLx+=.17*run}
+ if(tipo==='pistola'){P.aRx+=.125*q;P.aLx-=.12*q;P.fLx-=.21*q;P.aLz+=.07*run}
+ if(tipo==='reaper'){P.aRz-=.17;P.wr-=.22;P.cy+=.065*Math.sin(t*.96)}
+ if(tipo==='necro'){P.fLx-=.36*q;P.aLz+=.11*q;P.aLx-=.24*q}
+ if(tipo==='bardo'){P.fLx-=.43*q;P.aLx-=.36*q;P.cz+=.047*q*Math.sin(t*2.05)}
+ if(tipo==='eng'){P.aLx-=.21*q;P.fLx-=.34*q;P.aRz-=.08}
+ if(h.cls==='malog'){
+   P.aRz-=.39;P.aRx-=.09*peso;P.wr+=tipo==='marreta'?-.35:tipo==='machado'?.14:.38;
+   P.cx+=.09*peso*run;P.aLz+=.13;P.hipY-=.018*peso;
+ }
+}
+function dinamicaAcao(h,P,A){
+ const u=Math.min(A.t/A.d,1),peso=h.mov.perfil[0],s=Math.sin(Math.PI*u);
+ if(h.cls==='pist'&&h.mov.duas&&/^(tr|te|tn)$/.test(A.k)){
+   const aim=Math.min(1,u*10,(1-u)*5);P.cy+=(-.94-P.cy)*aim;P.headY+=.36*aim;
+ }
+ if(A.k.startsWith('dash')){
+   const freio=Math.exp(-(((u-.83)/.109)**2))*s;
+   const impulso=s*Math.sin(2*Math.PI*u);
+   P.hipY-=.083*freio*peso;P.sRx+=.47*freio;P.sLx+=.42*freio;
+   P.cx+=.13*impulso-.21*freio;P.headX-=.14*impulso;
+   P.cz+=.072*s*Math.sin(2*Math.PI*u-.63);P.hz-=.062*s;
+   P.aRz-=.28*s;P.aLz+=.16*s;
+   if(h.cls==='malog'){
+     P.cx-=.33*s;P.hipY-=.032*s;P.cy+=.51*s;P.headY-=.23*s;
+     P.aRx-=1.46*s;P.fRx-=.84*s;P.wr-=1.71*s;P.aLx-=1.68*s;
+   }else if(h.cls==='reaper'){
+     P.py+=.26*s;P.cy-=.74*s;P.aRz-=.61*s;P.aRx+=.46*s;P.wr+=.62*s;P.wr-=.42*s;
+     P.lRx+=.62*s;P.lLx-=.51*s;P.rz+=.32*s;
+   }else if(h.cls==='arco'){
+     // Rotação contínua e trajetória balística até o contato das botas.
+     const q=clampv((u-.095)/.76,0,1);
+     P.hx=2*Math.PI*q*q*(3-2*q);P.py=3.38*q*(1-q);P.aLz+=.38*s;P.wz+=.38*s;
+   }
+   else if(h.cls==='pist'){P.cy-=.29*s;P.aLz+=.22*s;P.hipX+=.064*s}
+   else if(h.cls==='eng'){P.cy+=.19*s;P.aRx+=.25*s;P.aRz-=.42*s}
+   else if(h.cls==='bardo'){P.rz-=.21*s;P.py+=.09*s}
+   else if(h.cls==='mago'){P.py+=.14*s;P.aRz-=.28*s}
+   else if(h.cls==='necro'){P.headX+=.26*s;P.aRz-=.52*s}
+   else P.cy+=.23*s;
+ }else if(/^ml[012]$/.test(A.k)){
+   const esforco=(peso-1)*s;P.cy+=esforco*Math.sin(u*6.28)*.47;P.hipY-=.058*esforco;
+   P.aRz-=.21*s;P.cx+=.25*esforco;P.aLz+=.13*s;
+ }else if(/^tp[012]$/.test(A.k)){
+   const kick=Math.exp(-(((u-.34)/.135)**2))*s;
+   P.cy+=(A.k==='tp0'?1:A.k==='tp1'?-1:0)*.114*kick;
+   P.headX+=.059*kick;P.aRz-=.12*s;P.aLz+=.12*s;
+ }
+}
+// Cinemática no espaço do peito. A arma é filha do punho em todas as poses.
+const vet=()=>new THREE.Vector3(),eixoBaixo=vet().set(0,-1,0),dirBraco=vet(),cotovelo=vet(),alvoMao=vet(),normalCotovelo=vet();
+const rotBraco=new THREE.Quaternion(),invBraco=new THREE.Quaternion(),rotPulso=new THREE.Quaternion();
+function posicionaBraco(j,lado,alvo,forca){
+ const a=j['a'+lado],f=j['f'+lado],m=j['h'+lado],s=lado==='R'?-1:1;
+ const l1=-f.position.y*a.scale.y,l2=-m.position.y*a.scale.y;
+ dirBraco.subVectors(alvo,a.position);const d=clampv(dirBraco.length(),.065,l1+l2-.001);
+ dirBraco.normalize();
+ normalCotovelo.set(s*.73,-1,-.42).addScaledVector(dirBraco,-normalCotovelo.dot(dirBraco)).normalize();
+ const x=(l1*l1-l2*l2+d*d)/(2*d);
+ cotovelo.copy(dirBraco).multiplyScalar(x).addScaledVector(normalCotovelo,Math.sqrt(Math.max(0,l1*l1-x*x)));
+ rotBraco.setFromUnitVectors(eixoBaixo,alvoMao.copy(cotovelo).normalize());
+ a.quaternion.slerp(rotBraco,forca);
+ invBraco.copy(a.quaternion).invert();
+ dirBraco.multiplyScalar(d).sub(cotovelo).normalize().applyQuaternion(invBraco);
+ rotBraco.setFromUnitVectors(eixoBaixo,dirBraco);f.quaternion.slerp(rotBraco,forca);
+}
+const limGrip=vet(),offsetGrip=vet(),gripR=vet(),gripL=vet(),angGun=new THREE.Euler(0,0,0,'YXZ');
+function empunharDuasMaos(h,A,dt,livre){
+ const J=h.J,t=h.t,run=Math.min(h.sp,1),tipo=h.tipo;
+ const aim=A&&/^(tr|te|tn)$/.test(A.k),u=aim?Math.min(1,A.t/A.d):0;
+ const mira=h.sp2('mira',aim?1:0,aim?48:17,1,dt);
+ const recuo=aim?Math.sin(Math.PI*u)*Math.exp(-(((u-(tipo==='rifle'?.38:.19))/.13)**2)):0;
+ const apoio=h.sp2('apoio',livre||A&&!aim&&!/^(ml|id)/.test(A.k)&&!A.k.startsWith('dash')?0:1,28,1,dt);
+ const dash=A?.k?.startsWith('dash')?Math.sin(Math.PI*Math.min(1,A.t/A.d)):0;
+ const examina=A&&/^id/.test(A.k)?Math.sin(Math.PI*Math.min(1,A.t/A.d))**2:0;
+ const mostrar=h.sp2('mostrar',examina,13,.91,dt);
+ const pesado=h.cls==='malog',curto=h.look.g;
+ let distancia;
+ if(pesado){
+   const wt=h.mov.perfil[0],golpe=A&&/^ml/.test(A.k)?Math.sin(Math.PI*Math.min(1,A.t/A.d)):0;
+   const esforco=h.sp2('esforco',golpe,38,.82,dt);
+   const golpeX=J.aR.rotation.x+J.fR.rotation.x+h.wr;
+   const pitch=.24+.24*mostrar+.21*(1.5-wt)+.07*run*Math.sin(h.ph)+.065*Math.sin(t*1.55);
+   rotPulso.setFromEuler(angGun.set(pitch+esforco*(golpeX-pitch),-.22*esforco,1.13-.09*esforco+.12*dash+(h.mov.repouso||0)*(.13+.14*mostrar*(h.mov.alterna?1:-1))));
+   rotPulso.multiply(rotBraco.setFromAxisAngle(eixoBaixo,-1.57));
+   gripR.set(-.113,.212+.032*Math.sin(h.ph)*run+.14*esforco,.265+.025*esforco);
+   distancia=-.17;
+ }else{
+   const pitch=1.57-.56*mostrar+.32*(1-mira)+.055*run*Math.sin(h.ph)-.02*Math.sin(t*2)-recuo*.18+.28*dash;
+   const yaw=.24*mostrar+1.11*(1-mira)+.96*mira+.04*run*Math.cos(h.ph)+.14*dash;
+   rotPulso.setFromEuler(angGun.set(pitch,yaw,-.1*(1-mira)));
+   gripR.set(-.135-.028*mira,.248+.054*mira+.012*Math.sin(t*2)+run*.021*Math.sin(h.ph)-.06*dash,
+     (curto?.231:.259)+.015*mira-.023*recuo);
+   distancia=(curto?.113:.156)+(tipo==='sniper'?.012:0);
+ }
+ // Projeção da empunhadura na interseção das esferas de alcance dos dois braços.
+ offsetGrip.set(0,distancia*J.aR.scale.y,0).applyQuaternion(rotPulso);
+ limGrip.copy(J.aL.position).sub(offsetGrip);
+
+ const alcance=(-J.fR.position.y-J.hR.position.y)*J.aR.scale.y-.003;
+ for(let n=0;n<5;n++){
+   gripR.sub(limGrip).clampLength(0,alcance).add(limGrip);
+   gripR.sub(J.aR.position).clampLength(0,alcance).add(J.aR.position);
+ }
+ gripL.copy(gripR).add(offsetGrip);
+ posicionaBraco(J,'R',gripR,apoio);
+ invBraco.copy(J.aR.quaternion).multiply(J.fR.quaternion).invert();
+ h.wp.quaternion.slerp(invBraco.multiply(rotPulso),apoio);
+ posicionaBraco(J,'L',gripL,apoio);
+}
+// Amostras no eixo do equipamento contra o volume elíptico do tronco e da cabeça.
+const matrizArma=new THREE.Matrix4(),amostra=vet(),giroProtecao=new THREE.Quaternion();
+const margensArma={eng:.73,mago:.41,necro:.47,bardo:.53,reaper:.54};
+function afastarArma(h,w,lado,dt){
+ const j=h.J,a=j['a'+lado],f=j['f'+lado],mao=j['h'+lado],s=lado==='L'?1:-1;
+
+ const limite=h.mov.largura+.048;
+ // Inclina a extremidade larga da arma para fora sem soltar a empunhadura.
+ const margem=margensArma[h.cls];
+ if(margem){
+   w.rotation.set(h.wr,h.cls==='eng'?1.2:0,0);
+   invBraco.copy(a.quaternion).multiply(f.quaternion);
+   dirBraco.set(0,1,0).applyQuaternion(w.quaternion).applyQuaternion(invBraco);
+   const corrige=clampv((margem+dirBraco.x)*clampv((dirBraco.y-.06)*2,0,1),0,.92);
+   const z=h.sp2('inclinaArma',corrige,55,.94,dt);
+   rotBraco.setFromAxisAngle(amostra.set(0,0,1),z);
+   w.quaternion.premultiply(rotPulso.copy(invBraco).invert().multiply(rotBraco).multiply(invBraco));
+ }
+ a.updateMatrix();f.updateMatrix();mao.updateMatrix();w.updateMatrix();
+ matrizArma.copy(a.matrix).multiply(f.matrix).multiply(mao.matrix).multiply(w.matrix);
+ let max=0,gy=0,gz=0;
+ const arco=h.cls==='arco',pist=h.tipo==='pistola';
+ for(let k=arco?-5:pist?0:h.cls==="espada"?-1:h.cls==="eng"?-4:-7;k<=(pist?4:arco?5:10);k++){
+   amostra.set(0,k*.092,0).applyMatrix4(matrizArma);
+   const y=amostra.y,z=amostra.z;
+   if(y<-.24||y>1.22)continue;
+   const cab=y>.47, r=cab?.4:limite;
+   const d=1-(z/(cab?.38:.215))**2-((y-(cab?.81:.136))/(cab?.37:.39))**2;
+   if(d<=0)continue;
+   const x=r*Math.sqrt(d);
+   if(Math.abs(amostra.x)>x)continue;
+   const dist=Math.hypot(z,y-a.position.y);
+   if(dist<.08)continue;
+   const erro=clampv((x-s*amostra.x)/dist,0,.68);
+   if(erro>max){max=erro;gy=s*z/dist;gz=s*(a.position.y-y)/dist}
+ }
+ const dy=h.sp2('sepY'+lado,gy*max,44,1,dt),dz=h.sp2('sepZ'+lado,gz*max,44,1,dt);
+ const r=Math.hypot(dy,dz);
+ if(r>.0001)a.quaternion.premultiply(giroProtecao.setFromAxisAngle(amostra.set(0,dy/r,dz/r),r));
+ if(!arco&&!pist)guardaFinal(h,w,a,f,mao,dt);
+}
+
+const pontosGuardados=new WeakMap(),eixoAjuste=vet(),vAjuste=vet(),raioAjuste=vet(),centroMao=vet();
+function cascoArma(mesh){
+ const geo=mesh.geometry;
+ let pts=pontosGuardados.get(geo);
+ if(pts)return pts;
+ // Pontos extremos por fatia, independentes de tema e raridade.
+ const faixas=new Map(),p=geo.attributes.position;
+ for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=Math.floor(y*14);
+   if(!faixas.has(k))faixas.set(k,[]);
+   const f=faixas.get(k);
+   for(let d=0;d<4;d++){
+     const val=[x,-x,z,-z][d];
+     if(!f[d]||f[d].val<val)f[d]={val,i};
+   }
+ }
+ pts=[];const vistos=new Set();
+ for(const f of faixas.values())for(const {i} of f)if(!vistos.has(i)){vistos.add(i);pts.push(vet().fromBufferAttribute(p,i))}
+ pontosGuardados.set(geo,pts);return pts;
+}
+function guardaFinal(h,w,a,f,mao,dt){
+ const mesh=w.children[0];mesh.updateMatrix();a.updateMatrix();
+ matrizArma.copy(a.matrix).multiply(f.matrix).multiply(mao.matrix);
+ centroMao.setFromMatrixPosition(matrizArma);
+ matrizArma.multiply(w.matrix).multiply(mesh.matrix);
+ let maior=0;
+ eixoAjuste.set(0,0,0);
+ for(const p of cascoArma(mesh)){
+   amostra.copy(p).applyMatrix4(matrizArma);
+   if(amostra.y<-.09||amostra.y>1.18)continue;
+   const cab=amostra.y>.46;
+   vAjuste.copy(amostra);vAjuste.y-=cab?.79:.19;
+   const raio=cab?.337:.203;
+   const dist=vAjuste.length();
+   if(dist>=raio)continue;
+   raioAjuste.subVectors(amostra,centroMao);
+   const comp=raioAjuste.length();
+   if(comp<.105)continue;
+   const ang=Math.min(.48,(raio-dist)*1.36/comp);
+   if(ang>maior){
+     maior=ang;
+     eixoAjuste.crossVectors(raioAjuste,vAjuste).normalize().multiplyScalar(ang);
+   }
+ }
+ const fator=1-Math.exp(-dt*(maior?94:18));
+ const giro=h.mov.ajuste||(h.mov.ajuste=vet());giro.lerp(eixoAjuste,fator);
+ const ang=giro.length();if(ang<.0001)return;
+ rotBraco.setFromAxisAngle(amostra.copy(giro).normalize(),ang);
+ invBraco.copy(a.quaternion).multiply(f.quaternion);
+ w.quaternion.premultiply(rotPulso.copy(invBraco).invert().multiply(rotBraco).multiply(invBraco));
+}
+
+
+// Repouso: orientar o cabo em relação ao corpo inteiro, sem acompanhar a rotação do peito.
+const repousoArma={reaper:[.47,.15,2.48],necro:[.32,.15,0],mago:[.34,.13,0],eng:[.39,.29,1.2],bardo:[.64,.31,0]};
+const rotDescanso=new THREE.Quaternion(),rotLocal=new THREE.Quaternion(),eulerDescanso=new THREE.Euler();
+function repousoLateral(h,P,A,dt,o){
+ const m=h.mov,d=repousoArma[h.cls];
+ const livre=!o.ride&&!o.down&&!h.em&&(!A||/^id/.test(A.k));
+ const peso=clampv(h.sp2('repouso',livre?1-clampv(h.sp*2,0,1):0,livre?14:34,1,dt),0,1);
+ m.repouso=peso;
+ if(!peso)return;
+ const t=h.t,b=Math.sin(t*1.47),fase=A&&/^id/.test(A.k)?Math.min(A.t/A.d,1):0;
+ const troca=Math.sin(Math.PI*fase)**2, lado=m.alterna?1:-1;
+ const gesto=troca*lado;
+ m.gesto=gesto;
+ if(!d&&!m.duas){
+   P.hipX+=.035*gesto;P.cy+=.19*gesto;P.headY-=.32*gesto;P.headX+=.12*troca;
+   if(h.cls==='arco'){
+     P.aLz+=troca*.08;P.aLx+=troca*.17;P.fLx+=.14*troca;
+     P.aRx-=.44*troca;P.fRx-=1.48*troca;P.wz-=.08*gesto;
+   }else if(h.cls==='pist'){
+     const hand=lado>0?'R':'L';
+     P.aRz-=.19*troca;P.aLz+=.19*troca;
+     P['f'+hand+'x']-=.22*troca;P['a'+hand+'x']+=.14*troca;
+     P.wr+=.18*gesto+.09*troca*Math.sin(fase*12.56);
+   }else if(h.cls==='espada'){
+     P.aRz-=.09*troca;P.aRx+=.21*troca;P.fRx-=.19*troca;P.wr+=.13*gesto;
+     P.fLx-=.85*troca;
+   }
+ }
+ if(d){
+   const trocaPeso=Math.sin(t*.83)*.028+.13*gesto;
+   P.aRz+=(-(h.cls==="bardo"?.89:.68)-.1*b-.16*troca-P.aRz)*peso;
+   P.aRx+=(-.19+.09*b-.21*gesto-P.aRx)*peso;
+   P.fRx+=(-1.13+.13*Math.sin(t*1.47-.48)-.35*gesto-P.fRx)*peso;
+   P.aLx+=peso*(.12*gesto-.23*troca);
+   P.fLx-=peso*(lado>0?.9:.28)*troca;
+   P.headY+=peso*(.35*gesto-.14*troca);
+   P.headX+=peso*.11*troca;
+   P.hipX+=peso*.028*gesto;P.cz-=peso*trocaPeso;P.cy+=peso*.15*gesto;
+ }
+}
+function repousoPunho(h){
+ const d=repousoArma[h.cls],m=h.mov;if(!d||!m.repouso)return;
+ const j=h.J,onda=Math.sin(h.t*1.47-.64);
+ rotLocal.copy(j.hip.quaternion).multiply(j.chest.quaternion).multiply(j.aR.quaternion).multiply(j.fR.quaternion).invert();
+ rotDescanso.setFromEuler(eulerDescanso.set(d[1]+.08*onda+.29*m.gesto,0,d[0]+.055*onda+.21*m.gesto,'ZXY'));
+ rotDescanso.multiply(rotBraco.setFromAxisAngle(eixoBaixo,-d[2]));
+ h.wp.quaternion.slerp(rotLocal.multiply(rotDescanso),m.repouso);
+}
+
 export class Hero {
   constructor(cls, look, out = 'base', rar = 0, npc, eq = '') {
     const Q = this.eq = eq.split(',').map(q => q && [q.split('.')[0], +q.split('.')[1], q.split('.')[2]]), vs = out === 'base' && !npc, qE = vs && Q[1], qP = vs && Q[2], qB = vs && Q[3], qA = vs && Q[4], pc = (j, G, p) => { const o = new THREE.Group(); if (G[0]) o.add(mesh(G[0], TM.metal)); if (G[1]) o.add(new THREE.Mesh(G[1], TM.glow)); if (p) o.position.set(...p); j.add(o); return o; }; if (qP) out = '@' + qP[0];
@@ -74,29 +376,44 @@ export class Hero {
     if (npc === 'aurelio') J.head.add(mesh(memo('barba', () => sculpt([{ p: [0, .06, .22], r: [.25, .16, .15], c: '#efe9f4' }, { t: 'c', a: [0, .02, .27], b: [0, -.2, .25], ra: .16, rb: .03, c: '#efe9f4', k: .06 }, { t: 'c', a: [.02, .17, .36], b: [.14, .11, .33], ra: .045, rb: .015, c: '#ffffff', k: .02 }, { t: 'c', a: [-.02, .17, .36], b: [-.14, .11, .33], ra: .045, rb: .015, c: '#ffffff', k: .02 }], .03)), TM.hair));
     this.cm = capeM(); if (cls !== 'arco' || O.f === 'asas') { } if ((cls === 'eng' || qm) && O.f !== 'asas') { } else if (O.f === 'asas') { this.wings = [1, -1].map(s => { const w = mesh(wingG(b), TM.base); w.position.set(s * .06, .3, -.2); w.scale.set(s * 1.15, 1.15, 1.15); J.chest.add(w); return w; }); } else { const w = cls === 'espada' ? .52 : cls === 'arco' ? .5 : .46, h = cls === 'espada' ? .72 : cls === 'pist' ? .62 : cls === 'necro' ? .66 : cls === 'bardo' ? .5 : cls === 'arco' ? .5 : .55, c = this.cape = new THREE.Mesh(capeG(w, h, cls === 'espada' ? b : cls === 'arco' ? dk(b, .8) : b, m, cls === 'arco'), this.cm); c.castShadow = true; c.position.set(0, .43, -.15); c.scale.y = 1.16; J.chest.add(c); }
     if (mal) { const G = memo('chfM', () => { const k = new Kit(1), g = new Kit(1); chifresM(k, g); lavaM(g, 'testa'); return [k.geo(), g.geo()]; }), lv = n => memo('lvM' + n + fem, () => { const g = new Kit(1); lavaM(g, n, fem); return [null, g.geo()]; }); this.brasa = [pc(J.head, G)]; if (!qP) this.brasa.push(pc(J.chest, lv('peito'))); for (const n of ['R', 'L']) this.brasa.push(pc(J['a' + n], lv('braco'))); }
-    this.setWeapon(rar, npc); this.q = {}; this.t = Math.random() * 9; this.bl = 2; this.sp = 0; this.ph = 0; this.act = null; this.em = 0; this.fk = '';
+    this.setWeapon(rar, npc); if(!npc)prepararPostura(this,O.t,qP); this.q = {}; this.t = Math.random() * 9; this.bl = 2; this.sp = 0; this.ph = 0; this.act = null; this.em = 0; this.fk = '';
   }
   setWeapon(r, npc) { if (this.wp) this.wp.parent.remove(this.wp); this.rar = r; if (npc) return; if (this.w2) this.w2.parent.remove(this.w2); this.w2 = null; const ty = this.tipo = this.cls === 'malog' ? (this.eq[0] && this.eq[0][2]) || 'marreta' : this.cls === 'pist' ? (this.eq[0] && this.eq[0][2]) || 'pistola' : ''; this.wp = weaponObj(this.cls, r, this.eq[0] && this.eq[0][0], ty); if (ty === 'pistola') { this.w2 = weaponObj(this.cls, r, this.eq[0] && this.eq[0][0], ty); this.J.hL.add(this.w2); this.w2.rotation.set(1.45, 0, 0); } if (this.cls === 'arco') { this.J.hL.add(this.wp); this.wp.rotation.set(1.57, 0, 0); } else { this.J.hR.add(this.wp); if (this.cls === 'eng') for (const c of this.wp.children) c.position.y = .2; this.wp.rotation.set(1.45, this.cls === 'eng' ? 1.2 : this.cls === 'malog' ? 1.5708 : 0, 0); if (this.cls === 'malog') for (const c of this.wp.children) c.position.y = .16; } }
-  play(k, d) { if (!KF[k]) return; this.act = { k, d: d || KF[k].d, t: 0 }; this.em = 0; this.idl = 0; }
+  play(k, d) { if (!KF[k]) return; if(this.mov&&/^id/.test(k))this.mov.alterna=!this.mov.alterna; if(this.soft)this.w0=1; this.soft=0; this.act = { k, d: d || KF[k].d, t: 0 }; this.em = 0; this.idl = 0; }
   // O Bardo troca de instrumento: o da habilidade aparece no corpo e a lira some da mão
   toca(n, s) { const [j, p, r, e] = LUGARES[n]; this.ins = this.ins || {}; let o = this.ins[n]; if (!o || o.rar !== this.rar) { if (o) o.parent.remove(o); o = this.ins[n] = weaponObj('bardo', this.rar, this.eq[0] && this.eq[0][0], n); o.rar = this.rar; o.position.set(...p); o.rotation.set(...r); o.e = e; o.glow.material.color.setScalar(1.5 + this.rar * .3); this.J[j].add(o); } for (const q of Object.values(this.ins)) q.visible = q === o; o.scale.setScalar(.01); this.toq = [o, s, 0]; }
   mood(f) { if (this.fk !== f) { this.fk = f; this.face.material = faceM(this.look.ey, f, this.look.g, this.look.mk); } }
   // Mola de segunda ordem: a junta tem peso, acelera e freia em vez de pular para a pose
   sp2(n, v, w, z, dt) { const s = this.q[n]; if (!s) { this.q[n] = [v, 0]; return v; } const N = Math.min(12, Math.ceil(dt * w / .45)) || 1, h = dt / N; for (let i = 0; i < N; i++) { s[1] += (w * w * (v - s[0]) - 2 * z * w * s[1]) * h; s[0] += s[1] * h; } return s[0]; }
   tick(dt, o = {}) { // o: v velocidade 0..1+, ride, down, tr giro, ma direção do passo em relação ao olhar
-    dt = Math.max(dt, 1e-4); const J = this.J, S = Math.sin, t = this.t += dt, was = this.sp, sp = this.sp += ((o.v || 0) - this.sp) * Math.min(1, dt * 11); let ma = o.ma || 0; const run = Math.min(1, sp), back = !o.ride && Math.abs(ma) > 1.95 ? -1 : 1; if (back < 0) ma = Math.atan2(S(ma + Math.PI), Math.cos(ma + Math.PI)); const ly = o.ride ? 0 : this.sp2('ly', ma * run, 13, 1, dt); this.ph += back * dt * (9.8 + sp * 3.6) * Math.min(1, sp * 2.2); const p = this.ph, sn = S(p), cs = Math.cos(p), br = S(t * 2.1), acc = (sp - was) / Math.max(dt, .001), E = this.cls === 'espada', R3 = this.cls === 'reaper', M = this.cls === 'mago' || this.cls === 'necro' || R3, B = this.cls === 'arco', G = this.cls === 'pist', G2 = G && this.tipo !== 'pistola'; this.ac = this.sp2('ac', clampv(acc * .2, -1, 1), 11, .6, dt); this.tr = this.sp2('tr', clampv((o.tr || 0) * .12, -1, 1), 10, .75, dt);
+    dt = Math.max(dt, 1e-4); const J = this.J, S = Math.sin, t = this.t += dt, was = this.sp, sp = this.sp += ((o.v || 0) - this.sp) * (1-Math.exp(-dt*11)); let ma = o.ma || 0; const run = Math.min(1, sp), back = !o.ride && Math.abs(ma) > 1.95 ? -1 : 1; if (back < 0) ma = Math.atan2(S(ma + Math.PI), Math.cos(ma + Math.PI)); const ly = o.ride ? 0 : this.sp2('ly', ma * run, 13, 1, dt); this.ph += back * dt * (9.8 + sp * 3.6) * Math.min(1, sp * 2.2); const p = this.ph, sn = S(p), cs = Math.cos(p), br = S(t * 2.1), acc = (sp - was) / Math.max(dt, .001), E = this.cls === 'espada', R3 = this.cls === 'reaper', M = this.cls === 'mago' || this.cls === 'necro' || R3, B = this.cls === 'arco', G = this.cls === 'pist', G2 = G && this.tipo !== 'pistola'; this.ac = this.sp2('ac', clampv(acc * .2, -1, 1), 11, .6, dt); this.tr = this.sp2('tr', clampv((o.tr || 0) * .12, -1, 1), 10, .75, dt);
     // passada: a coxa sobe mais do que desce, o joelho dobra na passagem, o pé bate de calcanhar e empurra com a ponta
     const leg = (q) => { const s = S(q), th = -(.2 + (s > 0 ? 1.0 : .82) * s) * run, kn = (.16 + 1.62 * Math.pow(Math.max(0, Math.cos(q + .34)), 1.25)) * run + .05, fp = (.24 - .5 * s) * run; return [th, kn, clampv(fp - th - kn, -.95, .95)]; }, [lR, kR, tR] = leg(p), [lL, kL, tL] = leg(p + Math.PI), bob = .5 + .5 * Math.cos(2 * (p - .8)), ws = S(t * .55) * (1 - run), F = Math.cos(ly) * back;
-    const P = { hipY: .455 - .03 * run + bob * .075 * run + br * .005 - Math.abs(ws) * .006, hipX: ws * .028, hx: run * .05 * F, hy: -sn * .22 * run + ly, hz: cs * .05 * run + ws * .035, cx: run * .2 * F + this.ac * .3 + br * .012, cy: sn * .36 * run - ly * .88, cz: -cs * .045 * run - ws * .05 - S(ly) * .1 * run, headX: -run * .14 * F - this.ac * .15 + br * .018 - bob * .05 * run, headY: 0, aRx: (sn * 1.0 + .1) * run + .05 + br * .015, aLx: (-sn * 1.0 + .1) * run + .05 - br * .015, aRz: -.2 - br * .025 - run * .1, aLz: .2 + br * .025 + run * .1, fRx: -.32 - run * (1.0 + sn * .38), fLx: -.32 - run * (1.0 - sn * .38), lRx: lR + ws * .03, lLx: lL - ws * .03, sRx: kR + Math.max(0, ws) * .06, sLx: kL + Math.max(0, -ws) * .06, lRz: -.02, lLz: .02, tRx: tR, tLx: tL, ry: 0, py: 0, wz: 0, wr: 1.45, rz: -this.tr * .3 * run, sx: 1, sy: 1 + (bob - .5) * .045 * run + br * .006, sz: 1 }; { const r = 1 - run; if (this.look.g) { P.lRz += .05 * r; P.lLz -= .05 * r; P.aRz -= .08 * r; P.aLz += .08 * r; P.hz += .02 * r; P.cz -= .03 * r; } else { P.lRz -= .07 * r; P.lLz += .07 * r; P.aRz -= .1; P.aLz += .1; } } let k = 18 + run * 30; { const f = clampv(-this.ac, 0, 1) * (1 - run * .55); P.hx -= f * .3; P.lLx -= f * .75; P.sLx += f * .15; P.lRx += f * .35; P.sRx += f * .55; P.hipY -= f * .055; P.aRz -= f * .5; P.aLz += f * .5; P.hx += clampv(this.ac, 0, 1) * .2 + (o.inc || 0) * .45 * F; P.cx -= (o.inc || 0) * .15; }
+    const P = { hipY: .455 - .03 * run + bob * .075 * run + br * .005 - Math.abs(ws) * .006, hipX: ws * .028, hx: run * .05 * F, hy: -sn * .22 * run + ly, hz: cs * .05 * run + ws * .035, cx: run * .2 * F + this.ac * .21 + br * .012, cy: sn * .36 * run - ly * .88, cz: -cs * .045 * run - ws * .05 - S(ly) * .1 * run, headX: -run * .14 * F - this.ac * .15 + br * .018 - bob * .05 * run, headY: 0, aRx: (sn * 1.0 + .1) * run + .05 + br * .015, aLx: (-sn * 1.0 + .1) * run + .05 - br * .015, aRz: -.2 - br * .025 - run * .1, aLz: .2 + br * .025 + run * .1, fRx: -.32 - run * (1.0 + sn * .38), fLx: -.32 - run * (1.0 - sn * .38), lRx: lR + ws * .03, lLx: lL - ws * .03, sRx: kR + Math.max(0, ws) * .06, sLx: kL + Math.max(0, -ws) * .06, lRz: -.02, lLz: .02, tRx: tR, tLx: tL, ry: 0, py: 0, wz: 0, wr: 1.45, rz: -this.tr * .21 * run, sx: 1, sy: 1 + (bob - .5) * .045 * run + br * .006, sz: 1 }; { const r = 1 - run; if (this.look.g) { P.lRz += .05 * r; P.lLz -= .05 * r; P.aRz -= .08 * r; P.aLz += .08 * r; P.hz += .02 * r; P.cz -= .03 * r; } else { P.lRz -= .07 * r; P.lLz += .07 * r; P.aRz -= .1; P.aLz += .1; } } let k = 18 + run * 30; { const f = clampv(-this.ac, 0, 1) * (1 - run * .55); P.hx -= f * .3; P.lLx -= f * .75; P.sLx += f * .15; P.lRx += f * .35; P.sRx += f * .55; P.hipY -= f * .055; P.aRz -= f * .5; P.aLz += f * .5; P.hx += clampv(this.ac, 0, 1) * .2 + (o.inc || 0) * .45 * F; P.cx -= (o.inc || 0) * .15; }
     if (E) { P.aRx = P.aRx * (1 - run * .7) + run * .42; P.aRz -= run * .34; P.fRx += run * .62; P.wr = 1.45 + run * 2.75 + sn * .1 * run; } if (M) { if (run < .5) { P.aRx = -.35; P.fRx = -1; P.aRz = -.55; } else { P.aRx = P.aRx * .3 - .35; P.fRx = -1.2; P.wr = 1.2; } P.py = run * .05; } if (B && run < .5) { P.aLx = -.2; P.fLx = -.7; P.aLz = .5; P.cy = .12; P.lRx = .08; P.lLx = -.1; } if (G2 && !o.ride) { P.aRx = -.62 + sn * .1 * run; P.fRx = -1.0; P.aRz = -.32; P.aLx = -1.02 + sn * .08 * run; P.fLx = -.62; P.aLz = -.42; P.wr = 2.0; P.cy = -.12 + sn * .14 * run; } else if (G && !o.ride) { P.fRx = -.62 - run * .5; P.fLx = -.62 - run * .5; P.aRx *= .72; P.aLx *= .72; P.wr = 1.75; }
     if (R3 && !o.ride) { P.py += .1 + S(t * 1.9) * .035; for (const n of ['lRx', 'lLx', 'sRx', 'sLx']) P[n] *= 1 - run * .72; P.lRx += run * .5; P.lLx += run * .62; P.sRx += run * .35; P.sLx += run * .2; P.hx += run * .16 * F; P.hy *= .4; P.aRx = -.42 + sn * .08 * run; P.fRx = -1; P.aRz = -.3; P.wr = 1.62 - run * .1; }
     if (this.cls === 'malog' && !o.ride) { P.aRx = -.62 + sn * .1 * run; P.fRx = -.95; P.aRz = .42; P.wr = 1.5 - run * .25 + cs * .05 * run; P.cy += .16 * (1 - run); P.aLx = -.3 + (P.aLx - .1) * run * .6; P.fLx = -.95; P.aLz = -.1 + run * .2; if (run < .5) { P.lRz -= .1; P.lLz += .1; } }
     if (this.cls === 'eng' && !o.ride) { P.aRx = -.3 + sn * .13 * run; P.fRx = -2.15 + run * .12; P.aRz = -.62 - run * .08; P.wr = 1.55 + cs * .05 * run; P.cy += .1 * (1 - run); P.cz += .03 * (1 - run); }
     if (this.cls === 'bardo' && !o.ride) { P.aRx = -.5 + sn * .16 * run; P.fRx = -1.25; P.aRz = -.42; P.wr = 1.62 + cs * .06 * run; if (run < .5) { P.aLx = -.28; P.fLx = -.55; P.aLz = .3; P.cz += S(t * 1.1) * .03; P.hipX += S(t * 1.1) * .012; } }
+    if(this.mov&&!o.ride&&!o.down&&!this.em)guardaLumiar(this,P,run,t,sn,dt);
     if (o.ride) { Object.assign(P, { hipY: .337, hipX: 0, hx: 0, hy: 0, hz: 0, tRx: .1, tLx: .1, lRx: -1.15, lLx: -1.15, lRz: -.55, lLz: .55, sRx: 1.1, sLx: 1.1, aRx: -.75, aLx: -.75, aRz: -.1, aLz: .1, fRx: -.45, fLx: -.45, cx: .1 + run * .22, cy: 0, cz: 0, headX: -run * .1, wr: 1.45, py: 0, sy: 1 }); P.hipY += Math.abs(cs) * .05 * run; }
-    if (!run && !this.act && !o.ride && !o.down && !this.em) { this.idl = (this.idl || 0) + dt; const g = Math.max(0, S(t * .37) - .35) * 1.1 - Math.max(0, S(t * .29 + 2) - .5) * 1.2; P.headY = g; P.cy += g * .2; if (this.idl > 7 + (this.look.h * 1.3)) { this.play({ espada: 'idE', arco: 'idA', mago: 'idM', necro: 'idN', pist: this.tipo === 'pistola' ? 'idP' : 'idA', eng: 'idG', bardo: 'idB', malog: 'idMg', reaper: 'idR' }[this.cls]); this.idl = -6; this.soft = 1; } } else if (run > .1 || this.act && !this.soft) this.idl = 0; if (this.soft && (run > .1 || o.ride)) { this.act = null; this.soft = 0; }
+    if (sp < .035 && !this.act && !o.ride && !o.down && !this.em) { this.idl = (this.idl || 0) + dt; const g = Math.max(0, S(t * .37) - .35) * 1.1 - Math.max(0, S(t * .29 + 2) - .5) * 1.2; P.headY = g; P.cy += g * .2; if (this.idl > 6.5 + .6*(this.look.h%4)) { this.play({ espada: 'idE', arco: 'idA', mago: 'idM', necro: 'idN', pist: this.tipo === 'pistola' ? 'idP' : 'idA', eng: 'idG', bardo: 'idB', malog: 'idMg', reaper: 'idR' }[this.cls]); this.idl = -2; this.soft = 1; } } else if (run > .1 || this.act && !this.soft) this.idl = 0; if (this.soft && (run > .1 || o.ride || o.down || this.em)) { this.act = null; this.soft = 0; this.w0=1; }
     if (this.em) { this.em -= dt; if (this.em < 0) this.em = 0; const q = S(t * 9); if (this.ek) { Object.assign(P, { cy: q * .4, hipY: .46 + Math.abs(q) * .07, aRx: -2.6 + q * .4, aLx: -2.6 - q * .4, aRz: -.4, aLz: .4, fRx: -.4, fLx: -.4, hy: S(t * 4.5) * .5, lLx: -Math.max(0, q) * .7, sLx: Math.max(0, q) * 1.1, lRx: -Math.max(0, -q) * .7, sRx: Math.max(0, -q) * 1.1, cz: q * .15 }); } else Object.assign(P, { aRx: -2.7, aRz: -.35 + S(t * 11) * .35, fRx: -.3, cz: .08 }); this.mood('happy'); } else if (!o.down && !this.act) { this.bl -= dt; if (this.bl < 0) this.bl = 2.2 + Math.random() * 3.5; this.mood(this.bl < .12 ? 'shut' : 'open'); }
-    const A = this.act; if (A && !o.down) { A.t += dt; const lg = [P.lRx, P.lLx, P.sRx, P.sLx, P.hipY, P.hy, P.tRx, P.tLx]; P.tRx = P.tLx = 9; pose(P, A); if (run > .4 && /^(s\d|bow|cast\d?|toss|nc\d|mg\d|ml\d|rp\d|b[aA]\w+|t\w\d?)$/.test(A.k)) { P.lRx = lg[0]; P.lLx = lg[1]; P.sRx = lg[2]; P.sLx = lg[3]; P.hipY = Math.max(P.hipY, lg[4] - .04); P.hy = lg[5]; P.tRx = lg[6]; P.tLx = lg[7]; } k = 58; if (A.k === 'hurt') this.mood('shut'); else if (!this.soft) this.mood('open'); if (A.t >= A.d) { this.act = null; this.soft = 0; this.w0 = 1; } }
+    const A = this.act; if (A && !o.down) { A.t += dt; const lg = [P.lRx, P.lLx, P.sRx, P.sLx, P.hipY, P.hy, P.tRx, P.tLx]; P.tRx = P.tLx = 9; if(this.mov&&!this.mov.duas&&/^id/.test(A.k)){P.tRx=lg[6];P.tLx=lg[7];}else if(this.mov?.duas&&/^id/.test(A.k)){
+        const u=Math.min(1,A.t/A.d),f=S(u*Math.PI)**2;
+        P.headX+=f*.33;P.headY+=f*S(5*u)*.26*(this.mov.alterna?1:-1);P.cy-=.28*f;P.hipX+=.026*f;
+      }else pose(P,A);
+      if(this.mov){
+        dinamicaAcao(this,P,A);
+        const andamento=Math.min(A.t/A.d,1),pulso=S(Math.PI*andamento);
+        if(/^nc/.test(A.k)) P.aRz-=.52*Math.sin(Math.PI*Math.min(1,andamento*2.7));
+        if(/^rp/.test(A.k)) P.wr+=.29*pulso;
+        
+        if(!this.soft&&/^(nc|rp|mg|cast|bA)/.test(A.k)){
+          P.aRz-=pulso*({eng:.86,reaper:.7,bardo:.79,necro:.56,mago:.28}[this.cls]||0);
+        }
+      } if (run > .4 && /^(s\d|bow|cast\d?|toss|nc\d|mg\d|ml\d|rp\d|b[aA]\w+|t\w\d?)$/.test(A.k)) { P.lRx = lg[0]; P.lLx = lg[1]; P.sRx = lg[2]; P.sLx = lg[3]; P.hipY = Math.max(P.hipY, lg[4] - .04); P.hy = lg[5]; P.tRx = lg[6]; P.tLx = lg[7]; } k = 58; if (A.k === 'hurt') this.mood('shut'); else if (!this.soft) this.mood('open'); if (A.t >= A.d) { this.act = null; this.soft = 0; this.w0 = 1; } }
+    if(this.mov)repousoLateral(this,P,A,dt,o);
     if (o.down) { Object.assign(P, { hipY: .16, hx: -1.45, hipX: 0, tRx: .5, tLx: .4, headX: .1, aRx: -.2, aLx: -.2, aRz: -1.2, aLz: 1.2, lRx: .1, lLx: -.15, sRx: .2, sLx: .1, cx: 0, cy: 0, cz: 0, hy: 0, hz: 0, py: 0, ry: 0, rz: 0, fRx: -.3, fLx: -.3, sx: 1, sy: 1, sz: 1 }); this.mood('shut'); k = 11; this.act = null; }
     // pé no chão fica plano; no ar a ponta cai
     for (const n of ['R', 'L']) if (P['t' + n + 'x'] === 9) P['t' + n + 'x'] = P.py > .15 ? .55 : clampv(-(P['l' + n + 'x'] + P['s' + n + 'x'] + (P.hx % 6.2832) * .5) * .9, -1, .9);
@@ -104,11 +421,23 @@ export class Hero {
     H.position.y = Z('hipY', P.hipY * LG - HB); H.position.x = Z('hipX', P.hipX || 0, .7); if (A && (A.k === 'dashA' || A.k === 'valsa' || A.k === 'dashP') && !o.down) { H.rotation.x = P.hx % 6.2832; this.q.hx = [H.rotation.x > 3.1416 ? H.rotation.x - 6.2832 : H.rotation.x, 0]; } else H.rotation.x = Z('hx', P.hx); R.rotation.y = P.ry; R.position.y = P.py; R.rotation.z = Z('rz', P.rz, .7); R.scale.set(P.sx, P.sy, P.sz * P.sx); R.visible = P.sy > .06; H.rotation.y = Z('hy', P.hy); H.rotation.z = Z('hz', P.hz);
     // o movimento nasce no quadril e chega atrasado no peito, no braço, na mão e na cabeça
     const C = J.chest.rotation, N = J.head.rotation; C.x = Z('cx', P.cx, .92, ang[0]); C.y = Z('cy', P.cy, .92, ang[0]); C.z = Z('cz', P.cz, .92, ang[0]); N.x = Z('nx', P.headX, .6, ang[1]); N.y = Z('ny', P.headY - P.cy * .5 - ly * .06, .6, ang[1]); N.z = Z('nz', -P.cz * .6 - P.rz * .5, .55, ang[1]);
+    if(this.mov){
+      J.aR.rotation.y=J.aL.rotation.y=0;
+      J.fR.rotation.y=J.fR.rotation.z=J.fL.rotation.y=J.fL.rotation.z=0;
+      if(this.mov.duas||this.cls==="espada")this.wp.rotation.set(0,this.cls==='malog'?1.5708:0,0);
+    }
     for (const n of ['R', 'L']) { const a = J['a' + n].rotation, l = J['l' + n].rotation; a.x = Z('ax' + n, P['a' + n + 'x'], .95, ang[1]); a.z = Z('az' + n, P['a' + n + 'z'], .95, ang[1]); J['f' + n].rotation.x = Math.min(.12, Z('f' + n, P['f' + n + 'x'], .8, ang[2])); l.x = Z('lx' + n, P['l' + n + 'x'], 1.1); l.z = Z('lz' + n, P['l' + n + 'z'], 1.1); J['s' + n].rotation.x = Math.max(-.02, Z('s' + n, P['s' + n + 'x'], 1.1)); J['t' + n].rotation.x = Z('t' + n, P['t' + n + 'x'], 1.1, .9); }
     // cabelo, saia e capa ficam para trás e balançam
-    const Q = this.q, yv = clampv(Q.cy[1] * .8 + ((P.ry - (this.ry0 ?? P.ry)) / dt) % 60 * .5 + (o.tr || 0) * .7, -24, 24), vv = clampv(Q.hipY[1] + (P.py - (this.py0 ?? P.py)) / dt, -7, 7), fw = sp * Math.cos(o.ma || 0) + (act && !this.soft && /^(dash|lunge)/.test(A.k) ? 1.3 : 0), sd = sp * S(o.ma || 0); this.ry0 = P.ry; this.py0 = P.py; const hw = this.hm.uSw.value, bw = this.bm.uSw.value;
+    const Q = this.q, yv = clampv(Q.cy[1] * .8 + Math.atan2(S(P.ry-(this.ry0??P.ry)),Math.cos(P.ry-(this.ry0??P.ry)))/dt * .5 + (o.tr || 0) * .7, -24, 24), vv = clampv(Q.hipY[1] + (P.py - (this.py0 ?? P.py)) / dt, -7, 7), fw = sp * Math.cos(o.ma || 0) + (act && !this.soft && /^(dash|lunge)/.test(A.k) ? 1.3 : 0), sd = sp * S(o.ma || 0); this.ry0 = P.ry; this.py0 = P.py; const hw = this.hm.uSw.value, bw = this.bm.uSw.value;
     hw.set(this.sp2('wx', -yv * .012 - sd * .07 + S(t * 1.7) * .008, 13, .32, dt), this.sp2('wz', -fw * .1 - this.ac * .06 + S(t * 1.3 + 1) * .007, 12, .34, dt), this.sp2('wy', -vv * .026, 14, .35, dt), 0); bw.set(this.sp2('kx', -yv * .008 - sd * .06 + sn * .018 * run, 12, .38, dt), this.sp2('kz', -fw * .085 + S(p * 2) * .014 * run, 12, .4, dt), this.sp2('ky', -vv * .018, 13, .4, dt), this.sp2('kw', Math.min(.55, Math.abs(yv) * .02), 9, .7, dt)); this.cm.uBd.value.set(this.sp2('bx', clampv(-yv * .05 - sd * .3 - this.tr * .35, -1, 1), 9, .42, dt), this.sp2('bz', fw < -.2 ? fw * .4 : 0, 9, .7, dt));
-    if (this.wp) { if (this.w0) { this.wr = (this.wr || 1.45) % 6.2832; this.q.wr && (this.q.wr[0] = this.wr); this.w0 = 0; } this.wr = this.sp2('wr', P.wr, A ? 62 : 22, A ? .8 : .9, dt); if (!B) { this.wp.rotation.x = this.wr; if (this.w2) this.w2.rotation.x = this.wr; } else this.wp.rotation.z = P.wz; if (this.gl === undefined) this.gl = 0; this.gl += ((A && !this.soft && !/^(hurt|pick|dash)/.test(A.k) ? 1 : 0) - this.gl) * Math.min(1, dt * 9); this.wp.glow.material.color.setScalar(1 + this.rar * .35 + this.gl * 1.6); if (this.w2) this.w2.glow.material.color.copy(this.wp.glow.material.color); }
+    if (this.wp) { if (this.w0) { this.wr = P.wr+Math.atan2(S((this.wr??P.wr)-P.wr),Math.cos((this.wr??P.wr)-P.wr)); this.q.wr && (this.q.wr[0] = this.wr); this.w0 = 0; } this.wr = this.sp2('wr', P.wr, A ? 62 : 22, A ? .8 : .9, dt); if (!B) { this.wp.rotation.x = this.wr; if (this.w2) this.w2.rotation.x = this.wr; } else this.wp.rotation.z = this.sp2("arcoZ",P.wz,43,.86,dt); if (this.gl === undefined) this.gl = 0; this.gl += ((A && !this.soft && !/^(hurt|pick|dash)/.test(A.k) ? 1 : 0) - this.gl) * Math.min(1, dt * 9); this.wp.glow.material.color.setScalar(1 + this.rar * .35 + this.gl * 1.6); if (this.w2) this.w2.glow.material.color.copy(this.wp.glow.material.color); }
+    if(this.mov&&this.wp){
+      if(this.mov.duas)empunharDuasMaos(this,A,dt,!!(o.down||this.em));
+      else if(!o.down){
+        afastarArma(this,this.wp,B?'L':'R',dt);
+        repousoPunho(this);if(this.w2)afastarArma(this,this.w2,'L',dt);
+      }
+    }
     if (this.toq) { const q = this.toq, o = q[0], u = q[2] += dt, e = Math.min(1, u * 9), f = Math.min(1, Math.max(0, q[1] - u) * 8); o.scale.setScalar(Math.max(.01, o.e * e * f * (1 + S(Math.min(1, u * 5) * 3.14) * .14))); if (this.wp) this.wp.visible = f < .1; if (u > q[1]) { o.visible = false; this.wp.visible = true; this.toq = null; } }
     if (this.brasa) { const q = 1 + S(t * 2.6) * .22 + (A && !this.soft ? .5 : 0) + (this.may || 0) * 1.1; for (const b of this.brasa) for (const c of b.children) if (c.material === TM.glow || c.br) { if (!c.br) { c.material = c.material.clone(); c.br = 1; } c.material.color.setScalar(q); } }
     const lift = A && !this.soft ? Math.min(1, Math.abs(P.py) * .5 + (A.k === 'spin' || /^dash|lunge/.test(A.k) ? .9 : .3)) : 0; this.cm.uSp.value += (Math.min(1.15, sp * .75 + lift) - this.cm.uSp.value) * Math.min(1, dt * 7); if (this.wings) this.wings.forEach((w, i) => w.rotation.y = (i ? 1 : -1) * (.45 + S(t * (3 + sp * 5)) * .28 - lift * .3));
@@ -117,3 +446,4 @@ export class Hero {
   tip(v, b) { this.wp.localToWorld(v.set(0, 1.02, 0)); this.wp.localToWorld(b.set(0, .28, 0)); }
   dispose() { this.cm.dispose(); this.bm.dispose(); this.hm.dispose(); if (this.wp) this.wp.glow.material.dispose(); if (this.w2) this.w2.glow.material.dispose(); this.g.parent && this.g.parent.remove(this.g); }
 }
+

@@ -6,7 +6,7 @@ class Fita {
   // lança a amostra com posição entre as caixas
   _p(pan = 0) { return [Math.cos((pan + 1) * Math.PI / 4), S((pan + 1) * Math.PI / 4)]; }
   // sopro: ruído por um filtro que passeia. env: subida a, queda com curva c
-  ar(t, d, v, f, o = {}) { const i0 = t * SR | 0, n = Math.min(this.n - i0, d * SR | 0), a = Math.max(1, (o.a ?? .003) * SR), q = 1 / (o.q || .8), to = o.to || f, m = o.m || 0, [pl, pr] = this._p(o.pan), w = o.w || 0; let lo = 0, bd = 0, lo2 = 0, bd2 = 0; for (let i = 0; i < n; i++) { const u = i / n, k = o.arco ? S(Math.min(1, u) * Math.PI) : u; const F = m ? (u < .5 ? f * (m / f) ** (u * 2) : m * (to / m) ** (u * 2 - 1)) : f * (to / f) ** (o.arco ? u : k), g = Math.min(1.2, 2 * S(Math.PI * Math.min(F, SR * .22) / SR)), x = r(-1, 1), y = w ? r(-1, 1) : x, e = o.sino ? S(u * Math.PI) ** (o.c || 1.5) : Math.min(1, i / a) * (1 - u) ** (o.c || 3); lo += g * bd; const hi = x - lo - q * bd; bd += g * hi; const s = (o.ty === 'lp' ? lo : o.ty === 'hp' ? hi : bd * q) * e * v; let s2 = s; if (w) { lo2 += g * bd2; const h2 = y - lo2 - q * bd2; bd2 += g * h2; s2 = (o.ty === 'lp' ? lo2 : o.ty === 'hp' ? h2 : bd2 * q) * e * v; } this.L[i0 + i] += s * pl * 1.2; this.R[i0 + i] += s2 * pr * 1.2; } return this; }
+  ar(t, d, v, f, o = {}) { const i0 = t * SR | 0, n = Math.min(this.n - i0, d * SR | 0), a = Math.max(1, (o.a ?? .003) * SR), q = 1 / (o.q || .8), to = o.to || f, m = o.m || 0, [pl, pr] = this._p(o.pan), w = o.w || 0; let lo = 0, bd = 0, lo2 = 0, bd2 = 0; for (let i = 0; i < n; i++) { const u = i / n, k = o.arco ? S(Math.min(1, u) * Math.PI) : u; const F = m ? (u < .5 ? f * (m / f) ** (u * 2) : m * (to / m) ** (u * 2 - 1)) : f * (to / f) ** (o.arco ? u : k), g = Math.min(1.2, .96*(Math.sqrt(q*q+4)-q), 2 * S(Math.PI * Math.min(F, SR * .22) / SR)), x = r(-1, 1), y = w ? r(-1, 1) : x, e = o.sino ? S(u * Math.PI) ** (o.c || 1.5) : Math.min(1, i / a) * (1 - u) ** (o.c || 3); lo += g * bd; const hi = x - lo - q * bd; bd += g * hi; const s = (o.ty === 'lp' ? lo : o.ty === 'hp' ? hi : bd * q) * e * v; let s2 = s; if (w) { lo2 += g * bd2; const h2 = y - lo2 - q * bd2; bd2 += g * h2; s2 = (o.ty === 'lp' ? lo2 : o.ty === 'hp' ? h2 : bd2 * q) * e * v; } this.L[i0 + i] += s * pl * 1.2; this.R[i0 + i] += s2 * pr * 1.2; } return this; }
   // tom que desliza; fm dá corpo metálico ou voz, h soma harmônicos
   tom(t, d, v, f, o = {}) { const i0 = t * SR | 0, n = Math.min(this.n - i0, d * SR | 0), a = Math.max(1, (o.a ?? .002) * SR), to = o.to || f, [pl, pr] = this._p(o.pan), h = o.h || 0, fm = o.fm || 0, ra = o.ra || 2, gl = o.gl || 1; let p = r(o.fase ?? 0), q = 0; for (let i = 0; i < n; i++) { const u = i / n, F = f * (to / f) ** (1 - (1 - u) ** gl) * (1 + (o.vib || 0) * S(PI2 * (o.vf || 5.5) * i / SR) * Math.min(1, u * 3)); p += F / SR; q += F * ra / SR; const e = o.sino ? S(u * Math.PI) ** (o.c || 1) : Math.min(1, i / a) * (1 - u) ** (o.c || 2.5), z = PI2 * p + fm * (1 - u * .7) * S(PI2 * q); let s = S(z); for (let j = 2; j <= h; j++) if (F * j < SR * .42) s += S(z * j) / j ** (o.hq || 1.2); s *= e * v; this.L[i0 + i] += s * pl; this.R[i0 + i] += s * pr; } return this; }
   // corpo que ressoa: lista de [frequência, volume, segundos]
@@ -113,4 +113,36 @@ export const BANCO = {
 };
 for (const [n, f, v, d, o] of [['neve', 2100, .055, .1, 1], ['areia', 2900, .045, .09, 1], ['agua', 0, .075, 0], ['cinza', 1300, .05, .08, 1], ['grama', 1700, .05, .08, 1], ['pedra', 0, .06, 0], ['madeira', 0, .075, 0]]) BANCO['p_' + n] = [v, 6, () => { const q = T(.24), k = r(.85, 1.18); if (n === 'pedra') return q.corpo(0, .6, pedra(520 * k, .03)).ar(0, .04, .5, 1700 * k, { q: .9, w: 1 }).tom(0, .05, .4, 150, { to: 90 }).sala(.12, .25); if (n === 'madeira') return q.corpo(0, .8, madeira(190 * k, .06)).ar(0, .03, .35, 900 * k, { q: .9 }).tom(0, .06, .5, 110, { to: 70 }).sala(.14, .25); if (n === 'agua') return q.ar(0, .12, .8, 1100 * k, { to: 600, q: .8, w: 1 }).tom(.02, .06, .35, 520 * k, { to: 1200 * k, gl: .7 }).sala(.1, .25); q.ar(0, d, .8, f * k, { to: f * .6, q: .8, w: 1, a: .012 }).ar(.03, d, .5, f * k * 1.3, { q: 1, w: 1, a: .015 }).tom(0, .05, .3, 95, { to: 60 }); if (n === 'neve') q.migalhas(0, .1, 8, t => q.ar(t, .008, .5, r(2500, 5000), { q: 2 })); return q; }];
 // Devolve [esquerda, direita, taxa] de uma variação
-export function esculpe(k, i = 0, taxa = 44100) { SR = taxa; sd = 1 + [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991, 7) * 13 + i * 7919; for (let j = 0; j < 9; j++) r(); const q = BANCO[k][2]().fim(BANCO[k][0]); return [q.L, q.R, SR]; }
+// Transientes curtos para combate. A normalização e o limite de vozes continuam no banco.
+function acento(q,k,i){
+ const p=(i%2?1:-1)*.2,j=1+.026*(i-1);
+ const ar=(at,d,v,f,to,pan=0)=>q.ar(at,d,v,f*j,{a:.0018,to:to*j,q:1.22,pan,w:.64});
+ const grave=(at,v,f,d)=>q.tom(at,d,v,f*j,{a:.001,to:f*.32,gl:3,h:.18});
+ const metal=(at,f,v)=>{for(const [n,m] of [[1,1],[1.57,.42],[2.31,.17]])q.tom(at,.21/n,v*m,f*j*n,{a:.0016,pan:n===1?p:-p,to:f*j*n*.982})};
+ switch(k){
+  case 'sword':case 'sword2':{
+   const forte=k==='sword2',t=forte?.098:.062;
+   ar(.002,t+.02,.77,410,5450,-p);ar(t,.142,.74,4300,460,p);
+   grave(t,forte?.92:.61,forte?194:262,.125);metal(t+.006,forte?1090:1580,.22);break;
+  }
+  case 'hit':case 'crit':{
+   const cr=k==='crit';ar(0,.028,1.04,5460,1230);grave(.004,cr?1.25:.88,cr?154:212,.16);
+   ar(.02,.107,.58,820,270);if(cr){metal(.022,1260,.34);ar(.057,.14,.48,3800,600,-p)}break;
+  }
+  case 'dash':ar(0,.097,.82,320,3600,-p);ar(.072,.205,.69,2900,240,p);grave(.043,.55,185,.155);break;
+  case 'bow':ar(.009,.062,.64,3400,760,p);grave(.008,.53,410,.08);metal(.027,795,.097);break;
+  case 'tiro':case 'chumbo':case 'snipe':case 'rajada':{
+   const forte=k==='chumbo'||k==='snipe';
+   ar(0,.029,1.05,5810,920);grave(.002,forte?1.24:.78,forte?158:227,.15);
+   ar(forte?.117:.063,.032,.53,2310,1300,p);metal(forte?.146:.085,1920,.091);break;
+  }
+  case 'slam':case 'boom':ar(.006,.105,.93,1720,310);grave(.019,1.31,136,.32);ar(.085,.26,.57,690,165,-p);break;
+  case 'magia':case 'bolt':case 'sombra':case 'orb':{
+   const dark=k==='sombra';ar(0,.15,.51,430,2840,-p);ar(.117,.21,.37,3260,470,p);
+   metal(.068,dark?692:1540,.16);grave(.06,.42,dark?139:285,.19);break;
+  }
+ }
+ return q;
+}
+
+export function esculpe(k, i = 0, taxa = 44100) { SR = taxa; sd = 1 + [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991, 7) * 13 + i * 7919; for (let j = 0; j < 9; j++) r(); const q = acento(BANCO[k][2](),k,i).fim(BANCO[k][0]); return [q.L, q.R, SR]; }

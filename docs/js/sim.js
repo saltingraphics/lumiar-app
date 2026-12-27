@@ -53,6 +53,7 @@ export class Sim {
     if (p.gol > this.t && (k === 'atk' || k === 'sk' || k === 'dash' || k === 'ride')) { if (fin(a.a)) p.a = a.a; return k === 'atk' ? this.golBate(p, a) : k === 'sk' ? this.golSk(p, a) : undefined; } if (k === 'atk' || k === 'sk' || k === 'dash') { if (k === 'dash' && this.voando(p)) { if (this.t > (p.vbT || 0)) { p.vbT = this.t + 2.4; p.vb = this.t + .9; this.emit('rasa', p.i); } return; } if (p.ride) { if (!this.desce(p)) return; p.ride = false; this.emit('ride', p.i, 0); } if (fin(a.a)) p.a = a.a; return k === 'atk' ? this.attack(p, a) : k === 'dash' ? this.dash(p) : this.skill(p, a); }
     if (k === 'pot') { if (v.pot > 0 && this.t > p.potT && p.hp < p.c.hp) { v.pot--; p.potT = this.t + 5; this.heal(p, p.c.hp * .4); p.mp = Math.min(p.c.mp, p.mp + p.c.mp * .3); this.emit('fx', 'pot', r2(p.x), r2(p.z)); this.dirty.add(p.i); } return; }
     if (k === 'ride') { if (p.ride) { if (!this.desce(p)) return; p.ride = false; } else if (v.mount && this.t - p.hurt > 3) p.ride = true; else return; this.emit('ride', p.i, p.ride ? 1 : 0); return; }
+    if (k === 'salta') { if (p.ride && v.mount === 'kyubi' && this.t >= (p.saT || 0)) { p.saT = this.t + 1.2; this.emit('salta', p.i); } return; } // só visual: os amigos veem o salto da raposa
     if (k === 'use') return this.use(p, a); if (k === 'talk') return this.talk(p, a.npc); if (k === 'evu') return this.E.use(p, a.e); if (k === 'esc') return this.E.answer(p, a.e, a.o);
     this.menu(p, a);
   }

@@ -8,6 +8,7 @@ import { KX, KSPAN, KB, KP, KLV, noKaze } from './kaze.js';
 import { BIC } from './drops.js';
 import { RUNES, PIECE, GRAU, LINK, mods, skillOf, runeCost, runePo, combo, linhas, pedra, cabe, porque, serve, encS, serveS, modsS } from './runas.js';
 import { FICHA, GRUPO, tecnicas, nomeG, demo } from './fichas.js';
+import { FORMA, formaDe, marcaDe } from './corpo.js';
 import { SKIN, HAIR, EYES, HST, DYE, MARK, ACC, ALT, GEN } from './chars.js';
 import { NPCS, POI, ZN, ZLV, WAYS, SPAN } from './terrain.js';
 import { ic } from './icons.js';
@@ -101,10 +102,10 @@ const lista = d => {
 export const made = id => { cr.id = id; };
 // Mesmas opções na criação do herói e no ateliê da Célia
 export function lookRows(k, f) {
-  const set = (q, i) => f({ ...k, [q]: i }), sw = (q, C) => `<div class="rw">${C.map((c, i) => `<button class="sw ${k[q] === i ? 'on' : ''}" aria-label="Opção ${i + 1}" style="background:${c || 'conic-gradient(#d8434f 0 33%,#3f7fd0 0 66%,#4fae5a 0)'}" ${A(() => set(q, i))}></button>`).join('')}</div>`, tx = (q, N) => `<div class="rw">${N.map((c, i) => `<button class="cl ${k[q] === i ? 'on' : ''}" ${A(() => set(q, i))}>${c}</button>`).join('')}</div>`;
-  return `<div class="lk"><label>Gênero</label>${tx('g', GEN)}<label>Cabelo</label>${tx('h', HST(k.g))}${sw('hc', HAIR)}<label>Olhos</label>${sw('ey', EYES)}${ui.open && /malog|reaper/.test(net?.pv?.v?.cls || '') ? '' : `<label>Pele</label>${sw('sk', SKIN)}`}<label>Rosto</label>${tx('mk', MARK)}<label>Acessório</label>${tx('ac', ACC)}<label>Cor da roupa</label>${sw('dy', DYE)}<label>Altura</label>${tx('al', ALT)}</div>`;
+  const set = (q, i) => f({ ...k, [q]: i }), sw = (q, C) => `<div class="rw">${C.map((c, i) => `<button class="sw ${k[q] === i ? 'on' : ''}" aria-label="Opção ${i + 1}" style="background:${c || 'conic-gradient(#d8434f 0 33%,#3f7fd0 0 66%,#4fae5a 0)'}" ${A(() => set(q, i))}></button>`).join('')}</div>`, tx = (q, N) => `<div class="rw">${N.map((c, i) => `<button class="cl ${k[q] === i ? 'on' : ''}" ${A(() => set(q, i))}>${c}</button>`).join('')}</div>`, tm = (N, at, v) => `<div class="rw">${N.map((c, i) => `<button class="cl ${at === i ? 'on' : ''}" ${A(() => set('mk', v(i)))}>${c}</button>`).join('')}</div>`;
+  return `<div class="lk"><label>Gênero</label>${tx('g', GEN)}<label>Cabelo</label>${tx('h', HST(k.g))}${sw('hc', HAIR)}<label>Olhos</label>${sw('ey', EYES)}${ui.open && /malog|reaper/.test(net?.pv?.v?.cls || '') ? '' : `<label>Pele</label>${sw('sk', SKIN)}`}<label>Formato do rosto</label>${tm(FORMA, formaDe(k.mk), i => i * 6 + marcaDe(k.mk))}<label>Marca no rosto</label>${tm(MARK, marcaDe(k.mk), i => formaDe(k.mk) * 6 + i)}<label>Acessório</label>${tx('ac', ACC)}<label>Cor da roupa</label>${sw('dy', DYE)}<label>Altura</label>${tx('al', ALT)}</div>`;
 }
-export const rndLook = g => Object.fromEntries(Object.entries(LOOKN).map(([k, n]) => [k, k === 'g' ? g : ['mk', 'ac', 'dy'].includes(k) && Math.random() < .5 ? 0 : Math.random() * n | 0]));
+export const rndLook = g => Object.fromEntries(Object.entries(LOOKN).map(([k, n]) => [k, k === 'g' ? g : k === 'mk' ? (Math.random() * 5 | 0) * 6 + (Math.random() < .5 ? 0 : Math.random() * 6 | 0) : ['ac', 'dy'].includes(k) && Math.random() < .5 ? 0 : Math.random() * n | 0]));
 let si = '', siT = 0; const pdE = (i, v) => !i.c || i.c === v.cls;
 // Atlas do Véu. Coordenadas em frações da carta, sem alterar o terreno.
 const Atlas = (() => {

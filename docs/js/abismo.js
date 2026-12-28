@@ -97,6 +97,23 @@ export const PMOD = {
   raros: { n: 'muito mais raras no meio', b: 18 }, horda: { n: 'bando 50% maior', b: 16 }, seivosa: { n: '40% mais seiva', b: 6, bom: 1 }, fertil: { n: 'broto quase certo na colheita', b: 5, bom: 1 },
 };
 const PMK = Object.keys(PMOD), PMX = 6;
+// ---------- adubos ----------
+// Vó Benta vende. Cada canteiro aceita 2 tipos diferentes por plantio. g: preço de base · b: prêmio a mais, em %
+export const ADUBO = {
+  adOsso: { n: 'Farinha de Osso', c: '#f0e2c8', g: 150, d: 'Monstros com 50% mais vida e 30% mais dano. A colheita paga 40% mais.', r: 'mais fortes', vida: .5, dano: .3, b: 40 },
+  adHumus: { n: 'Húmus Profundo', c: '#d8935f', g: 170, d: 'Nascem 4 níveis acima, e os itens caem nesse nível.', r: '+4 níveis', lv: 4, b: 10 },
+  adOuro: { n: 'Esterco Dourado', c: '#ffc94a', g: 220, d: 'Cada monstro larga item com o dobro da chance, e o prêmio final traz mais uma peça.', r: 'mais itens', item: 1 },
+  adOrva: { n: 'Orvalho da Lua', c: '#8fd8ff', g: 260, d: 'Os itens desta colheita vêm com atributos mais altos.', r: 'atributos altos', sorte: .15 },
+  adFerm: { n: 'Fermento Bravo', c: '#ff9a5a', g: 200, d: 'Bando 40% maior, com 20% de chance de vir em dobro.', r: 'bando maior', bando: .4, dobra: .2 },
+  adCinza: { n: 'Cinza do Véu', c: '#c58bff', g: 210, d: 'Três vezes mais chance de nascer monstro raro.', r: 'mais raros', raros: 3 },
+  adMel: { n: 'Mel de Seiva', c: '#ff7a8a', g: 160, d: 'A colheita dá 60% mais seiva.', r: 'mais seiva', seiva: .6 },
+  adMuda: { n: 'Pó de Muda', c: '#8fe05a', g: 140, d: 'O broto volta quase sempre, e às vezes voltam dois.', r: 'broto volta', broto: 1 },
+}, NADUBO = 2;
+export const aduboOk = k => typeof k === 'string' && Object.prototype.hasOwnProperty.call(ADUBO, k);
+export const limpaAd = L => [...new Set((Array.isArray(L) ? L : []).filter(aduboOk))].slice(0, NADUBO);
+// Soma do que os adubos de um canteiro fazem
+export const somaAd = L => { const o = { vida: 0, dano: 0, lv: 0, item: 0, sorte: 0, bando: 0, dobra: 0, raros: 1, seiva: 0, broto: 0, b: 0 }; for (const k of L) for (const x in o) if (ADUBO[k][x]) o[x] = x === 'raros' ? ADUBO[k][x] : o[x] + ADUBO[k][x]; return o; };
+for (const k in ADUBO) AMATS[k] = { n: ADUBO[k].n, c: ADUBO[k].c, o: 'Adubo da Vó Benta. ' + ADUBO[k].d };
 export const brotoDe = q => String(q).split('@')[0];
 export const semDe = q => SEM[brotoDe(q)];
 export const origem = q => { const s = String(q).split('@')[1]; if (!s) return { t: 0, lv: 0, m: [] }; const [a, ...m] = s.split('.'), T = a[0] === 'T'; return { t: T ? +a.slice(1) : 0, lv: T ? 0 : +a, m }; };
@@ -108,9 +125,9 @@ export const herda = (t, m, r = Math.random) => { const L = PMK.filter(k => m.in
 // Fora dos mapas o nível anda de 5 em 5, para os brotos iguais ficarem na mesma pilha
 export const nivelB = lv => Math.max(10, Math.floor(lv / 5) * 5);
 export const premioB = o => o.m.reduce((s, k) => s + (PMOD[k] ? PMOD[k].b : 0), 0) + (o.t ? 10 + o.t * 6 : 0);
-// ---------- horta: cada canteiro é [semente, fase 0 a 3, hora em que a fase acaba, regado] ----------
+// ---------- horta: cada canteiro é [semente, fase 0 a 3, hora em que a fase acaba, regado, adubos] ----------
 export const agora = () => Math.floor(Date.now() / 1000);
-export const limpaHz = h => Array.from({ length: CANT.length }, (_, i) => { const q = Array.isArray(h) && h[i]; const k = Array.isArray(q) && limpaB(q[0]); if (!k) return 0; return [k, Math.max(0, Math.min(3, q[1] | 0)), Math.max(0, Math.min(agora() + 3600, +q[2] || 0)), q[3] ? 1 : 0]; });
+export const limpaHz = h => Array.from({ length: CANT.length }, (_, i) => { const q = Array.isArray(h) && h[i]; const k = Array.isArray(q) && limpaB(q[0]); if (!k) return 0; return [k, Math.max(0, Math.min(3, q[1] | 0)), Math.max(0, Math.min(agora() + 3600, +q[2] || 0)), q[3] ? 1 : 0, ...(limpaAd(q[4]).length ? [limpaAd(q[4])] : [])]; });
 // Estado para a tela: 0 vazio · 1 seco, pede água · 2 crescendo · 3 maduro
 export const estadoC = (q, t = agora()) => !q ? 0 : q[1] >= 3 ? 3 : !q[3] ? 1 : t >= q[2] ? (q[1] + 1 >= 3 ? 3 : 1) : 2;
 export const faseC = (q, t = agora()) => !q ? 0 : Math.min(3, q[1] + (q[3] && t >= q[2] ? 1 : 0));

@@ -7,7 +7,7 @@ import { play } from './audio.js';
 // Cor de cada bioma dos pergaminhos
 export const BIC = { campina: '#7fd05a', cerejal: '#ff9ebc', brejo: '#7fa86a', dunas: '#f0b454', neve: '#8fdcff', cinzas: '#ff7a3a', veu: '#b98cff', ruinas: '#9fd4c0' };
 import { RUNES } from './runas.js';
-import { weaponObj } from './chars.js';
+import { weaponObj } from './chars.js'; import { broca } from './brocas.js';
 const mm = new Map(), memo = (k, f) => { if (!mm.has(k)) mm.set(k, f()); return mm.get(k); }, S = Math.sin, K = Math.cos;
 export const dropC = (k, v) => k === 'g' ? '#ffd23f' : k === 'm' ? matI(v[0]).c : k === 'i' ? v[6] ? CU : RAR[v[1]].c : k === 'r' ? RUNES[v].c : k === 'q' ? BIC[v[0]] || '#e8d29a' : '#ff7f8f';
 const MD = {
@@ -19,11 +19,13 @@ const MD = {
   elmo(c) { const k = new Kit(); k.lathe([[.26, .05], [.28, .1], [.27, .28], [.17, .44], [.02, .5]], ['#aeb8c8', '#ffffff'], undefined, undefined, 18); k.tor(.275, .035, c, [0, .1, 0], [1.571, 0, 0], 22); k.box(.05, .2, .06, c, [0, .2, .27], undefined, .02); k.ball(.07, c, [0, .52, 0], undefined, undefined, 9); return k.geo(); },
   peito(c) { const k = new Kit(); k.lathe([[.19, .02], [.25, .08], [.21, .2], [.27, .4], [.16, .5]], ['#aeb8c8', '#ffffff'], undefined, undefined, 16); for (const s of [-1, 1]) k.ball(.12, c, [s * .27, .42, 0], [1, .75, 1], undefined, 10); k.gem(.08, c, [0, .33, .26], [1, 1.2, .5]); return k.geo(); },
   botas(c) { const k = new Kit(); for (const s of [-1, 1]) { k.cyl(.1, .09, .3, ['#7a5238', '#c08a5a'], [s * .14, .24, -.04], undefined, 10); k.ball(.12, ['#7a5238', '#c08a5a'], [s * .14, .08, .06], [.85, .7, 1.4], undefined, 10); k.tor(.1, .028, c, [s * .14, .38, -.04], [1.571, 0, 0], 14); } return k.geo(); },
+  luvas(c) { const k = new Kit(); for (const s of [-1, 1]) { const x = s * .17; k.lathe([[.085, .02], [.13, .05], [.115, .2], [.09, .26]].map(([r, y]) => [r, y]), ['#7a5238', '#c08a5a'], [x, 0, 0], undefined, 14); k.tor(.12, .026, c, [x, .06, 0], [1.571, 0, 0], 16); k.ball(.105, ['#aeb8c8', '#ffffff'], [x, .33, 0], [1, .95, .7], undefined, 10); for (let i = 0; i < 4; i++) k.ball(.036, ['#7a5238', '#c08a5a'], [x + (i - 1.5) * .052, .45 - Math.abs(i - 1.5) * .012, 0], [1, 1.7, 1], undefined, 7); k.ball(.04, ['#7a5238', '#c08a5a'], [x - s * .11, .35, .03], [1, 1.5, 1], undefined, 7); k.gem(.05, [c, '#ffffff'], [x, .34, .075], [1, 1.2, .5]); } return k.geo(); },
   amuleto(c) { const k = new Kit(); k.tor(.2, .022, '#ffd45e', [0, .4, 0], undefined, 24); k.gem(.13, [c, '#ffffff'], [0, .14, 0], [.85, 1.25, .6]); k.tor(.1, .02, '#ffd45e', [0, .14, 0], undefined, 16); return k.geo(); },
 };
 function model(k, v) {
+  if (k === 'i' && v[0] === 'arma' && v[3] === 'weld') { const g = new THREE.Group(), o = broca(+(/^b(\d+)$/.exec(v[7] || '') || [])[1] || 2), b = new THREE.Box3().setFromObject(o), t = b.getSize(new THREE.Vector3()), e = .85 / Math.max(t.x, t.y, t.z, .01); b.getCenter(o.position).multiplyScalar(-e); o.scale.setScalar(e); o.position.y += .4; g.add(o); return g; } // a parafusadeira tem modelo próprio, fora da lista das outras armas
   if (k === 'i' && v[0] === 'arma') { const g = new THREE.Group(), o = weaponObj(v[3] || 'espada', v[1], (v[4] || '') + (v[7] ? '!' + v[7] : '') || undefined, v[5]); o.scale.setScalar(.62); o.position.y = .4; o.rotation.z = .5; g.add(o); return g; }
-  const key = k === 'i' ? 'i' + v[0] + v[1] + (v[6] || '') : k + (k === 'm' || k === 'q' ? v[0] : k === 'r' ? v : ''); return mesh(memo(key, () => k === 'i' ? MD[v[0]](dropC(k, v)) : MD[k](v)), k === 'g' ? TM.metal : TM.base, OL.s || OL.b);
+  const key = k === 'i' ? 'i' + v[0] + v[1] + (v[6] || '') : k + (k === 'm' || k === 'q' ? v[0] : k === 'r' ? v : ''); return mesh(memo(key, () => k === 'i' ? (MD[v[0]] || MD.amuleto)(dropC(k, v)) : MD[k](v)), k === 'g' ? TM.metal : TM.base, OL.s || OL.b);
 }
 // Coluna de luz: quanto mais raro, mais alta
 const beamM = () => memo('bm', () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: 2 }));
@@ -33,7 +35,7 @@ const k2 = q => q.k === 'i' ? 'cai' + q.v[1] : q.k === 'r' ? 'cair' + RUNES[q.v]
 export class Drops {
   constructor(sc, fx, gy) { this.sc = sc; this.fx = fx; this.gy = gy; this.on = new Map(); this.fly = []; }
   add([i, k, v, x, z, x0, z0]) {
-    const c = dropC(k, v), g = new THREE.Group(), o = model(k, v), uq = k === 'i' && v[6], r = uq ? 5 : k === 'i' ? v[1] : k === 'r' ? RUNES[v].pod ? 3 : 2 : k === 'q' ? Math.min(4, 1 + v[2]) : -1, L = new THREE.Mesh(halo(c), beamM()); L.position.y = .06; g.add(o, L); if (r >= 0) { const b = new THREE.Mesh(beam(c, [1.1, 2.2, 3.6, 5.5, 8.5, 13][r]), beamM()); b.renderOrder = 6; g.add(b); L.b = b; b.visible = false; } L.visible = false; this.sc.add(g);
+    let c = '#ffd23f', o; try { c = dropC(k, v); o = model(k, v); } catch (e) { console.error('peça no chão', k, v, e); o = model('g', 1); } const g = new THREE.Group(), uq = k === 'i' && v[6], r = uq ? 5 : k === 'i' ? v[1] : k === 'r' ? RUNES[v].pod ? 3 : 2 : k === 'q' ? Math.min(4, 1 + v[2]) : -1, L = new THREE.Mesh(halo(c), beamM()); L.position.y = .06; g.add(o, L); if (r >= 0) { const b = new THREE.Mesh(beam(c, [1.1, 2.2, 3.6, 5.5, 8.5, 13][r]), beamM()); b.renderOrder = 6; g.add(b); L.b = b; b.visible = false; } L.visible = false; this.sc.add(g);
     this.on.set(i, { uq, i, k, v, c, r, g, o, L, x, z, x0, z0, t: 0, a: Math.random() * 6 }); return this.on.get(i);
   }
   tick(dt, list, me) {
@@ -41,7 +43,7 @@ export class Drops {
     for (const [i, q] of this.on) if (!seen.has(i)) this.drop(q);
     for (let n = this.fly.length; n--;) { const q = this.fly[n], p = q.g.position; q.t += dt; q.o.rotation.y += dt * 14; const Y = me.y + .85; if (q.t < .2) p.y += dt * 4.5; else { const k = 1 - Math.exp(-dt * (3 + (q.t - .2) * 26)); p.x += (me.x - p.x) * k; p.y += (Y - p.y) * k; p.z += (me.z - p.z) * k; } const D = Math.hypot(me.x - p.x, me.z - p.z); q.g.scale.setScalar(q.t < .2 ? 1 + q.t : Math.max(.3, Math.min(1.2, D * .55 + .25))); f.part(p.x, p.y + .2, p.z, 0, 0, 0, q.c, .26, .28, 1, 0); if (q.t > .3 && D < .32 || q.t > 1.4) { this.fly.splice(n, 1); this.kill(q); f.flash(me.x, Y, me.z, q.c, .7 + Math.max(0, q.r) * .2, .14); q.cb(); } }
   }
-  kill(q) { this.sc.remove(q.g); q.o.traverse(o => { if (o.isMesh && q.v[0] === 'arma' && o.material.type === 'MeshBasicMaterial') o.material.dispose(); }); }
+  kill(q) { this.sc.remove(q.g); q.o.traverse(o => { if (o.isMesh && q.v[0] === 'arma' && q.v[3] !== 'weld' && o.material.type === 'MeshBasicMaterial') o.material.dispose(); }); }
   drop(q) { this.on.delete(q.i); this.kill(q); }
   take(i, cb) { const q = this.on.get(i); if (!q) return cb(); this.on.delete(i); q.L.visible = false; if (q.L.b) q.L.b.visible = false; q.t = 0; q.cb = cb; q.g.position.y += q.o.position.y; q.o.position.y = 0; this.fly.push(q); }
   clear() { for (const q of [...this.on.values(), ...this.fly]) this.kill(q); this.on.clear(); this.fly.length = 0; }

@@ -30,6 +30,7 @@ const DE = { gelV: 'gel', gelA: 'gel', nucleo: 'fogo', esporo: 'cogu', erva: 'fo
 export const grupoM = k => k.startsWith('s_') ? 'broto' : MATS[k]?.orb || /^[tf][A-Z]/.test(k) ? 'orbe' : 'mat';
 export const icoM = (k, th) => { if (k.startsWith('s_')) return `<img alt="" src="${th('mob', brotoDe(k.slice(2)))}">`; const f = DE[k] || (/^f[A-Z]/.test(k) ? 'fossil' : MATS[k]?.orb ? 'orbe' : /^t[A-Z]/.test(k) ? 'talis' : 'gema'); return `<svg class="mi" viewBox="0 0 64 64" aria-hidden="true">${FORMAS[f]}</svg>`; };
 const ORD = { broto: 0, orbe: 1, mat: 2 }, fixa = Object.keys(MATS);
+export const ordemM = m => ord(m);
 const ord = m => pilhas(m).sort(([a, x], [b, y]) => ORD[grupoM(a)] - ORD[grupoM(b)] || (grupoM(a) === 'broto' ? origem(b.slice(2)).t - origem(a.slice(2)).t || semDe(b.slice(2)).t - semDe(a.slice(2)).t : fixa.indexOf(a) - fixa.indexOf(b)) || (a < b ? -1 : a > b ? 1 : y - x));
 // Célula de pilha: a mesma na mochila, no baú e no comprador
 const cel = (q, [k, n], on, f) => { const I = matI(k); return `<button class="cel mc g-${grupoM(k)}${on ? ' on' : ''}" style="--r:${I.c}" title="${I.n}, ${n}" aria-label="${I.n}, ${n}" ${q.A(f)}>${icoM(k, q.thumb)}<em>${n}</em>${I.ti ? `<u class="or">${I.ti}</u>` : ''}</button>`; };

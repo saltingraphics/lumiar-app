@@ -20,7 +20,7 @@ const TAG = {
   necro: [['proj'], ['inv'], ['area', 'dur'], ['area'], ['area', 'dur'], ['proj']],
   pist: [['proj', 'gira'], ['cadeia'], ['area'], ['area'], ['area'], ['proj']],
   bardo: [['proj'], ['area', 'dur'], ['proj', 'area'], ['area', 'dur'], ['area', 'dur'], ['proj']],
-  eng: [['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['area', 'gira'], ['area', 'dur'], ['area', 'dur'], ['corte', 'area']],
+  eng: [['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['area', 'gira'], ['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['corte', 'area']],
 };
 // t grau · mp quanto multiplica a mana · mais/menos: as linhas da descrição · rq o que a habilidade precisa ter · nao onde não entra
 const R = (n, c, ic, g, t, mp, d, mais, menos, m, f, o) => ({ n, c, ic, g, t, mp, d, mais, menos, m, f, ...o }), PJ = { rq: ['proj'] }, AR = { rq: ['area'] };
@@ -205,6 +205,15 @@ export const tagsDe = (cls, i, ru = []) => { const t = base(cls, i); for (const 
 export const serve = (k, cls, i, ru = []) => { const r = RUNES[k]; return !!r && (r.tec ? r.cls === cls && r.i === i : pede(r, tagsDe(cls, i, ru), i)); };
 export const cabe = (k, cls, sl, ru = []) => LINK[sl].some(i => serve(k, cls, i, ru));
 export const porque = (k, cls, sl, ru = []) => { const r = RUNES[k]; if (r.tec) return r.cls !== cls ? 'É de outra classe' : r.i !== LINK[sl][0] ? 'É de outra habilidade' : ''; if (cabe(k, cls, sl, ru)) return ''; return r.rq && !LINK[sl].some(i => r.rq.some(q => tagsDe(cls, i, ru).includes(q))) ? 'Só em habilidade com ' + r.rq.map(q => TAGN[q]).join(' ou ') : 'Não combina com esta habilidade'; };
+// ---------- encaixes: são do herói, um conjunto por tecla. Começa com 2 e só os orbes raros abrem o 3º, o 4º e o 5º ----------
+export const ENC0 = 2, ENCX = 5, encDe = (v, s) => Math.max(ENC0, Math.min(ENCX, (v.ens && v.ens[s]) | 0));
+// A runa nativa da peça equipada soma sem ocupar encaixe, se servir na habilidade e não repetir
+export const nativa = (v, s) => { const k = v.eq[s] && v.eq[s].ru && v.eq[s].ru[0], L = (v.rs && v.rs[s]) || []; return k && RUNES[k] && !L.includes(k) && cabe(k, v.cls, s, L) && !(RUNES[k].tec && L.some(r => RUNES[r].tec)) ? k : ''; };
+export const ruDe = (v, s) => { const L = (v.rs && v.rs[s]) || [], k = nativa(v, s); return k ? [...L, k] : L; };
+export const NATIVA = [.04, .08, .14, .2, .28], sorteiaNativa = (cls, sl, lv, r, rnd = Math.random) => !CLS[cls] || rnd() >= NATIVA[r] ? [] : brotaRuna(cls, sl, lv, rnd);
+export const brotaRuna = (cls, sl, lv, rnd = Math.random) => { for (let n = 0; n < 14; n++) { const k = rndRune(lv, rnd, cls); if (cabe(k, cls, sl)) return [k]; } return []; };
+// Orbes de encaixe: peso 1 num monstro comum, 70 num chefe
+export const rndEnc = (lv, w, rnd = Math.random) => { if (lv < 8 || rnd() >= .00035 * w) return ''; const u = rnd(); return lv >= 50 && u < .07 ? 'enc5' : lv >= 25 && u < .3 ? 'enc4' : 'enc3'; };
 // Tira da peça o que não serve mais (runa que dependia de outra, versão antiga)
 export const arruma = (it, cls, devolve) => { for (let n = 0; n < 5; n++) { const x = it.ru.findIndex((k, i) => !cabe(k, cls, it.sl, it.ru) || it.ru.indexOf(k) !== i || RUNES[k].tec && it.ru.findIndex(q => RUNES[q].tec) !== i); if (x < 0) break; devolve(it.ru.splice(x, 1)[0]); } };
 // ---------- servos: cada morto-vivo tem os próprios encaixes ----------
@@ -219,7 +228,7 @@ export const runePo = k => ({ po: RUNES[k].t * 2, lasca: RUNES[k].t * 2 - 1 });
 export const rndRune = (lv = 1, rnd = Math.random, cls) => { const u = rnd() * (1 + lv * .004), t = u > .985 ? 4 : u > .86 ? 3 : u > .5 ? 2 : 1, L = Object.keys(RUNES).filter(k => RUNES[k].t === t && (RUNES[k].tec ? RUNES[k].cls === cls : !cls || PIECE.some((s, i) => serve(k, cls, i, ['onda'])))); return L[rnd() * L.length | 0] || 'perfura'; };
 export const NEU = () => ({ L: [], n: 0, dm: 1, cd: 1, mp: 1, ar: 1, kb: 1, sp: 1, tz: 1, du: 1, nc: 1, critd: 0, fork: 0, ret: 0, multi: 0, perf: 0, chain: 0, home: 0, eco: 0, expl: 0, shard: 0, trail: 0, el: '', sangue: 0, leech: 0, crit: 0, exe: 0, gig: 0, atd: 0, ma: 0, va: '', ad: [], vul: 0, i: 0, emb: 0, cad: 0, livre: 0, mk: 0, pt: 0, lg: 0, cheio: 0 });
 export function mods(v, c) {
-  const A = [0, 1, 2, 3, 4, 5].map(i => { const M = NEU(), it = v.eq[PIECE[i]], ru = (it && it.ru) || []; M.i = i; if (c) M.ar *= Math.sqrt(1 + (c.area || 0) / 100); for (const k of ru) { if (!serve(k, v.cls, i, ru)) continue; const r = RUNES[k]; M.L.push(k); M.n++; M.mp *= r.mp; r.f(M); } if (c) { const w = i < 4 ? i : -1; if (w >= 0) { M.dm *= 1 + (c['s' + w + 'd'] || 0) / 100; M.cd *= 1 - (c['s' + w + 'c'] || 0) / 100; } if (i === 4) M.dm *= 1 + (c.ultd || 0) / 100; if (i < 5) { M.dm *= 1 + (c.skd || 0) / 100; M.mp *= 1 + (c.mpc || 0) / 100; } } M.ma = M.sangue ? 0 : Math.max(0, Math.round((M.mp - 1) * 40) / 10); return M; });
+  const A = [0, 1, 2, 3, 4, 5].map(i => { const M = NEU(), ru = ruDe(v, PIECE[i]); M.i = i; if (c) M.ar *= Math.sqrt(1 + (c.area || 0) / 100); for (const k of ru) { if (!serve(k, v.cls, i, ru)) continue; const r = RUNES[k]; M.L.push(k); M.n++; M.mp *= r.mp; r.f(M); } if (c) { const w = i < 4 ? i : -1; if (w >= 0) { M.dm *= 1 + (c['s' + w + 'd'] || 0) / 100; M.cd *= 1 - (c['s' + w + 'c'] || 0) / 100; } if (i === 4) M.dm *= 1 + (c.ultd || 0) / 100; if (i < 5) { M.dm *= 1 + (c.skd || 0) / 100; M.mp *= 1 + (c.mpc || 0) / 100; } } M.ma = M.sangue ? 0 : Math.max(0, Math.round((M.mp - 1) * 40) / 10); return M; });
   for (const s in v.eq) { const u = v.eq[s] && UNICOS[v.eq[s].uq]; if (u && u.f) { const n = LINK[s]; u.f(A, n, v, c); } } A.vul = [0, 1, 2, 3, 5].reduce((s, i) => s + (A[i].vul || (i === 5 ? A[4].vul : 0)), 0); if (v.cls === 'necro') A[1].svm = tropa(v).reduce((s, k, n) => s + (modsS(v, SERVO[k], n).mp - 1) * .35, 0); return A;
 }
 // Habilidade já com runas: nome, elemento, custo e recarga de verdade

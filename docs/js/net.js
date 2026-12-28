@@ -28,7 +28,7 @@ const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length
 class Signal { // role: 'h' (dono) ou 'g' (convidado)
   constructor(code, role) { this.code = code; this.me = role + rid(10); this.role = role; this.ws = []; this.seen = new Set(); }
   async open() {
-    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('lumiar-rpg-v2'), iterations: 200000 }, await crypto.subtle.importKey('raw', enc.encode(this.code), 'PBKDF2', false, ['deriveBits']), 512));
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('lumiar-rpg-v3'), iterations: 200000 }, await crypto.subtle.importKey('raw', enc.encode(this.code), 'PBKDF2', false, ['deriveBits']), 512));
     this.key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']); this.base = 'lumiar1/' + Array.from(bits.slice(32, 48), b => b.toString(16).padStart(2, '0')).join('') + '/';
     try { await Promise.any([...BROKERS.map((u, i) => this.link(u, i)), ...(NUVEM ? [this.casa(BROKERS.length)] : [])]); } catch { this.close(); throw Error('Sem conexão com o serviço de salas. Confira a internet.'); } return this;
   }

@@ -13,4 +13,4 @@ export const pilhas = m => Object.keys(m).flatMap(k => Array.from({ length: n64(
 export const matOk = k => tem(MATS, k) || (typeof k === 'string' && k.startsWith('s_') && limpaB(k.slice(2)) === k.slice(2));
 export const matI = k => { if (tem(MATS, k)) return MATS[k]; const q = k.slice(2), b = MATS['s_' + brotoDe(q)] || { n: k, c: '#fff' }, o = origem(q); return { ...b, n: b.n + (o.t ? ' T' + o.t : ' Nv. ' + o.lv), ti: o.t ? 'T' + o.t : '' + o.lv, or: o, o: `${b.o} Nasce no nível ${o.t ? LVM(o.t) : o.lv}${o.m.length ? ', com ' + o.m.map(m => PMOD[m].n).join(', ') : ''}.` }; };
 // Quanto um comprador paga por unidade
-export const valeM = k => MATS[k]?.orb ? 30 : k.startsWith('s_') ? 12 + origem(k.slice(2)).t * 4 : 4;
+export const valeM = k => /^enc\d/.test(k) ? 2000 : MATS[k]?.orb ? 30 : k.startsWith('s_') ? 12 + origem(k.slice(2)).t * 4 : 4;

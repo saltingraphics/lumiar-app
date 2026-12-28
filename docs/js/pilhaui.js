@@ -34,7 +34,7 @@ const ord = m => pilhas(m).sort(([a, x], [b, y]) => ORD[grupoM(a)] - ORD[grupoM(
 // Célula de pilha: a mesma na mochila, no baú e no comprador
 const cel = (q, [k, n], on, f) => { const I = matI(k); return `<button class="cel mc g-${grupoM(k)}${on ? ' on' : ''}" style="--r:${I.c}" title="${I.n}, ${n}" aria-label="${I.n}, ${n}" ${q.A(f)}>${icoM(k, q.thumb)}<em>${n}</em>${I.ti ? `<u class="or">${I.ti}</u>` : ''}</button>`; };
 export const celulas = (q, v, sel, poe, g = '') => ord(v.mats).filter(([k]) => !g || grupoM(k) === g).map(p => cel(q, p, sel === p[0], () => poe(p[0])));
-const uso = k => k.startsWith('s_') ? 'Plante na fazenda da Vó Benta.' : { luzv: 'Acende as lâmpadas da Mata Tomada.', corv: 'Abre o Trono de Raízes, na Mata Tomada.' }[k] || (/^t[A-Z]/.test(k) ? '' : /^se|^mini/.test(k) ? 'Gasta na Mesa da Seiva, na fazenda.' : MATS[k]?.orb ? 'Use numa forja ou na Arca.' : 'As forjas usam em receitas e melhorias.');
+const uso = k => k.startsWith('s_') ? 'Plante na fazenda da Vó Benta.' : { luzv: 'Acende as lâmpadas da Mata Tomada.', corv: 'Abre o Trono de Raízes, na Mata Tomada.' }[k] || (/^t[A-Z]/.test(k) ? '' : /^se|^mini/.test(k) ? 'Gasta na Mesa da Seiva, na fazenda.' : /^enc\d/.test(k) ? 'Use na tela de Runas (U).' : MATS[k]?.orb ? 'Use numa forja ou na Arca.' : 'As forjas usam em receitas e melhorias.');
 export const modsB = o => o.m.length ? `<ul class="mods">${o.m.map(m => `<li class="${PMOD[m].bom ? 'bom' : 'mau'}">${PMOD[m].n[0].toUpperCase() + PMOD[m].n.slice(1)}</li>`).join('')}</ul>` : '';
 let fora = '';
 export function fichaM(q, v, k, bt = '') {

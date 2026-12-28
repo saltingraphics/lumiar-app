@@ -1,6 +1,7 @@
 // Atributos dos itens: o que cada peça pode ter, faixas de força, orbes e a Mesa da Seiva. Só conta, sem tela.
 // Uma linha de atributo é [atributo, valor, faixa, origem]. Faixa 1 é a melhor, 5 a mais fraca. Origem: 0 comum · 1 do Abismo · 2 mini-semente · 3 bancada
 // it.fr é o atributo fraturado: nada tira nem troca. it.ve são três linhas veladas esperando a escolha
+import { brotaRuna, RUNES } from './runas.js';
 const R0 = Math.random, tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const QM = [1, 1.25, 1.55, 1.95, 2.5], PLANO = ['atk', 'def', 'hp', 'mp'], rint = v => v < 3 ? Math.round(v * 10) / 10 : Math.round(v);
 // Quantas linhas cada raridade ganha ao nascer e quantas cabem
@@ -80,7 +81,7 @@ export const SEIVA = {
   ])),
   raiz: { n: 'Raiz Firme', d: 'Troca todos os atributos, menos o melhor.', c: { seRub: 12, seDou: 12, seVio: 12 }, pode: i => sv(i) && cheias(i) > 1, usa: (i, r) => { const L = i.ax.filter(l => l[3] !== 2).sort((a, b) => (a[2] || 9) - (b[2] || 9)); sorteiaIt(i, r, { fica: [L[0]] }); return true; } },
   adubo: { n: 'Adubo Dourado', d: 'Sobe a faixa do atributo mais fraco em 1.', c: { seDou: 26 }, pode: i => !i.x && i.ax.some(l => l[3] !== 2 && l[2] > faixaMin(i.lv)), usa: (i, r) => { const l = i.ax.filter(l => l[3] !== 2 && l[2] > faixaMin(i.lv)).sort((a, b) => b[2] - a[2])[0]; l[2]--; l[1] = Math.max(l[1], valor(l[0], l[3] === 1 ? ABAFIXO : AFIXO, i.r, i.lv, l[2], r)); soma(i); return true; } },
-  soque: { n: 'Nó na Madeira', d: 'Abre mais 1 encaixe de runa, até 4.', c: { seVio: 24, seRub: 10 }, pode: i => i.so < 4, usa: i => { i.so++; return true; } },
+  soque: { n: 'Nó na Madeira', d: 'Faz brotar uma runa nativa numa peça que não tem nenhuma.', c: { seVio: 24, seRub: 10 }, pode: i => !i.ru.length, usa: (i, r, lv, cls) => { i.ru = brotaRuna(i.c || cls, i.sl, i.lv, r); return i.ru.length ? `Brotou: ${RUNES[i.ru[0]].n}.` : ''; } },
   idade: { n: 'Anel de Crescimento', d: 'O item cresce até o seu nível. A base e os atributos crescem junto.', c: { seDou: 18, seRub: 18, mini: 1 }, pode: (i, lv) => !i.x && i.lv < lv, usa: (i, r, lv) => { const k = (1 + lv * .16) / (1 + i.lv * .16); i.lv = lv; for (const l of i.ax) if (PLANO.includes(l[0])) l[1] = rint(l[1] * k); soma(i); return true; } },
   abis: { n: 'Beijo da Primeira Fome', d: 'Troca 1 atributo ao acaso por um do Abismo.', c: { seVio: 22, seRub: 14, mini: 1 }, pode: i => sv(i) && cheias(i) > 0, usa: (i, r) => { tira(i, r); i.ab = 1; return !!poe(i, r, { ab: 1, s: .1 }); } },
   fruto: { n: 'Fruto Proibido', d: 'Metade das vezes, 2 atributos do Abismo. Na outra metade, perde 2 atributos.', c: { seRub: 20, seDou: 20, seVio: 20, mini: 2 }, pode: i => sv(i) && i.r > 1 && cheias(i) > 1, usa: (i, r) => { i.ab = 1; const bom = r() < .5; tira(i, r); tira(i, r); if (bom) { poe(i, r, { ab: 1, s: .2 }); poe(i, r, { ab: 1, s: .2 }); } soma(i); return bom ? 'O fruto era doce.' : 'O fruto era amargo.'; } },

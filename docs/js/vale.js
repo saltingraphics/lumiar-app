@@ -26,7 +26,7 @@ export const VSPOT = { sino: V(8, 26), cha: { x: 3880, z: 46 }, parada: V(0, -6)
 export const AMIGOS = { hibana: { n: 'Hibana', r: 'Forja do esconderijo', x: 800, z: 0, a: 0, esc: 1, on: 0 }, tanu: { n: 'Tanu', r: 'Mercador do esconderijo', x: 800, z: 0, a: 0, esc: 1, on: 0, vd: 1 } };
 export const VNPC = {
   ...AMIGOS,
-  koto: { n: 'Menina da Lanterna', r: 'Ninguém mais parece vê-la', ...V(-5, 44), a: .5, q: 39, ate: 69 }, akari: { n: 'Akari', r: 'Dona da casa', ...V(-5, 44), a: .5, q: 69 },
+  koto: { n: 'Menina da Lanterna', r: 'Ninguém mais parece vê-la', ...V(-5, 44), a: .5, q: 39, ate: 68 }, akari: { n: 'Akari', r: 'Dona da casa', ...V(-5, 44), a: .5, q: 68 },
   nuri: { n: 'Senhor Nuri', r: 'Anfitrião do vale', ...V(-11, 33), a: 1.3, q: 39, ate: 64 }, nurif: { n: 'Hóspede', r: 'Convidado, enfim', ...V(-11, 33), a: 1.3, q: 68 },
   tanuj: { n: 'Prisioneiro da roda', r: 'Deve um nome ao pedágio', x: 3560 - 10, z: -45, a: .4, q: 42, ate: 43 }, tanup: { n: 'Tanu', r: 'Mercador sem loja', ...V(9.5, 35), a: -2, q: 43, ate: 44 },
   hibanaj: { n: 'Ferreira acorrentada', r: 'Bate, bate, bate', x: 3720, z: -52, a: 0, q: 47, ate: 48 }, hibanap: { n: 'Hibana', r: 'A ferreira de um olho só', ...V(10.5, 26), a: -1.6, q: 48, ate: 51, nao: 49 },

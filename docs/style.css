@@ -388,3 +388,17 @@ body.abqueda::after{content:'';position:fixed;inset:0;z-index:40;pointer-events:
 #panel .atlas .wy.longe{filter:saturate(.35) brightness(.8)}
 #panel .pn.t-marco{display:block;width:min(420px,94vw);height:auto;min-height:0;margin:auto}#panel .pn.t-marco>header{position:absolute;right:6px;top:6px;width:auto;height:auto;padding:0;background:none;border:0;z-index:2}#panel .pn.t-marco>header>button.on{display:none}#panel .pn.t-marco>section{max-height:88dvh;padding:18px 18px 20px}
 .sq .ax.o3{color:#9fd4ff}.sq .ax u.fr{color:#7fd8c8;opacity:1}.vel{padding:11px 14px;border-radius:14px;background:#1d1646;border:1.5px solid #b9a8ff;margin-bottom:11px;display:grid;gap:7px}.vel h3{margin:0;color:#d5caff}.vel u{text-decoration:none;opacity:.7}.bnc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;margin-top:10px}.bnc button{display:flex;justify-content:space-between;gap:8px;text-align:left;min-height:46px;align-items:center;padding:8px 12px;border-radius:12px;background:#120f30;border:1.5px solid #9fd4ff55;color:inherit}.bnc b{color:#9fd4ff}.rec{display:grid;grid-template-columns:1fr 1fr;gap:14px}.orbs.tls button.on{background:color-mix(in srgb,var(--c) 26%,#120f30);border-color:var(--c)}@media(max-width:760px){.rec{grid-template-columns:1fr}}
+
+/* 0.17: estados embaixo da vida do chefe, encaixes por abrir, missões na tela */
+.boss .dbf{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:13px;min-height:34px}
+.boss .dbf span{position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:var(--c);background:radial-gradient(#0b0a1c 60%,#0000 62%),conic-gradient(var(--c) calc(var(--p)*360deg),#ffffff26 0);box-shadow:0 0 0 2px #0b0a1c,0 3px 8px #0009}
+.boss .dbf b{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);padding:0 5px;border-radius:7px;background:#0b0a1cf0;color:#fff;font:800 11px/15px ui-rounded,"Segoe UI",sans-serif;white-space:nowrap;text-shadow:none}
+.boss .dbf .on{box-shadow:0 0 0 2px #0b0a1c,0 0 14px 3px var(--c)}
+html.t .boss .dbf{gap:5px;margin-top:9px}html.t .boss .dbf span{width:26px;height:26px;font-size:14px}
+.big button.abre{border:2px dashed #ffb547aa;color:#ffe1b0;background:#ffb54714}.big button.abre:disabled{border-color:#ffffff30;color:#c9c4de;background:none;opacity:.75;cursor:default}
+.natv{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:8px 12px;border-left:3px solid var(--c);background:#ffffff0d;border-radius:0 8px 8px 0}.natv svg{width:28px;height:28px;flex:none}
+.so.nat{margin-left:6px;padding-left:6px;border-left:1px solid #ffffff40}
+.bt.olh{display:inline-flex;align-items:center;gap:7px;min-width:172px;justify-content:center;flex:none}.bt.olh svg{color:inherit}.bt.olh svg{width:18px;height:18px}.bt.olh.fora{opacity:.6}
+.qx{width:100%}.qx:empty{display:none}
+.big button.abre small{display:block;font-size:11px;line-height:1.1;opacity:.85;margin-top:2px}.big button.abre svg{width:28px;height:28px}
+#abfx:empty{display:none}body:has(.boss:not([hidden])) #abfx{top:calc(env(safe-area-inset-top) + 142px)}

@@ -34,7 +34,7 @@ function liga() {
 }
 function estado(on, t) { const e = $('.vivo'); if (e) { e.classList.toggle('on', !!on); e.textContent = on ? 'Ao vivo' : t; } $('.corpo')?.classList.toggle('velho', !on); }
 // A partir do 0.16 a classe salva vem com a marca "2:" na frente
-const junta = o => { const M = new Map(), f = c => String(c || '').replace(/^2:/, ''); for (const x of o.classes) { const c = f(x.c), q = M.get(c); if (q) { q.n += x.n; q.l = Math.max(q.l, x.l); } else M.set(c, { ...x, c }); } o.classes = [...M.values()].sort((a, b) => b.n - a.n); for (const u of o.ultimos) u.c = f(u.c); };
+const junta = o => { const M = new Map(), f = c => String(c || '').replace(/^\d:/, ''); for (const x of o.classes) { const c = f(x.c), q = M.get(c); if (q) { q.n += x.n; q.l = Math.max(q.l, x.l); } else M.set(c, { ...x, c }); } o.classes = [...M.values()].sort((a, b) => b.n - a.n); for (const u of o.ultimos) u.c = f(u.c); };
 async function totais() { try { tot = await chama('painel', { t: ses }); junta(tot); nums(); classes(); ultimos(); } catch (e) { if (e.s === 401) venceu('Sua sessão terminou. Entre de novo.'); else if (e.s === 403) venceu('Esta conta não é a dona do painel.'); } }
 function novidades(a, b) {
   const A = new Map(a.map(p => [chave(p), p])), B = new Map(b.map(p => [chave(p), p])), diz = (p, t) => fio.unshift([agora(), nome(p), t]); let toca = 0;

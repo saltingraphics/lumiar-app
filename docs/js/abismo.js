@@ -1,32 +1,33 @@
-// A Mata Tomada: fendas abissais, plantas que andam, a horta e o Miconídeo. Só dado, sem tela e sem importar nada.
+// O pântano: fendas abissais, plantas que andam, a horta e o Miconídeo. Só dado, sem tela.
 // Uma semente caiu do Véu numa vila pequena. Em vez de crescer para cima, cresceu para baixo. E ficou com fome.
-const MX = 8400, HX = 9600;
-export const noAbismo = x => x > 7600;
+import { noPant, PSITIO, PNINHO, PORTEIRA, PWAY, PVOLTA, RACHA } from './pantano.js';
+const HX = 9600;
+export const noAbismo = x => x > 7600 && x < 10200;
+// Tudo o que é das plantas: o pântano aberto, as covas e a horta
+export const noMato = (x, z) => noAbismo(x) || noPant(x, z);
 export const ABK = ['garg', 'veia', 'poco', 'ninhom', 'horta'];
-export const abArea = x => x < 8600 ? 'mata' : ABK[Math.max(0, Math.min(4, Math.round((x - 8800) / 200)))];
+export const abArea = x => x < 8600 ? '' : ABK[Math.max(0, Math.min(4, Math.round((x - 8800) / 200)))];
 export const COVAS = ['garg', 'veia', 'poco'];
 export const PRAGA = ['brota', 'cipoal', 'espora', 'vespa', 'cuspe', 'ourico', 'casca', 'lobot', 'ossot', 'jardi'], GUARDA = ['dion', 'raff', 'cervo', 'hidra', 'trepa', 'driade', 'urso', 'carv', 'raizg', 'espan'];
 const b = (x, z, r = 6, n = 4) => ['?', x, z, r, n];
 export const AAREAS = {
-  mata: { x: MX, z: 0, n: 'Mata Tomada', tm: 'tomada', sem: 81, fa: 3, sh: [[0, 104, 13], [0, 104, 0, 70, 7], [0, 58, 24], [0, 58, -52, 40, 9], [-58, 36, 24], [0, 58, 54, 42, 9], [60, 38, 23], [-58, 36, -64, -16, 8], [-66, -24, 24], [60, 38, 66, -14, 8], [68, -22, 24], [0, 58, 0, 4, 10], [0, -6, 28], [-66, -24, 0, -6, 8], [68, -22, 0, -6, 8], [0, -6, -34, -70, 8], [-38, -76, 22], [0, -6, 36, -70, 8], [40, -78, 22], [-38, -76, 40, -78, 7], [0, -112, 20], [-38, -76, 0, -112, 7], [40, -78, 0, -112, 7]], ent: [0, 107],
-    cp: [b(-10, 60), b(12, 50), b(-50, 28), b(-68, 44), b(54, 30), b(68, 46), b(-60, -34), b(-76, -14), b(60, -30), b(78, -12), b(-14, -14), b(14, 4), b(2, -24, 5, 3), b(-46, -84), b(-28, -66), b(48, -88), b(30, -68), b(-9, -104, 5, 3), b(9, -104, 5, 3)] },
   garg: { x: 8800, z: 0, n: 'Garganta Verde', tm: 'abismo', sem: 82, fa: 1.3, sh: [[0, 62, 9], [0, 62, 0, 44, 4.4], [0, 34, 13], [0, 34, -26, 18, 4.6], [-30, 12, 12], [0, 34, 26, 20, 4.6], [30, 14, 12], [-30, 12, 0, -12, 4.6], [30, 14, 0, -12, 4.6], [0, -14, 13], [0, -14, 0, -36, 5], [0, -54, 21]], ent: [0, 63], ch: [0, -56, 'dion'], cp: [b(0, 36, 7, 6), b(-30, 12), b(-32, 8, 5, 3), b(30, 14), b(32, 10, 5, 3), b(0, -14, 7, 6)] },
   veia: { x: 9000, z: 0, n: 'Veias da Terra', tm: 'abismo', sem: 83, fa: 1.3, sh: [[0, 66, 9], [0, 66, -20, 48, 4.4], [-24, 44, 11], [-24, 44, 14, 26, 4.8], [20, 22, 12], [20, 22, -16, 2, 4.8], [-22, -2, 12], [-22, -2, 12, -22, 4.8], [18, -26, 11], [18, -26, 0, -44, 5], [0, -60, 20.5]], ent: [0, 67], ch: [0, -62, 'raff'], cp: [b(-24, 44), b(20, 22, 7, 6), b(-22, -2, 7, 6), b(-26, 2, 4, 2), b(18, -26, 6, 5)] },
   poco: { x: 9200, z: 0, n: 'Poço sem Sol', tm: 'abismo', sem: 84, fa: 1.3, sh: [[0, 64, 9], [0, 64, 0, 40, 4.4], [0, 30, 11], [0, 30, 28, 10, 4.4], [32, 2, 11], [32, 2, 18, -26, 4.4], [0, 30, -28, 10, 4.4], [-32, 2, 11], [-32, 2, -18, -26, 4.4], [18, -26, -18, -26, 5], [0, -28, 11], [0, -28, 0, -44, 5.4], [0, -60, 21]], ent: [0, 65], ch: [0, -62, 'urso'], cp: [b(0, 30, 6, 5), b(32, 2, 6, 5), b(-32, 2, 6, 5), b(-10, -26, 5, 4), b(10, -26, 5, 4)] },
   ninhom: { x: 9400, z: 0, n: 'Trono de Raízes', tm: 'abismo', sem: 85, fa: 1.2, sh: [[0, 52, 9], [0, 52, 0, 26, 5], [0, 22, 12], [0, 22, 0, 0, 6], [0, -22, 27]], ent: [0, 53], ch: [0, -26, 'micon'], cp: [b(0, 22, 7, 5)] },
   horta: { x: HX, z: 0, n: 'Horta do Último Sol', tm: 'hortal', sem: 86, sh: [[0, 0, 24], [0, 24, 9], [-19, -10, 10], [19, -10, 10]], ent: [0, 26], cp: [] },
 };
-const M = (u, v) => ({ x: MX + u, z: v }), Q = (u, v) => ({ x: HX + u, z: v });
-export const APORTAS = { mata: { x: -226, z: 30, q: 12 }, horta: { ...M(9.5, 101), q: 12, em: 'mata' } };
-export const VOLTAM = { ...M(0, -104) };
-export const ALV = { mata: [12, 17], garg: [15, 18], veia: [15, 18], poco: [15, 18], ninhom: [19, 21], horta: [14, 14] };
-export const AWAY = { ...M(-6.5, 100), n: 'Mata Tomada' };
+const Q = (u, v) => ({ x: HX + u, z: v });
+export const APORTAS = { horta: { ...PORTEIRA, q: 12 } };
+export const VOLTAM = PVOLTA;
+export const ALV = { garg: [15, 18], veia: [15, 18], poco: [15, 18], ninhom: [19, 21], horta: [14, 14] };
+export const AWAY = { ...PWAY, n: 'Fenda do Pântano' };
 // Três clareiras com lâmpadas antigas. Só uma delas racha por vez
-export const SITIO = [[-58, 36], [68, -22], [-38, -76]].map(([u, v]) => ({ ...M(u, v), l: [0, 1, 2].map(i => { const a = i * 2.094 + .5; return { x: MX + u + Math.sin(a) * 9, z: v + Math.cos(a) * 9 }; }) }));
-export const LUZL = 3, NINHO = M(0, -119), NCOR = 3;
+export const SITIO = PSITIO.map(([x, z]) => ({ x, z, l: [0, 1, 2].map(i => { const a = i * 2.094 + .5; return { x: x + Math.sin(a) * 9, z: z + Math.cos(a) * 9 }; }) }));
+export const LUZL = 3, NINHO = PNINHO, NCOR = 3;
 export const CANT = [[-9, 3], [-3, 3], [3, 3], [9, 3], [-9, -4], [-3, -4], [3, -4], [9, -4], [0, -11]].map(([u, v]) => Q(u, v)), MESA = Q(-19, -10), BAUV = Q(19, -10);
 export const ANPC = {
-  jaci: { n: 'Jaci', r: 'Acendedora de lâmpadas', x: -221.5, z: 33.5, a: -.6, q: 12 }, jacim: { n: 'Jaci', r: 'Acendedora de lâmpadas', ...M(4.8, 98), a: -.8, q: 12 },
+  jaci: { n: 'Jaci', r: 'Acendedora de lâmpadas', x: -206, z: 8.6, a: 1.9, q: 12 }, jacim: { n: 'Jaci', r: 'Acendedora de lâmpadas', x: RACHA.x + 8.4, z: RACHA.z + 5.6, a: -2.2, q: 12 },
   benta: { n: 'Vó Benta', r: 'Planta o que tentou comer você', ...Q(-6, 13), a: .5, q: 12 },
 };
 export const AGENTE = { jaci: ['arco', { g: 1, h: 3, hc: 1, sk: 3, ey: 2, mk: 1 }, 'vkoto'], benta: ['mago', { g: 1, h: 6, hc: 11, sk: 2, ey: 1, al: 2 }, 'vakar'] }; AGENTE.jacim = AGENTE.jaci;
@@ -85,7 +86,7 @@ export const CORS = { rub: { n: 'Rubra', c: '#ff5a4a', m: 'seRub' }, dou: { n: '
 export const SEMT = [null, { n: 'comum', ch: .3, n0: 5, T: 14 }, { n: 'incomum', ch: .2, n0: 5, T: 22 }, { n: 'rara', ch: .13, n0: 4, T: 34 }, { n: 'épica', ch: .8, n0: 1, T: 55 }, { n: 'lendária', ch: .7, n0: 1, T: 80 }];
 export const SEM = Object.fromEntries([['brota', 'dou', 1], ['cipoal', 'rub', 1], ['espora', 'vio', 1], ['vespa', 'dou', 2], ['cuspe', 'vio', 2], ['ourico', 'rub', 2], ['casca', 'dou', 3], ['lobot', 'rub', 3], ['ossot', 'vio', 3], ['jardi', 'dou', 3], ['dion', 'rub', 4], ['raff', 'vio', 4], ['cervo', 'dou', 4], ['hidra', 'rub', 4], ['trepa', 'vio', 4], ['driade', 'dou', 4], ['urso', 'rub', 5], ['carv', 'dou', 5], ['raizg', 'rub', 5], ['espan', 'vio', 5]].map(([k, c, t]) => [k, { c, t }]));
 export const AMATS = {
-  luzv: { n: 'Gota de Luz', c: '#fff0a0', o: 'Plantas da Mata Tomada. Três acendem uma lâmpada antiga.' }, corv: { n: 'Coração Enraizado', c: '#ff5a4a', o: 'Guardiões do abismo. Três abrem o Trono de Raízes.' },
+  luzv: { n: 'Gota de Luz', c: '#fff0a0', o: 'Plantas do Pântano da Raiz-Mãe. Três acendem uma lâmpada antiga.' }, corv: { n: 'Coração Enraizado', c: '#ff5a4a', o: 'Guardiões do abismo. Três abrem o Trono de Raízes.' },
   seRub: { n: 'Seiva Rubra', c: '#ff5a4a', o: 'Colheita de sementes rubras.' }, seDou: { n: 'Seiva Dourada', c: '#ffc94a', o: 'Colheita de sementes douradas.' }, seVio: { n: 'Seiva Violeta', c: '#b06aff', o: 'Colheita de sementes violetas.' }, mini: { n: 'Mini-semente', c: '#9fffb0', o: 'Colheitas raras e o Miconídeo.' },
   ...Object.fromEntries(Object.entries(SEM).map(([k, s]) => ['s_' + k, { n: 'Broto de ' + AMOBS[k].n.split(',')[0], c: CORS[s.c].c, sem: k, o: `Semente ${CORS[s.c].n.toLowerCase()} ${SEMT[s.t].n}.` }])),
 };
@@ -114,19 +115,18 @@ export const limpaHz = h => Array.from({ length: CANT.length }, (_, i) => { cons
 export const estadoC = (q, t = agora()) => !q ? 0 : q[1] >= 3 ? 3 : !q[3] ? 1 : t >= q[2] ? (q[1] + 1 >= 3 ? 3 : 1) : 2;
 export const faseC = (q, t = agora()) => !q ? 0 : Math.min(3, q[1] + (q[3] && t >= q[2] ? 1 : 0));
 // ---------- história ----------
-const P = (u, v, tx) => [MX + u, v, tx];
-export const ATRILHA = { mata: { n: 'A Mata que Engoliu a Vila', ab: 1, q: [
-  { ti: 'Fumaça verde', tx: 'Fale com Jaci, a oeste do Brejo da Névoa', t: 'talk', npc: 'jaci', dl: ['Você luta? Luta mesmo? Ótimo, porque eu só sei acender lâmpada.', 'Minha vila ficava aí atrás. Uma noite caiu uma semente do céu, dessas que o Véu anda derrubando. A gente plantou. Quem é que não planta uma semente?', 'Ela não cresceu para cima. Cresceu para baixo. E tudo o que era verde na mata começou a obedecer. Entre, por favor. Eu vou logo atrás de você. Bem atrás.'], rw: { xpn: .3, gold: 200 } },
-  { ti: 'Poda', tx: 'Derrube 12 plantas que andam na Mata Tomada', t: 'kill', k: PRAGA, n: 12, rw: { xpn: .5, gold: 300 } },
-  { ti: 'Elas têm medo', tx: 'Fale com Jaci, na entrada da mata', t: 'talk', npc: 'jacim', dl: ['Viu o que cai delas? Uma gotinha de luz. É o que elas roubaram do sol. Junte três e acorde uma lâmpada velha.', 'São três lâmpadas em volta de cada ferida da terra. Quando as três acendem, as plantas recuam e a ferida abre um broto.', 'E dentro do broto tem uma descida. Eu sei disso porque meu tio olhou de perto. De muito perto.'], rw: { xpn: .3 } },
-  { ti: 'Três luzes', tx: 'Junte Gotas de Luz e acenda 3 lâmpadas em volta da fenda', t: 'lamp', n: 3, rw: { xpn: .6, gold: 400 } },
-  { ti: 'A descida', tx: 'Salte no broto e vença o guardião do abismo', t: 'fenda', n: 1, rw: { xpn: .8, gold: 700, item: ['botas', 3], ab: 1 } },
-  { ti: 'Quem planta, colhe', tx: 'Fale com Vó Benta, na Horta do Último Sol', t: 'talk', npc: 'benta', dl: ['Feche a porteira. Isso. Esse aqui é o último pedaço de chão que ainda me obedece.', 'Tudo o que você derruba larga broto. Rubro dá força, dourado dá casca e moeda, violeta dá feitiço e dor de barriga. Plante, regue três vezes e colha.', 'Só tem um porém: elas nascem bravas. O ovo estoura e o jantar tenta jantar você. Aí a seiva é sua, e a minha mesa faz com ela o que ferreiro nenhum faz.'], rw: { xpn: .3, sem: ['brota', 'cipoal', 'espora'] } },
+export const ATRILHA = { mata: { n: 'O Pântano que Engoliu a Vila', ab: 1, q: [
+  { ti: 'Fumaça verde', tx: 'Fale com Jaci, na beira do pântano, a oeste do Brejo da Névoa', t: 'talk', npc: 'jaci', dl: ['Você luta? Luta mesmo? Ótimo, porque eu só sei acender lâmpada.', 'Minha vila ficava aí na frente. Está vendo os telhados? Uma noite caiu uma semente do céu, dessas que o Véu anda derrubando. A gente plantou. Quem é que não planta uma semente?', 'Ela não cresceu para cima. Cresceu para baixo. O chão afundou, a água subiu e tudo o que era verde começou a obedecer a ela. Abra caminho. Eu vou logo atrás de você. Bem atrás.'], rw: { xpn: .3, gold: 200 } },
+  { ti: 'Poda', tx: 'Derrube 12 plantas que andam no Pântano da Raiz-Mãe', t: 'kill', k: PRAGA, n: 12, rw: { xpn: .5, gold: 300 } },
+  { ti: 'A rachadura', tx: 'Fale com Jaci, ao lado da fenda no meio do pântano', t: 'talk', npc: 'jacim', dl: ['Foi aqui que a gente plantou. Agora é isso: uma rachadura no chão, e ela respira.', 'Lá embaixo mora a Raiz-Mãe. Ela abraçou a mesa do meu avô, a Mesa da Seiva, e não soltou mais. É da mesa que ela tira a força.', 'Viu o que cai das plantas? Uma gotinha de luz, que elas roubaram do sol. Junte três e acorde uma lâmpada velha. Com três lâmpadas acesas a raiz se encolhe, e aí dá para descer.'], rw: { xpn: .3 } },
+  { ti: 'Três luzes', tx: 'Junte Gotas de Luz e acenda 3 lâmpadas nas clareiras', t: 'lamp', n: 3, rw: { xpn: .6, gold: 400 } },
+  { ti: 'Dentro da fenda', tx: 'Entre na fenda do chão e vença a Raiz-Mãe', t: 'dgn', k: 'draiz', n: 1, rw: { xpn: 1.2, gold: 900, item: ['botas', 3], ab: 1 } },
+  { ti: 'A mesa do avô', tx: 'Leve a mesa para Vó Benta, na Horta do Último Sol', t: 'talk', npc: 'benta', dl: ['Feche a porteira. Isso. ...Essa mesa. Meu velho fez essa mesa. Põe ali no canto, devagar, ela morde quem não pede licença.', 'Este é o último pedaço de chão que ainda me obedece. Tudo o que você derruba larga broto. Rubro dá força, dourado dá casca e moeda, violeta dá feitiço e dor de barriga. Plante, regue três vezes e colha.', 'Só tem um porém: elas nascem bravas. O ovo estoura e o jantar tenta jantar você. Aí a seiva é sua, e a mesa faz com ela o que ferreiro nenhum faz.'], rw: { xpn: .3, sem: ['brota', 'cipoal', 'espora'] } },
   { ti: 'Mão na terra', tx: 'Plante 3 brotos nos canteiros da horta', t: 'planta', n: 3, rw: { xpn: .4, gold: 300 } },
   { ti: 'Colheita brava', tx: 'Regue, espere amadurecer e vença 3 colheitas', t: 'colhe', n: 3, rw: { xpn: .8, gold: 600, mat: ['mini', 1] } },
   { ti: 'A Mesa da Seiva', tx: 'Use a Mesa da Seiva em um item', t: 'seiva', n: 1, rw: { xpn: .5, gold: 500, mat: ['corv', 1] } },
-  { ti: 'Fundo, mais fundo', tx: 'Vença mais 2 guardiões do abismo', t: 'fenda', n: 2, rw: { xpn: 1, gold: 1200, item: ['amuleto', 3], ab: 1 } },
-  { ti: 'O nome da semente', tx: 'Fale com Jaci, na entrada da mata', t: 'talk', npc: 'jacim', dl: ['Três corações enraizados. Bateram juntos quando você chegou perto, não bateram? Eles sentem falta de casa.', 'A gente deu nome para a semente. Miconídeo. Era para ser bonito. As crianças davam boa noite para ela.', 'Lá no fundo da mata tem um chão que respira. Ponha os corações ali. E estoure os bulbos quando ele parar de sentir dor, porque a seiva sobe por eles.'], rw: { xpn: .4, mat: ['corv', 2] } },
+  { ti: 'Fundo, mais fundo', tx: 'Acenda as lâmpadas de uma clareira, salte no broto que abrir e vença 2 guardiões', t: 'fenda', n: 2, rw: { xpn: 1, gold: 1200, item: ['amuleto', 3], ab: 1, mat: ['corv', 1] } },
+  { ti: 'O nome da semente', tx: 'Fale com Jaci, ao lado da fenda', t: 'talk', npc: 'jacim', dl: ['Três corações enraizados. Bateram juntos quando você chegou perto, não bateram? Eles sentem falta de casa.', 'A gente deu nome para a semente. Miconídeo. Era para ser bonito. As crianças davam boa noite para ela.', 'Lá no canto mais fundo do pântano tem um chão que respira. Ponha os corações ali. E estoure os bulbos quando ele parar de sentir dor, porque a seiva sobe por eles.'], rw: { xpn: .4, mat: ['corv', 2] } },
   { ti: 'A Primeira Fome', tx: 'Vença o Miconídeo no Trono de Raízes', t: 'kill', k: ['micon'], n: 1, rw: { xpn: 2, gold: 5000, item: ['arma', 4], ab: 1, mat: ['mini', 3] } },
-  { ti: 'Boa noite', tx: 'Conte para Jaci, na entrada da mata', t: 'talk', npc: 'jacim', dl: ['Acabou? Ele... disse alguma coisa? "Fome." Só isso. Coitado. Ninguém ensinou outra palavra.', 'A mata não vai voltar a ser o que era. Raiz é teimosa, e ele brota de novo, sempre brota. Mas agora a gente sabe acender a luz.', 'A horta é sua também. E se as plantas aparecerem em outros mundos, não estranhe. Semente viaja.'], rw: { xpn: .8, gold: 2000, ti: 'Podador do Abismo' } },
+  { ti: 'Boa noite', tx: 'Conte para Jaci, ao lado da fenda', t: 'talk', npc: 'jacim', dl: ['Acabou? Ele... disse alguma coisa? "Fome." Só isso. Coitado. Ninguém ensinou outra palavra.', 'A vila não vai voltar a ser o que era. Raiz é teimosa, e ele brota de novo, sempre brota. Mas agora a gente sabe acender a luz.', 'A horta é sua também. E se as plantas aparecerem em outros mundos, não estranhe. Semente viaja.'], rw: { xpn: .8, gold: 2000, ti: 'Podador do Abismo' } },
 ] } };

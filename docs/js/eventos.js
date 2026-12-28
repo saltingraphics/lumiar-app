@@ -7,7 +7,7 @@ import { noKaze } from './kaze.js';
 Object.assign(EVT, EVTK);
 import { H, WATER, POI, SPOT, SEALS, FARMS, SAFE, R_WORLD, solve, zoneAt, seaAt, ZLV } from './terrain.js';
 const hyp = Math.hypot, S = Math.sin, C = Math.cos, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0], r2 = v => Math.round(v * 100) / 100;
-const LOCAL = { campina: ['verde', 'verde', 'azul'], sonho: ['verde', 'azul'], toca: ['verde', 'azul'], lago: ['azul', 'azul', 'verde'], bosque: ['cogu', 'cogu', 'azul'], ruinas: ['pedra', 'raio', 'raio'], brasas: ['fogo', 'fogo', 'raio'], campos: ['verde', 'verde', 'azul'], cerejal: ['petala', 'petala', 'verde'], costa: ['concha', 'azul', 'concha'], brejo: ['lodo', 'lodo', 'cogu'], dunas: ['areia', 'areia', 'raio'], neve: ['floco', 'floco', 'javneve'], cinzas: ['magma', 'magma', 'obsid'], veu: ['sombra', 'eco', 'sombra'], ...LOCALK };
+const LOCAL = { campina: ['verde', 'verde', 'azul'], sonho: ['verde', 'azul'], toca: ['verde', 'azul'], lago: ['azul', 'azul', 'verde'], bosque: ['cogu', 'cogu', 'azul'], ruinas: ['pedra', 'raio', 'raio'], brasas: ['fogo', 'fogo', 'raio'], campos: ['verde', 'verde', 'azul'], cerejal: ['petala', 'petala', 'verde'], costa: ['concha', 'azul', 'concha'], brejo: ['lodo', 'lodo', 'cogu'], pantano: ['brota', 'cipoal', 'espora'], dunas: ['areia', 'areia', 'raio'], neve: ['floco', 'floco', 'javneve'], cinzas: ['magma', 'magma', 'obsid'], veu: ['sombra', 'eco', 'sombra'], ...LOCALK };
 // Nome das feras das caçadas: começo e fim sorteados
 const FERA = [['Barriga', 'Dente', 'Olho', 'Pé', 'Sombra', 'Goela'], ['de Trovão', 'de Panela', 'Torto', 'da Meia-Noite', 'sem Dono', 'de Mel', 'da Velha Ponte']];
 // Eventos que aparecem no minimapa de longe: tipo, peso

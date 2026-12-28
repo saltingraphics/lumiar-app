@@ -3,6 +3,10 @@
 import { UNICOS } from './unicos.js';
 const T = (n, s, a, b, d, o, g, f) => ({ n, s, a, b, d, o, g, f });
 export const TEMAS = {
+  // dungeons
+  dfund: T('da Fundição', 'da Fundição Afundada', '#6a4a3a', '#e8a868', '#2a3438', '#c98a4a', '#ff9a4a', 'forja'), dgelo: T('Cantante', 'do Gelo Cantante', '#4f8ac0', '#e6fbff', '#24427a', '#a8e8f8', '#8ff4ff', 'gelo'), dbibl: T('da Biblioteca', 'da Biblioteca Queimada', '#5a2a34', '#f0d8a8', '#2a1620', '#c8923a', '#ff9a4a', 'chama'),
+  dcate: T('da Catedral', 'da Catedral do Véu', '#3a2a6a', '#f2e2ff', '#1c1438', '#e0b85a', '#c58bff', 'lua'), dcrip: T('das Mil Lanternas', 'da Cripta das Mil Lanternas', '#4a4250', '#ffe8b8', '#241e2c', '#d8a44a', '#ffd07a', 'coroa'), draiz: T('da Raiz-Mãe', 'da Raiz-Mãe', '#4a3a34', '#c8e88a', '#2a2430', '#8a6a4a', '#a8ff6a', 'galho'),
+  ddrag: T('da Maré', 'do Palácio Submerso', '#1f7a8a', '#d8fff4', '#123a5a', '#e8c06a', '#6ffff0', 'gota'), dobse: T('do Observatório', 'do Observatório Partido', '#2c3a78', '#fff0c0', '#141c40', '#d8a84a', '#ffe68a', 'estrela'), dcolm: T('da Colmeia', 'da Colmeia de Âmbar', '#d8861a', '#ffe69a', '#4a2410', '#ffb83a', '#ffc84a', 'cristal'), dcirc: T('do Carnaval', 'do Carnaval Esquecido', '#c8304a', '#fff0d8', '#3a1c4a', '#f0b83a', '#ff8ab0', 'pano'),
   yokaria: T('de Yokaria', 'do Vale de Yokaria', '#b8404a', '#ffe6c0', '#3a2440', '#e8b04a', '#ffb45a', 'lua'),
   simples: T('Simples', 'Simples', '#b58a5e', '#e2c79a', '#6a4a34', '#a8a29a', '', 'pano'), viajante: T('do Viajante', 'do Viajante', '#7f9a6a', '#d9cfa0', '#4a4a34', '#b48a4a', '', 'capuz'), vila: T('da Vila', 'da Vila', '#c9695a', '#ffe2b8', '#7a3a3c', '#c9a24a', '', 'pano'),
   polido: T('Polido', 'Polido', '#8f9bb0', '#e6edf7', '#4f5a70', '#d9dfe8', '', 'placa'), campina: T('da Campina', 'da Campina', '#5fae4a', '#d9f0a0', '#2f6b3c', '#e0b84a', '#c8ff8a', 'folha'), orvalho: T('do Orvalho', 'do Orvalho', '#4fa8d8', '#d8f6ff', '#2a5a9a', '#cfe6f2', '#8fe6ff', 'gota'),

@@ -1,6 +1,6 @@
 // Terras de Kazemori: a ilha do outro lado do mar. Forma, caminhos, rios, objetos e colisão, sem nada de tela.
 // O centro fica em KX; aqui dentro as contas usam u = x - KX e v = z. Tudo pesado só é montado na primeira visita.
-import { noise, fbm, ss, sorteio } from './ruido.js'; import { aplica } from './mapaedit.js';
+import { noise, fbm, ss, sorteio } from './ruido.js'; import { aplica } from './mapaedit.js'; import { pisoP } from './ponte.js';
 const hyp = Math.hypot, S = Math.sin, K = Math.cos;
 export const KX = 6000, KR = 1150, KSPAN = 2400, KW = -1.05;
 export const noKaze = x => x > 4500 && x < 7600;
@@ -67,8 +67,9 @@ export function KHG(x, z) { // chão, sem as pontes
 }
 // Pontes: onde a estrada cruza água, um arco vermelho liga as duas margens
 export const PONTES = []; let pronta = 0;
-const CAISK = { x0: -4, x1: 4, z0: 925, z1: 1004 };
+const CAISK = { x0: -4, x1: 4, z0: 925, z1: 1041 };
 export function KH(x, z) {
+  const pp = pisoP(x, z); if (pp !== null) return pp;
   const u = x - KX; if (u > CAISK.x0 && u < CAISK.x1 && z > CAISK.z0 && z < CAISK.z1) return 1.15; if (!pronta) abre(); let h = KHG(x, z);
   for (const p of PONTES) { const a = x - p.x, b = z - p.z; if (a > 60 || a < -60 || b > 60 || b < -60) continue; const l = a * p.s + b * p.c, t = a * p.c - b * p.s; if (Math.abs(t) < p.w && Math.abs(l) < p.l) { const y = p.y0 + (p.y1 - p.y0) * (l / p.l * .5 + .5) + p.h * (1 - (l / p.l) ** 2); if (y > h) h = y; } } return h;
 }

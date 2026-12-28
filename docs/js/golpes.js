@@ -4,6 +4,7 @@ const G = (p, t, w, s, r, R, d, o = {}) => ({ p, t, w, s, r, R, d, cd: 2.5, ...o
 import { AMV } from './abismo.js';
 export const MV = {
   ...AMV(G),
+  aneis: G('urra', 'aneis', 1, .3, .9, 30, 1.1, { n: 3, el: 'sombra', cd: 9 }),
   // yokais
   jato: G('tiro', 'tiro', .6, .2, .5, 10, .95, { n: 1, sp: 14, pr: 'veneno', cd: 2.6 }),
   sumo: G('avanca', 'bote', .6, .3, .6, 5.5, 1.2, { L: 4.6, kb: 1.4, cd: 4 }),

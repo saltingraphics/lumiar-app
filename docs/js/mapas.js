@@ -24,7 +24,7 @@ export const TALIS = {
   tBau: { n: 'Talismã do Tesouro', c: '#ffd45e', mod: 'baus', d: 'Quatro baús a mais no mapa.' }, tFen: { n: 'Talismã da Raiz', c: '#8fe05a', mod: 'oco', d: 'Garante um buraco para o Abismo.' }, tCar: { n: 'Talismã do Cartógrafo', c: '#c9a87a', mod: 'carto', d: '60% mais pergaminhos.' },
   tOrb: { n: 'Talismã do Ourives', c: '#8fb4ff', mod: 'orbes', d: 'O dobro de chance de orbes.' }, tRar: { n: 'Talismã da Caça', c: '#ff9a5a', mod: 'raros', d: 'O dobro de monstros raros.' }, tSab: { n: 'Talismã do Escriba', c: '#b79bff', mod: 'sabio', d: '30% mais experiência.' },
 };
-export const rndTalis = (r = R0) => { const L = Object.keys(TALIS); return L[r() * L.length | 0]; };
+export const rndTalis =  (r = R0) => { const L = Object.keys(TALIS); return L[r() * L.length | 0]; };
 export const TM = { mau: 'Perigo', meio: 'Bandos', bom: 'Bênção' };
 // Orbes: a mesma orbe serve em item e em mapa, com a mesma ideia. As fortes cobram. f é a frequência com que caem
 export const ORBES = {
@@ -37,6 +37,8 @@ export const ORBES = {
   // it: só servem em itens
   ...Object.fromEntries([['oVel', 'Orbe Velada', '#b9a8ff', 8], ['oFra', 'Orbe da Fratura', '#7fd8c8', 2.5], ['oEsp', 'Orbe do Espelho', '#eaf6ff', .15], ['fDen', 'Fóssil Dentado', '#ff8a6a', 6], ['fCas', 'Fóssil Cascudo', '#e8c874', 6], ['fEte', 'Fóssil Etéreo', '#c59bff', 6], ['fPri', 'Fóssil Prismático', '#7fe0ff', 6], ['fLig', 'Fóssil Ligeiro', '#9ff0a0', 6], ['fOco', 'Fóssil Oco', '#5fd06a', 3]].map(([k, n, c, f]) => [k, { n, c, f, it: 1, d: 'Só funciona em itens.', pode: () => 0 }])),
 };
+// A Arca e os mapas dela estão guardados: nada de mapa cai e a Arca só dorme. Para religar, troque para true
+export let ARCA_ON = false; export const ligaArca = v => ARCA_ON = !!v;
 // As orbes que só servem em mapa caem quando a Arca já está aberta (m)
 export const rndOrbe = (r = R0, m = 1) => { const L = Object.keys(ORBES).filter(k => m || !ORBES[k].map); let q = r() * L.reduce((s, k) => s + ORBES[k].f, 0); for (const k of L) if ((q -= ORBES[k].f) < 0) return k; return 'oDes'; };
 const sorteia = (tem0, f = () => 1, t = 1) => { const L = Object.keys(MMOD).filter(k => !tem0.includes(k) && (MMOD[k].mt || 1) <= t && f(MMOD[k])); return L[R0() * L.length | 0]; }, junta = (p, n, f) => { while (n-- > 0) { const k = sorteia(p.m, f, p.t); if (k) p.m.push(k); } };

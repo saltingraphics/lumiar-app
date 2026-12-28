@@ -6,7 +6,7 @@ const P = (u, v, tx) => [KX + u, v, tx], L = (u, v) => ({ x: KX + u, z: v });
 export const TRILHAS = {
   ...ATRILHA,
   kaze: { n: 'As Oito Lanternas', q: [
-    { ti: 'A última lanterna', tx: 'Fale com a Sacerdotisa Sayo, no santuário de Hanamori', t: 'talk', npc: 'sayo', dl: ['Você veio de barco. Então viu: o porto ainda tem luz. É a última.', 'Kazemori tinha oito lanternas, uma para cada cabeça da serpente. Enquanto elas brilhavam, Yamata no Orochi dormia no fundo do mar.', 'Sete se apagaram este ano. E os yokais, que sempre foram vizinhos, esqueceram quem nós somos.', 'Comece pelos campos de cerejeira. As coisas da casa da Vó Ume criaram pernas. Uma perna, para ser exata.'], rw: { xpn: .5, gold: 400 } },
+    { ti: 'A última lanterna', tx: 'Fale com a Sacerdotisa Sayo, no santuário de Hanamori', t: 'talk', npc: 'sayo', dl: ['Você atravessou o mar. Então viu: o porto ainda tem luz. É a última.', 'Kazemori tinha oito lanternas, uma para cada cabeça da serpente. Enquanto elas brilhavam, Yamata no Orochi dormia no fundo do mar.', 'Sete se apagaram este ano. E os yokais, que sempre foram vizinhos, esqueceram quem nós somos.', 'Comece pelos campos de cerejeira. As coisas da casa da Vó Ume criaram pernas. Uma perna, para ser exata.'], rw: { xpn: .5, gold: 400 } },
     { ti: 'Cem anos no armário', tx: 'Siga a gargalhada nos Campos de Mil Pétalas', t: 'evt', k: 'armario', em: L(38, 640), rw: { xpn: .7, gold: 500 } },
     { ti: 'Alguém bebeu o rio', tx: 'Fale com Goro, nos Terraços de Arroz', t: 'talk', npc: 'goro', dl: ['Sem água, sem arroz. Sem arroz, sem bolinho. Sem bolinho, eu fico insuportável.', 'É um kappa. Mora na curva do rio e represou tudo porque ninguém mais aceita lutar sumô com ele.', 'Escute um velho: kappa é bicho educado. Se você faz reverência, ele TEM que fazer também. Pense no que ele carrega na cabeça.'], rw: { xpn: .4 } },
     { ti: 'O campeão da curva do rio', tx: 'Encontre o kappa Kawataro nos terraços', t: 'evt', k: 'sumo', em: L(-506.8, 650), rw: { xpn: .8, gold: 700, item: ['botas', 3] } },
@@ -59,7 +59,7 @@ export const est = (v, id) => (v.kz && v.kz[id]) || [0, 0, 0];
 export const passo = (v, id) => TRILHAS[id].q[est(v, id)[0]];
 export const aberta = (v, id) => { const e = est(v, id), T = TRILHAS[id]; return e[0] < T.q.length && !(T.q[e[0]].oculto && !e[2]); };
 // trilha em destaque: a escolhida pela pessoa, senão a principal
-// Na Mata Tomada vale a trilha da mata; em Kazemori, as de lá
+// No pântano vale a trilha da mata; em Kazemori, as de lá
 export const foco = (v, ab) => ab ? aberta(v, 'mata') ? 'mata' : '' : v.kf && TRILHAS[v.kf] && !TRILHAS[v.kf].ab && aberta(v, v.kf) ? v.kf : aberta(v, 'kaze') ? 'kaze' : Object.keys(TRILHAS).find(k => !TRILHAS[k].ab && aberta(v, k)) || '';
 export const fala = (v, npc) => { for (const id in TRILHAS) { const Q = passo(v, id); if (Q && Q.t === 'talk' && Q.npc === npc) return Q; } return null; };
 // lugares para tocar agora: [trilha, índice, x, z, passo]

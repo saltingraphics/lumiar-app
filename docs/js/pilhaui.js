@@ -35,7 +35,7 @@ const ord = m => pilhas(m).sort(([a, x], [b, y]) => ORD[grupoM(a)] - ORD[grupoM(
 // Célula de pilha: a mesma na mochila, no baú e no comprador
 const cel = (q, [k, n], on, f) => { const I = matI(k); return `<button class="cel mc g-${grupoM(k)}${on ? ' on' : ''}" style="--r:${I.c}" title="${I.n}, ${n}" aria-label="${I.n}, ${n}" ${q.A(f)}>${icoM(k, q.thumb)}<em>${n}</em>${I.ti ? `<u class="or">${I.ti}</u>` : ''}</button>`; };
 export const celulas = (q, v, sel, poe, g = '') => ord(v.mats).filter(([k]) => !g || grupoM(k) === g).map(p => cel(q, p, sel === p[0], () => poe(p[0])));
-const uso = k => k.startsWith('s_') ? 'Plante na fazenda da Vó Benta.' : { luzv: 'Acende as lâmpadas da Mata Tomada.', corv: 'Abre o Trono de Raízes, na Mata Tomada.' }[k] || (/^t[A-Z]/.test(k) ? '' : /^se|^mini/.test(k) ? 'Gasta na Mesa da Seiva, na fazenda.' : /^enc\d/.test(k) ? 'Use na tela de Runas (U).' : MATS[k]?.orb ? 'Use numa forja ou na Arca.' : 'As forjas usam em receitas e melhorias.');
+const uso = k => k.startsWith('s_') ? 'Plante na fazenda da Vó Benta.' : { luzv: 'Acende as lâmpadas do Pântano da Raiz-Mãe.', corv: 'Abre o Trono de Raízes, no Pântano da Raiz-Mãe.' }[k] || (/^t[A-Z]/.test(k) ? '' : /^se|^mini/.test(k) ? 'Gasta na Mesa da Seiva, na fazenda.' : /^enc\d/.test(k) ? 'Use na tela de Runas (U).' : MATS[k]?.orb ? 'Use numa forja ou na Arca.' : 'As forjas usam em receitas e melhorias.');
 export const modsB = o => o.m.length ? `<ul class="mods">${o.m.map(m => `<li class="${PMOD[m].bom ? 'bom' : 'mau'}">${PMOD[m].n[0].toUpperCase() + PMOD[m].n.slice(1)}</li>`).join('')}</ul>` : '';
 let fora = '';
 export function fichaM(q, v, k, bt = '') {
@@ -50,6 +50,6 @@ let vsel = ''; export const vendeM = (q, v) => { const L = ord(v.mats); if (!L.l
 let mw = 0; export const poeMarco = i => { mw = i; };
 export function marco(q, close, show) {
   const v = q.net().pv.v, w = WAYS[mw] || WAYS[0], il = v.qi >= QILHA, fz = fazendaOk(v), go = (t, cl, h, s, ok, f) => `<button class="mdest ${cl}" ${q.A(f, !ok)}><i></i><span><b>${h}</b><small>${s}</small></span></button>`;
-  return `<h2>${w.n}</h2><p class="dm">O marco responde ao seu toque. Para onde?</p><div class="mdests">${go('', 'esc', 'Esconderijo', il ? 'Sua ilha, a Arca e o baú' : 'A história ainda vai levar você até lá', il, () => { q.net().act({ t: 'ilha' }); close(); })}${go('', 'faz', 'Fazenda', fz ? 'Os canteiros da Vó Benta e a Mesa da Seiva' : 'Abre na história da Mata Tomada, com Jaci', fz, () => { q.net().act({ t: 'fazenda' }); close(); })}${go('', 'via', 'Outro marco', `${v.ways.length} ${v.ways.length === 1 ? 'aceso' : 'acesos'} no mapa`, v.ways.length > 1, () => show('mapa'))}</div>`;
+  return `<h2>${w.n}</h2><p class="dm">O marco responde ao seu toque. Para onde?</p><div class="mdests">${go('', 'esc', 'Esconderijo', il ? 'Sua ilha e o baú' : 'A história ainda vai levar você até lá', il, () => { q.net().act({ t: 'ilha' }); close(); })}${go('', 'faz', 'Fazenda', fz ? 'Os canteiros da Vó Benta e a Mesa da Seiva' : 'Abre na história do Pântano da Raiz-Mãe, com Jaci', fz, () => { q.net().act({ t: 'fazenda' }); close(); })}${go('', 'via', 'Outro marco', `${v.ways.length} ${v.ways.length === 1 ? 'aceso' : 'acesos'} no mapa`, v.ways.length > 1, () => show('mapa'))}</div>`;
 }
 export { espacos, MOCHILA };

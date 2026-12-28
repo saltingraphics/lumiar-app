@@ -1,5 +1,6 @@
 // O Vale de Yokaria: capítulos 6 a 10. Lugares, portões, moradores, monstros e história. Só dado, sem tela e sem importar nada.
 // O vale fica dobrado entre o mundo e o Véu, sempre no fim da tarde. Alguém anda roubando os nomes de quem mora lá.
+import { AAREAS, APORTAS, ALV, ANPC, AGENTE, AMOBS } from './abismo.js';
 const VX = 4380;
 export const VAREAS = {
   yponte: { x: 3560, z: 0, n: 'Ponte do Pedágio', tm: 'yoka', sem: 61, sh: [[0, 50, 8], [0, 50, 0, 28, 4], [0, 24, 10], [0, 24, -14, 8, 3.8], [-18, 4, 9], [-18, 4, 0, -14, 3.8], [0, -34, 18.5], [0, -14, 0, -26, 4.6]], ent: [0, 51], ch: [0, -35, 'rodao'], pz: [[-10, -45]], cp: [['karakasa', 0, 24, 6, 5], ['chochin', 0, 22, 6, 3], ['wanyu', -18, 4, 5, 3], ['karakasa', -18, 4, 5, 3], ['kappa', -4, -12, 3, 3]] },
@@ -8,16 +9,17 @@ export const VAREAS = {
   ycent: { x: 4040, z: 0, n: 'Serra da Centopeia', tm: 'ynoite', sem: 64, sh: [[0, 56, 9], [0, 56, -18, 38, 4], [-20, 35, 9.5], [-20, 35, 16, 20, 4], [20, 18, 10], [20, 18, -6, 0, 4.2], [-6, 0, 8], [-6, 0, 0, -22, 5], [0, -38, 21]], ent: [0, 57], ch: [0, -40, 'mukade'], cp: [['tengu', -20, 35, 6, 3], ['ashi', -20, 35, 6, 4], ['kamai', 20, 18, 6, 4], ['tengu', 20, 18, 6, 2], ['ashi', -6, 0, 5, 4], ['onryo', -6, 0, 5, 3]] },
   ycasa: { x: 4200, z: 0, n: 'A Casa Sem Dono', tm: 'ycasa', sem: 65, sh: [[0, 62, 9], [0, 62, 0, 42, 4.2], [0, 36, 11], [0, 36, -22, 24, 3.8], [-24, 22, 9], [0, 36, 22, 24, 3.8], [24, 22, 9], [0, 36, 0, 6, 4.8], [0, 4, 10], [0, 4, 0, -18, 4.8], [0, -36, 20]], ent: [0, 63], ch: [0, -38, 'nuri'], cp: [['onryo', 0, 36, 6, 5], ['bake', 0, 36, 6, 3], ['joro', -24, 22, 5, 2], ['onryo', -24, 22, 5, 3], ['ashi', 24, 22, 5, 4], ['yukio', 24, 22, 4, 2], ['tengu', 0, 4, 5, 2], ['onryo', 0, 4, 6, 4]] },
   vale: { x: VX, z: 0, n: 'Vale de Yokaria', tm: 'yoka', sem: 66, sh: [[0, 66, 9], [0, 66, 0, 46, 5], [0, 30, 18], [0, 30, 28, 34, 5.5], [34, 36, 11], [0, 30, -28, 32, 5.5], [-34, 33, 12], [0, 14, 0, -4, 5.5], [0, -10, 13], [0, -10, -30, -4, 4.6], [-38, -2, 11], [0, -10, 30, -6, 4.6], [38, -6, 11], [0, -10, -24, -36, 4.6], [-28, -42, 11], [0, -10, 24, -38, 4.6], [28, -44, 11], [0, -10, 0, -50, 5], [0, -62, 13]], ent: [0, 67], cp: [['kappa', -36, 36, 6, 4], ['karakasa', 0, -8, 9, 4], ['chochin', 0, -12, 9, 4], ['kitsu', -36, 0, 5, 3], ['wanyu', 36, -4, 5, 3], ['bake', -28, -40, 6, 3], ['kamai', 28, -40, 6, 3], ['tengu', 0, -52, 6, 2]] },
+  ...AAREAS,
 };
 const V = (u, v) => ({ x: VX + u, z: v });
 // Portões: 'em' diz de dentro de que lugar ele se abre. O primeiro fica no mapa grande, na Fenda
-export const VPORTAS = { vale: { x: 14, z: -180, q: 39, to: 1 }, yponte: { ...V(-42, -5), q: 42, em: 'vale', to: 1 }, yforja: { ...V(43, -9), q: 47, em: 'vale', to: 1 }, ygato: { ...V(-31, -48), q: 54, em: 'vale', to: 1 }, ycent: { ...V(31, -50), q: 60, em: 'vale', to: 1 }, ycasa: { ...V(0, -70), q: 65, em: 'vale', to: 1 } };
+export const VPORTAS = { vale: { x: 14, z: -180, q: 39, to: 1 }, yponte: { ...V(-42, -5), q: 42, em: 'vale', to: 1 }, yforja: { ...V(43, -9), q: 47, em: 'vale', to: 1 }, ygato: { ...V(-31, -48), q: 54, em: 'vale', to: 1 }, ycent: { ...V(31, -50), q: 60, em: 'vale', to: 1 }, ycasa: { ...V(0, -70), q: 65, em: 'vale', to: 1 }, ...APORTAS };
 // Casas e barracas da vila, com lugar marcado: [peça, u, v, giro, raio]. Ruas de pedra: segmentos [u0, v0, u1, v1, meia largura]; as rodas são [u, v, raio]
 const olhaPraca = (u, w) => Math.atan2(-u, 30 - w);
 export const VILA = [[2, 12.6, 17], [2, -13.4, 16.8], [2, -14.6, 41], [2, 14.4, 42.2], [3, -5.4, 20.6], [3, 5.8, 21], [2, -42, 39], [2, -38.5, 24.6], [2, 41.5, 41.5], [2, 40, 28.4], [3, -30, 41.5]].map(([w, a, b]) => ({ k: 'marco', w, x: VX + a, z: b, s: w === 2 ? 1.12 : 1, a: Math.abs(a) < 20 ? olhaPraca(a, b) : Math.atan2(-Math.sign(a), .15), cr: w === 2 ? 2.5 : 1.3 }));
 export const RUAS = { seg: [[0, 66, 0, 38], [0, 22, 0, -62], [8, 30, 34, 36], [-8, 30, -34, 33], [0, -10, -38, -2], [0, -10, 38, -6], [0, -10, -28, -42], [0, -10, 28, -44]].map(([a, b, c, d]) => [VX + a, b, VX + c, d, 1.25]), roda: [[VX, 30, 8.6]] };
 export const naRua = (x, z) => { let m = 1e9; for (const [a, b, c, d, w] of RUAS.seg) { const vx = c - a, vz = d - b, t = Math.max(0, Math.min(1, ((x - a) * vx + (z - b) * vz) / (vx * vx + vz * vz))); m = Math.min(m, Math.hypot(x - a - vx * t, z - b - vz * t) - w); } for (const [a, b, r] of RUAS.roda) m = Math.min(m, Math.hypot(x - a, z - b) - r); return m; };
-export const VLV = { vale: [51, 74], yponte: [52, 54], yforja: [57, 59], ygato: [63, 65], ycent: [69, 71], ycasa: [75, 78] };
+export const VLV = { vale: [51, 74], yponte: [52, 54], yforja: [57, 59], ygato: [63, 65], ycent: [69, 71], ycasa: [75, 78], ...ALV };
 export const VWAY = { ...V(6.5, 41), n: 'Praça de Yokaria' };
 export const VSPOT = { sino: V(8, 26), cha: { x: 3880, z: 46 }, parada: V(0, -6), convite: V(-9, 31), rodao: VPORTAS.yponte, mitsu: VPORTAS.ygato, mukade: VPORTAS.ycent, nuri: VPORTAS.ycasa };
 // Moradores. q: aparece a partir desse passo · ate: some a partir desse · esc: mora na sua ilha, a posição vem da peça dele
@@ -28,18 +30,19 @@ export const VNPC = {
   nuri: { n: 'Senhor Nuri', r: 'Anfitrião do vale', ...V(-11, 33), a: 1.3, q: 39, ate: 64 }, nurif: { n: 'Hóspede', r: 'Convidado, enfim', ...V(-11, 33), a: 1.3, q: 68 },
   tanuj: { n: 'Prisioneiro da roda', r: 'Deve um nome ao pedágio', x: 3560 - 10, z: -45, a: .4, q: 42, ate: 43 }, tanup: { n: 'Tanu', r: 'Mercador sem loja', ...V(9.5, 35), a: -2, q: 43, ate: 44 },
   hibanaj: { n: 'Ferreira acorrentada', r: 'Bate, bate, bate', x: 3720, z: -52, a: 0, q: 47, ate: 48 }, hibanap: { n: 'Hibana', r: 'A ferreira de um olho só', ...V(10.5, 26), a: -1.6, q: 48, ate: 51, nao: 49 },
-  mitsuv: { n: 'Dona Mitsu', r: 'Estalajadeira, seis vidas', ...V(-12, 22), a: .9, q: 56 },
+  mitsuv: { n: 'Dona Mitsu', r: 'Estalajadeira, seis vidas', ...V(-12, 22), a: .9, q: 56 }, ...ANPC,
 };
 // [classe, traços, roupa]
 export const VGENTE = {
   hibana: ['espada', { g: 1, h: 2, hc: 4, sk: 2, ey: 5, mk: 0 }, 'vhiba'], tanu: ['arco', { h: 0, hc: 1, sk: 1, ey: 2, al: 1 }, 'vtanu'], koto: ['mago', { g: 1, h: 3, hc: 0, sk: 0, ey: 6, al: 0 }, 'vkoto'], akari: ['mago', { g: 1, h: 3, hc: 0, sk: 1, ey: 5, al: 0, ac: 3 }, 'vakar'],
-  nuri: ['mago', { h: 10, hc: 3, sk: 1, ey: 6, al: 1 }, 'vnuri'], mitsuv: ['mago', { g: 1, h: 6, hc: 11, sk: 0, ey: 1, al: 2 }, 'vmits'],
+  nuri: ['mago', { h: 10, hc: 3, sk: 1, ey: 6, al: 1 }, 'vnuri'], mitsuv: ['mago', { g: 1, h: 6, hc: 11, sk: 0, ey: 1, al: 2 }, 'vmits'], ...AGENTE,
 };
 for (const [a, b] of [['tanuj', 'tanu'], ['tanup', 'tanu'], ['hibanaj', 'hibana'], ['hibanap', 'hibana'], ['nurif', 'nuri']]) VGENTE[a] = VGENTE[b];
 export const aparece = (n, v) => !!v && !(n.q > v.qi) && !(n.ate <= v.qi) && n.nao !== v.qi && !(n.esc && !n.on);
 // ---------- monstros ----------
 const mv = o => ({ b: 'mv', ...o });
 export const VMOBS = {
+  ...AMOBS,
   bake: mv({ n: 'Bakeneko', hp: 190, at: 20, sp: 4.6, r: .55, xp: 52, g: 27, c: '#f0b45a', c2: '#8a4a2a', mv: ['foice', 'pulo', 'fatuo'], dr: ['fibra', .7], d: 'Todo gato que passa dos treze anos aprende a andar em duas patas, falar baixo e cobrar aluguel.', w: 'gelo' }),
   rodao: mv({ n: 'Rodão, o Cobrador', hp: 128000, at: 355, sp: 3.6, r: 2.1, xp: 31, g: 3200, c: '#ff8a3a', c2: '#4b2f24', boss: true, chef: 1, mv: ['atropela', 'brasa', 'gira'], fases: [{ hp: .7, f: '"Não tem moeda? Aceito nome."', mv: ['leque'], k: 'karakasa', n: 3 }, { hp: .4, f: 'A roda pega fogo dos dois lados.', mv: ['meteoros', 'magma'], k: 'chochin', n: 3 }], dr: ['nucleo', 1], d: 'Era o dono da carroça mais rápida do vale. Hoje cobra pedágio numa ponte que não é dele, para alguém que ele não lembra quem é.', w: 'gelo' }),
   goki: mv({ n: 'Goki, o Martelo', hp: 82000, at: 385, sp: 2.9, r: 1.6, xp: 27, g: 1900, c: '#4a7ad0', c2: '#1f3a7a', boss: true, chef: 1, pes: 1, mv: ['kanabo', 'esmaga', 'pedra'], fases: [{ hp: .5, f: '"A corrente tem que ficar pronta! ELE MANDOU!"', mv: ['onda3', 'terremoto'] }], dr: ['ferro', 1], d: 'Metade de um casal de oni que não perde uma briga desde o dia do casamento. Ele bate.', w: 'raio' }),

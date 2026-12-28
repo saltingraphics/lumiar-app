@@ -12,5 +12,6 @@ export const TEMAS = {
 };
 const FIM = Object.entries(TEMAS).sort((a, b) => b[1].s.length - a[1].s.length);
 export const temaDe = it => { if (!it) return ''; if (it.tm && TEMAS[it.tm]) return it.tm; for (const [k, t] of FIM) if (it.n && it.n.endsWith(t.s)) return k; return 'simples'; };
+export const vesteI = i => temaDe(i) + '.' + i.r + (i.w || i.sk ? '.' + (i.w || '') : '') + (i.sk ? '.' + i.sk : '');
 // Resumo que viaja na rede: arma, elmo, peito, botas, amuleto como "tema.raridade"
-export const vesteDe = v => ['arma', 'elmo', 'peito', 'botas', 'amuleto'].map(k => { const i = v.eq && v.eq[k]; return i && !(k === 'elmo' && v.elmo === 0) ? temaDe(i) + '.' + i.r + (i.w ? '.' + i.w : '') : ''; }).join();
+export const vesteDe = v => ['arma', 'elmo', 'peito', 'botas', 'amuleto'].map(k => { const i = v.eq && v.eq[k]; return i && !(k === 'elmo' && v.elmo === 0) ? vesteI(i) : ''; }).join();

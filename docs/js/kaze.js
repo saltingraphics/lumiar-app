@@ -3,7 +3,7 @@
 import { noise, fbm, ss, sorteio } from './ruido.js';
 const hyp = Math.hypot, S = Math.sin, K = Math.cos;
 export const KX = 6000, KR = 1150, KSPAN = 2400, KW = -1.05;
-export const noKaze = x => x > 4500;
+export const noKaze = x => x > 4500 && x < 7600;
 // Biomas: centro, alcance, nome e nível. Quem está mais perto (na proporção do alcance) manda no chão
 export const KB = {
   ksak: { x: 0, z: 470, r: 250, n: 'Campos de Mil Pétalas', lv: [20, 28], c: '#93b552', g: 1 },

@@ -1,6 +1,6 @@
 // Rede: sozinho, dono da sala ou convidado. Quem abre a sala roda a simulação e liga os outros direto por WebRTC.
 import { Sim } from './sim.js';
-import { clean } from './data.js';
+import { clean } from './data.js'; import { leva, mostra } from './leve.js';
 import { NUVEM, portaEm } from './nuvem.js';
 // Cada conta tem a própria gaveta neste aparelho; '' é a de quem joga sem conta
 const KEY = 'lumiar.herois'; let who = ''; const kOf = w => KEY + (w ? '.' + w : ''); export const useStore = w => who = w;
@@ -28,7 +28,7 @@ const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length
 class Signal { // role: 'h' (dono) ou 'g' (convidado)
   constructor(code, role) { this.code = code; this.me = role + rid(10); this.role = role; this.ws = []; this.seen = new Set(); }
   async open() {
-    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('lumiar-rpg-v1'), iterations: 200000 }, await crypto.subtle.importKey('raw', enc.encode(this.code), 'PBKDF2', false, ['deriveBits']), 512));
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('lumiar-rpg-v2'), iterations: 200000 }, await crypto.subtle.importKey('raw', enc.encode(this.code), 'PBKDF2', false, ['deriveBits']), 512));
     this.key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']); this.base = 'lumiar1/' + Array.from(bits.slice(32, 48), b => b.toString(16).padStart(2, '0')).join('') + '/';
     try { await Promise.any([...BROKERS.map((u, i) => this.link(u, i)), ...(NUVEM ? [this.casa(BROKERS.length)] : [])]); } catch { this.close(); throw Error('Sem conexão com o serviço de salas. Confira a internet.'); } return this;
   }
@@ -93,29 +93,31 @@ export class Host extends Solo {
   }
   msg(src, p, data) {
     if (typeof data !== 'string' || data.length > 60000) return; const n = Date.now(); if (n - p.win > 1000) { p.win = n; p.n = 0; } if (++p.n > 90) return; let m; try { m = JSON.parse(data); } catch { return; } if (!m || typeof m !== 'object') return;
-    if (!p.id) { if (m.k !== 'join') return; if (Object.keys(this.sim.pl).length >= MAXG) return p.dc.send(JSON.stringify({ k: 'err', m: `O grupo já tem ${MAXG} heróis.` })); const id = 'p' + (++this.seq); if (!this.sim.join(id, m.p)) return p.dc.send(JSON.stringify({ k: 'err', m: 'Herói inválido.' })); p.id = id; p.dc.send(JSON.stringify({ k: 'hi', id, s: this.sim.view(id), pv: this.sim.priv(id) })); }
+    if (!p.id) { if (m.k !== 'join') return; if (Object.keys(this.sim.pl).length >= MAXG) return p.dc.send(JSON.stringify({ k: 'err', m: `O grupo já tem ${MAXG} heróis.` })); const id = 'p' + (++this.seq); if (!this.sim.join(id, m.p)) return p.dc.send(JSON.stringify({ k: 'err', m: 'Herói inválido.' })); p.id = id; p.dc.send(JSON.stringify({ k: 'hi', id, s: this.sim.view(id), pv: this.leve(id) })); }
     else if (m.k === 'bye') this.drop(src); else if (m.k === 'a') { try { this.sim.act(p.id, m.a); } catch (e) { console.warn(e); } }
   }
+  leve(id) { const o = this.sim.priv(id); return o && { ...o, v: leva(o.v) }; }
   drop(src) { const p = this.peers.get(src); if (!p) return; this.peers.delete(src); if (p.id) this.sim.leave(p.id); try { p.pc.close(); } catch { } if (p.ponte && this.ponteV && ![...this.peers.values()].some(q => q.ponte)) { const P = this.ponteV; this.ponte = this.ponteV = null; setTimeout(() => P.close(), 400); } }
   tick() {
     const n = performance.now(), dt = Math.min(1, (n - this.lt) / 1000); this.lt = n; this.out.push(...this.run(dt)); if ((this.bt += dt) < .06) return; this.bt = 0;
-    for (const p of this.peers.values()) if (p.id && p.dc.readyState === 'open') { p.ev.push(...forMe(this.out, p.id)); p.pd = p.pd || this.sim.dirty.has(p.id); if (p.dc.bufferedAmount > 1e5) continue; const m = { k: 's', s: this.sim.view(p.id), ev: p.ev }; if (p.pd) { m.pv = this.sim.priv(p.id); p.pd = false; } p.ev = []; p.dc.send(JSON.stringify(m)); } this.out = []; this.sim.dirty.clear();
+    for (const p of this.peers.values()) if (p.id && p.dc.readyState === 'open') { p.ev.push(...forMe(this.out, p.id)); p.pd = p.pd || this.sim.dirty.has(p.id); if (p.dc.bufferedAmount > 1e5) continue; const m = { k: 's', s: this.sim.view(p.id), ev: p.ev }; if (p.pd) { m.pv = this.leve(p.id); p.pd = false; } p.ev = []; p.dc.send(JSON.stringify(m)); } this.out = []; this.sim.dirty.clear();
   }
   poll() { const e = this.q; this.q = []; return e; }
   close() { this.bye = true; this.ponteV && setTimeout(() => this.ponteV.close(), 400); this.stop && this.stop(); for (const p of this.peers.values()) { try { p.dc?.send('{"k":"end"}'); } catch { } setTimeout(() => p.pc.close(), 300); } this.sig && this.sig.close(); }
 }
 const safe = t => JSON.parse(t, (k, v) => typeof v === 'string' ? v.replace(/[<>&"'`]/g, '') : v); // o que vem de fora nunca vira HTML
+const abrePv = o => o && { ...o, v: mostra(o.v) };
 export class Guest {
   constructor() { this.ev = []; this.solo = false; this.host = false; }
   // Tenta a ligação direta; se uma das redes bloquear, passa pelo servidor
   async connect(code, prof, aviso) { try { return await this.tenta(code, prof); } catch (e) { if (!e.rede || !NUVEM) throw e; aviso && aviso('A ligação direta não passou. Tentando o caminho reserva...'); return await new Guest().pelaPonte(code, prof, e); } }
-  trata(m, fail, entra) { if (m.k === 'hi') { this.me = m.id; this.s = m.s; this.pv = m.pv; this.sig.close(); entra(); } else if (m.k === 's') { this.s = m.s; if (m.pv) { this.pv = m.pv; this.changed = true; } this.ev.push(...m.ev); if (this.ev.length > 600) this.ev.splice(0, 300); } else if (m.k === 'err') fail(m.m); else if (m.k === 'end') fail('O dono da sala encerrou a partida.'); }
+  trata(m, fail, entra) { if (m.k === 'hi') { this.me = m.id; this.s = m.s; this.pv = abrePv(m.pv); this.sig.close(); entra(); } else if (m.k === 's') { this.s = m.s; if (m.pv) { this.pv = abrePv(m.pv); this.changed = true; } this.ev.push(...m.ev); if (this.ev.length > 600) this.ev.splice(0, 300); } else if (m.k === 'err') fail(m.m); else if (m.k === 'end') fail('O dono da sala encerrou a partida.'); }
   async tenta(code, prof) {
     this.code = code; const sig = this.sig = await new Signal(code, 'g').open(), pc = this.pc = new RTCPeerConnection(ICE), dc = this.dc = pc.createDataChannel('jogo', { ordered: true });
     return new Promise((ok, no) => {
-      let up = false, ans = false, rep, t; const net = 'Achei a sala, mas uma das redes bloqueou a ligação direta. Tente outra rede.', fail = m => { clearTimeout(t); clearInterval(rep); if (up) { if (!this.bye) { this.bye = true; this.onlost && this.onlost(m); } } else { no(Object.assign(Error(m), { rede: m === net })); this.close(); } }; t = setTimeout(() => fail(ans ? net : 'Sala não encontrada. Confira o código e se o dono está com o jogo aberto.'), 18000);
+      let up = false, ans = false, rep, t; const net = 'Achei a sala, mas uma das redes bloqueou a ligação direta. Tente outra rede.', fail = m => { clearTimeout(t); clearInterval(rep); if (up) { if (!this.bye) { this.bye = true; this.onlost && this.onlost(m); } } else { no(Object.assign(Error(m), { rede: m === net })); this.close(); } }; t = setTimeout(() => fail(ans ? net : 'Sala não encontrada. Confira o código, se o dono está com o jogo aberto e se os dois estão na mesma versão.'), 18000);
       sig.on = m => { if (m.type === 'ANSWER' && !ans) { ans = true; clearInterval(rep); if (NUVEM) { clearTimeout(t); t = setTimeout(() => fail(net), 9000); } pc.setRemoteDescription(m.sdp).catch(() => fail('A resposta da sala veio errada. Tente de novo.')); } };
-      pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') fail(up ? 'A conexão com a sala caiu.' : net); }; dc.onopen = () => dc.send(JSON.stringify({ k: 'join', p: prof })); dc.onclose = () => fail('A conexão com a sala caiu.');
+      pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') fail(up ? 'A conexão com a sala caiu.' : net); }; dc.onopen = () => dc.send(JSON.stringify({ k: 'join', p: leva(prof) })); dc.onclose = () => fail('A conexão com a sala caiu.');
       dc.onmessage = e => this.trata(safe(e.data), fail, () => { clearTimeout(t); up = true; ok(this); });
       pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => gathered(pc)).then(() => { const f = () => sig.send('OFFER', 'h', pc.localDescription); f(); rep = setInterval(f, 4000); }).catch(() => fail('Este navegador não aceita a conexão direta.'));
     });
@@ -124,7 +126,7 @@ export class Guest {
     this.code = code; this.ponte = true; const sig = this.sig = await new Signal(code, 'g').open(); let P; try { P = this.pc = await new Ponte(sig).open(); } catch { sig.close(); throw antes; } const dc = this.dc = P.canal('h');
     return new Promise((ok, no) => {
       let up = false, oi = false, rep; const fail = m => { clearTimeout(t); clearInterval(rep); if (up) { if (!this.bye) { this.bye = true; this.onlost && this.onlost(m); } } else { no(Error(m)); this.close(); } }, t = setTimeout(() => fail('O caminho reserva não respondeu. Peça para o dono da sala fechar e abrir o jogo de novo.'), 14000);
-      dc.onclose = () => fail('A conexão com a sala caiu.'); dc.onmessage = e => { const m = safe(e.data); if (m.k === 'oi') { if (!oi) { oi = true; clearInterval(rep); dc.send(JSON.stringify({ k: 'join', p: prof })); } } else this.trata(m, fail, () => { clearTimeout(t); up = true; ok(this); }); };
+      dc.onclose = () => fail('A conexão com a sala caiu.'); dc.onmessage = e => { const m = safe(e.data); if (m.k === 'oi') { if (!oi) { oi = true; clearInterval(rep); dc.send(JSON.stringify({ k: 'join', p: leva(prof) })); } } else this.trata(m, fail, () => { clearTimeout(t); up = true; ok(this); }); };
       const f = () => sig.send('PONTE', 'h'); f(); rep = setInterval(f, 3000);
     });
   }

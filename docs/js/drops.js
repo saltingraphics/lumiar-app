@@ -1,7 +1,7 @@
 // Loot no chão: cai do monstro, brilha pela raridade e voa para a mochila quando o herói chega perto.
 import * as THREE from 'three';
 import { TM, OL, mesh, Kit } from './mats.js';
-import { MATS, RAR } from './data.js';
+import { RAR } from './data.js'; import { matI } from './pilha.js';
 import { CU } from './unicos.js';
 import { play } from './audio.js';
 // Cor de cada bioma dos pergaminhos
@@ -9,11 +9,11 @@ export const BIC = { campina: '#7fd05a', cerejal: '#ff9ebc', brejo: '#7fa86a', d
 import { RUNES } from './runas.js';
 import { weaponObj } from './chars.js';
 const mm = new Map(), memo = (k, f) => { if (!mm.has(k)) mm.set(k, f()); return mm.get(k); }, S = Math.sin, K = Math.cos;
-export const dropC = (k, v) => k === 'g' ? '#ffd23f' : k === 'm' ? MATS[v[0]].c : k === 'i' ? v[6] ? CU : RAR[v[1]].c : k === 'r' ? RUNES[v].c : k === 'q' ? BIC[v[0]] || '#e8d29a' : '#ff7f8f';
+export const dropC = (k, v) => k === 'g' ? '#ffd23f' : k === 'm' ? matI(v[0]).c : k === 'i' ? v[6] ? CU : RAR[v[1]].c : k === 'r' ? RUNES[v].c : k === 'q' ? BIC[v[0]] || '#e8d29a' : '#ff7f8f';
 const MD = {
   q(v) { const c = BIC[v[0]] || '#e8d29a', k = new Kit(); k.box(.36, .5, .03, ['#d9b878', '#fff3d2'], [0, .36, 0], undefined, .01); for (const y of [.09, .63]) { k.cyl(.065, .065, .42, ['#c79a58', '#ffe9ba'], [0, y, 0], [0, 0, 1.571], 12); for (const s of [-1, 1]) k.ball(.055, c, [s * .24, y, 0], undefined, undefined, 10); } for (const s of [-1, 1]) { k.tor(.09, .014, c, [0, .37, s * .02], undefined, 18); k.gem(.05, [c, '#ffffff'], [0, .37, s * .025], [1, 1.3, .4]); } return k.geo(); },
   g() { const k = new Kit(); for (let i = 0; i < 6; i++) k.cyl(.17, .17, .06, ['#d9971e', '#ffe58a'], [i > 3 ? .24 : S(i * 2) * .03, .05 + (i % 4) * .065, i > 3 ? .1 : K(i * 2) * .03], i === 5 ? [.5, 0, .4] : undefined, 14); return k.geo(); },
-  m(v) { const c = MATS[v[0]].c, k = new Kit(); k.gem(.2, [c, '#ffffff'], [0, .26, 0], [.8, 1.35, .8], [0, .3, .12]); k.gem(.11, [c, '#ffffff'], [.17, .15, .06], [.8, 1.3, .8], [0, 0, -.5]); k.gem(.1, [c, '#ffffff'], [-.15, .13, .1], [.8, 1.3, .8], [0, 0, .5]); return k.geo(); },
+  m(v) { const c = matI(v[0]).c, k = new Kit(); k.gem(.2, [c, '#ffffff'], [0, .26, 0], [.8, 1.35, .8], [0, .3, .12]); k.gem(.11, [c, '#ffffff'], [.17, .15, .06], [.8, 1.3, .8], [0, 0, -.5]); k.gem(.1, [c, '#ffffff'], [-.15, .13, .1], [.8, 1.3, .8], [0, 0, .5]); return k.geo(); },
   p() { const k = new Kit(); k.lathe([[.02, 0], [.2, .03], [.24, .16], [.2, .3], [.08, .38], [.08, .48], [.11, .5], [.02, .52]], ['#d8344f', '#ffb3bd'], undefined, undefined, 16); k.cyl(.075, .085, .12, '#a8764a', [0, .55, 0], undefined, 10); k.tor(.09, .02, '#ffd45e', [0, .4, 0], [1.571, 0, 0], 14); return k.geo(); },
   r(v) { const c = RUNES[v].c, k = new Kit(); k.cyl(.27, .3, .13, ['#3a3566', '#8d86c9'], [0, .32, 0], [1.571, 0, 0], RUNES[v].tec ? 8 : 6); k.tor(.24, .03, '#ffd45e', [0, .32, .05], undefined, 24); k.gem(.13, [c, '#ffffff'], [0, .32, .09], [.8, 1.25, .5]); k.gem(.13, [c, '#ffffff'], [0, .32, -.09], [.8, 1.25, .5]); return k.geo(); },
   elmo(c) { const k = new Kit(); k.lathe([[.26, .05], [.28, .1], [.27, .28], [.17, .44], [.02, .5]], ['#aeb8c8', '#ffffff'], undefined, undefined, 18); k.tor(.275, .035, c, [0, .1, 0], [1.571, 0, 0], 22); k.box(.05, .2, .06, c, [0, .2, .27], undefined, .02); k.ball(.07, c, [0, .52, 0], undefined, undefined, 9); return k.geo(); },
@@ -22,7 +22,7 @@ const MD = {
   amuleto(c) { const k = new Kit(); k.tor(.2, .022, '#ffd45e', [0, .4, 0], undefined, 24); k.gem(.13, [c, '#ffffff'], [0, .14, 0], [.85, 1.25, .6]); k.tor(.1, .02, '#ffd45e', [0, .14, 0], undefined, 16); return k.geo(); },
 };
 function model(k, v) {
-  if (k === 'i' && v[0] === 'arma') { const g = new THREE.Group(), o = weaponObj(v[3] || 'espada', v[1], v[4] || undefined, v[5]); o.scale.setScalar(.62); o.position.y = .4; o.rotation.z = .5; g.add(o); return g; }
+  if (k === 'i' && v[0] === 'arma') { const g = new THREE.Group(), o = weaponObj(v[3] || 'espada', v[1], (v[4] || '') + (v[7] ? '!' + v[7] : '') || undefined, v[5]); o.scale.setScalar(.62); o.position.y = .4; o.rotation.z = .5; g.add(o); return g; }
   const key = k === 'i' ? 'i' + v[0] + v[1] + (v[6] || '') : k + (k === 'm' || k === 'q' ? v[0] : k === 'r' ? v : ''); return mesh(memo(key, () => k === 'i' ? MD[v[0]](dropC(k, v)) : MD[k](v)), k === 'g' ? TM.metal : TM.base, OL.s || OL.b);
 }
 // Coluna de luz: quanto mais raro, mais alta

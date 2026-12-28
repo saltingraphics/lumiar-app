@@ -1,6 +1,6 @@
 // Mapa compartilhado: relevo, caminhos, objetos e colisões. Sem nada de tela, para a simulação e os testes usarem.
 import { area, dentro, borda, empurra, HF, AR, PORTAS, BAUS } from './areas.js';
-import { VLV, VNPC, VWAY, VSPOT } from './vale.js';
+import { AWAY } from './abismo.js'; import { VLV, VNPC, VWAY, VSPOT } from './vale.js';
 import { noise, fbm, ss } from './ruido.js';
 import { KB, KP, KLV, KSAFE, kzone, KH, KHG, ksolve, kvoo, kperto, kblocked, kpath, noKaze, KWAYS, KNPC, KNODES, KCAMPS } from './kaze.js';
 export { noise, fbm, dentro, noKaze };
@@ -33,7 +33,7 @@ const PATHS = [[[0, 46], [1, 26], [-3, 10], [0, -8], [3, -28], [-2, -46], [0, -7
 // Trechos de caminho por quadrado de 12 m: a conta fica barata mesmo com o mapa grande. Longe de tudo devolve 14.
 const PC = 12, SEG = new Map(); for (const p of PATHS) for (let i = 0; i < p.length - 1; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1], E = 14; for (let u = Math.floor((Math.min(ax, bx) - E) / PC); u <= Math.floor((Math.max(ax, bx) + E) / PC); u++) for (let v = Math.floor((Math.min(az, bz) - E) / PC); v <= Math.floor((Math.max(az, bz) + E) / PC); v++) { const k = u * 1000 + v; if (!SEG.has(k)) SEG.set(k, []); SEG.get(k).push([ax, az, bx - ax, bz - az]); } }
 export function pathDist(x, z) {
-  if (x > 4500) return kpath(x, z);
+  if (noKaze(x)) return kpath(x, z);
   let m = 14; const L = SEG.get(Math.floor(x / PC) * 1000 + Math.floor(z / PC)); if (!L) return m; for (const [ax, az, dx, dz] of L) { let t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz); t = t < 0 ? 0 : t > 1 ? 1 : t; m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); }
   return m + (noise(x * .35, z * .35) - .5) * 1.6;
 }
@@ -46,8 +46,8 @@ export const FARMS = [{ x: 17, z: 114, a: -.4, n: 'Dona Cida', c: 0 }, { x: -22,
 // Porto Latão: ruas calçadas, cais de pedra com dois píeres, e a linha do trem que sai da montanha e cruza o mar
 export const TRI = 318, CAIS = 42, PIER = [[41, 61, 256, 260.4], [41, 61, 294, 298.4]];
 export const pav = (x, z) => { const n = (noise(x * .5, z * .5) - .5) * .7, R = (a, b, c, d) => Math.min(x - a, b - x, z - c, d - z) + n, m = Math.max(R(-13.6, -6.4, 234, 312), R(-56, 40, 272.6, 279.4), R(31, 43, 244, 312), R(-42, 24, 303, 314.6), R(-46, 32, 259.4, 262.8), R(-46, 32, 289, 292.4), 13.2 - Math.hypot(x + 10, z - 276) + n); return m < 0 ? 0 : m > .5 ? 1 : m * 2; };
-export function H(x, z) { if (x > 4500) return KH(x, z); if (x > 40 && x < 62 && z > 250) for (const [a, b, c, d] of PIER) if (x > a && x < b && z > c && z < d) return 1.02; return HG(x, z); }
-export function HG(x, z) { if (x > 700) return x > 4500 ? KHG(x, z) : HF(x, z);
+export function H(x, z) { if (noKaze(x)) return KH(x, z); if (x > 40 && x < 62 && z > 250) for (const [a, b, c, d] of PIER) if (x > a && x < b && z > c && z < d) return 1.02; return HG(x, z); }
+export function HG(x, z) { if (x > 700) return noKaze(x) ? KHG(x, z) : HF(x, z);
   const r = Math.hypot(x, z); let h = (fbm(x * .035 + 5, z * .035 + 2) - .42) * 7.5; h *= ss(1, 9, pathDist(x, z)) * .75 + .25; const at = (k, a, b) => { let m = 0; for (const p of CIR[k]) { const d = Math.hypot(x - p.x, z - p.z); if (d < p.r * b) m = Math.max(m, 1 - ss(p.r * a, p.r * b, d)); } return m; };
   if (r > 100) { // cada região tem o próprio relevo
     let q = at('dunas', .5, 1.15); if (q) h = h * (1 - q) + q * (Math.abs(((x * .06 + z * .025 + fbm(x * .02, z * .02) * 3) % 1 + 1) % 1 - .5) * 6 * ss(1, 8, pathDist(x, z)) + .4); q = at('neve', .3, 1.2); if (q) h += q * (3.4 + (fbm(x * .05, z * .05) - .4) * 9 * ss(1, 9, pathDist(x, z))); q = at('cinzas', .3, 1.2); if (q) h += q * (2.6 + (fbm(x * .06 + 4, z * .06) - .4) * 8 * ss(1, 8, pathDist(x, z)));
@@ -69,13 +69,13 @@ export const NPCS = {
   iara: { n: 'Iara', r: 'Barqueira do brejo', x: -143, z: 12.5, a: 1.9 }, salia: { n: 'Sália', r: 'Cantora das dunas', x: 131, z: 15, a: -1.9 }, hilda: { n: 'Hilda', r: 'Caçadora dos Picos', x: -97, z: -113.5, a: .4 }, tobias: { n: 'Tobias', r: 'Último ferreiro da montanha', x: 103, z: -109.5, a: -.3 }, noctelia: { n: 'Noctélia', r: 'A filha do rei', x: -22.5, z: -169.5, a: .7, q: 32 }, ...KNPC, ...VNPC };
 export const SEALS = [{ x: -31, z: 12.5, n: 'Selo do Lago' }, { x: -48, z: -52, n: 'Selo do Bosque' }, { x: 55, z: -6, n: 'Selo das Ruínas' }];
 // Marcos de viagem: tocou uma vez, dá para voltar de qualquer outro
-export const WAYS = [{ x: 5.5, z: 178.5, n: 'Reino de Aurélia' }, { x: -4.5, z: 34.5, n: 'Vila de Lumiar' }, { x: -106, z: 106, n: 'Vale das Cerejeiras' }, { x: 114, z: 118, n: 'Costa das Conchas' }, { x: -146, z: 9, n: 'Brejo da Névoa' }, { x: 134, z: 12, n: 'Dunas de Âmbar' }, { x: -100, z: -116, n: 'Picos Brancos' }, { x: 106, z: -112, n: 'Coroa de Cinzas' }, { x: -26, z: -172, n: 'Fenda do Véu' }, { x: -17.5, z: 283.5, n: 'Porto Latão' }, { x: -176, z: 176, n: 'Mãe das Cerejeiras' }, { x: 188, z: 66, n: 'Farol das Conchas' }, { x: 250, z: -5, n: 'Colosso Soterrado' }, { x: 206, z: -192, n: 'Boca do Vulcão' }, { x: -9, z: -262, n: 'Anel Partido' }, { x: -176, z: -196, n: 'Coroa de Gelo' }, { x: -249, z: 16, n: 'Cabana da Lanterneira' }, ...KWAYS, VWAY];
+export const WAYS = [{ x: 5.5, z: 178.5, n: 'Reino de Aurélia' }, { x: -4.5, z: 34.5, n: 'Vila de Lumiar' }, { x: -106, z: 106, n: 'Vale das Cerejeiras' }, { x: 114, z: 118, n: 'Costa das Conchas' }, { x: -146, z: 9, n: 'Brejo da Névoa' }, { x: 134, z: 12, n: 'Dunas de Âmbar' }, { x: -100, z: -116, n: 'Picos Brancos' }, { x: 106, z: -112, n: 'Coroa de Cinzas' }, { x: -26, z: -172, n: 'Fenda do Véu' }, { x: -17.5, z: 283.5, n: 'Porto Latão' }, { x: -176, z: 176, n: 'Mãe das Cerejeiras' }, { x: 188, z: 66, n: 'Farol das Conchas' }, { x: 250, z: -5, n: 'Colosso Soterrado' }, { x: 206, z: -192, n: 'Boca do Vulcão' }, { x: -9, z: -262, n: 'Anel Partido' }, { x: -176, z: -196, n: 'Coroa de Gelo' }, { x: -249, z: 16, n: 'Cabana da Lanterneira' }, ...KWAYS, VWAY, AWAY];
 // Onde as histórias da estrada acontecem
 export const SPOT = { horta: FARMS[0], teo: { x: 4.5, z: 17 }, filhote: { x: 23, z: 47 }, toca: { x: 57, z: 38 }, duna: { x: 186, z: -6 }, geleao: { x: -124, z: -166 }, cinzal: { x: 134, z: -156 }, noturna: { x: 0, z: -200 }, templo: PORTAS.templo, salao: PORTAS.salao, forja: PORTAS.forja, trono: PORTAS.trono, ...VSPOT };
 export const RINGS = [[0, 18], [-15, 8], [-24, -10], [-22, -34], [0, -40], [22, -34], [28, -10], [6, 16]];
 export const OBJ = [], NODES = [];
 const GC = 6, grid = new Map(), reg = o => { if (!o.cr) return; const e = o.cr + 1; for (let i = Math.floor((o.x - e) / GC); i <= Math.floor((o.x + e) / GC); i++) for (let j = Math.floor((o.z - e) / GC); j <= Math.floor((o.z + e) / GC); j++) { const k = i * 1000 + j; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); } }, put = o => { if (o.cr && ([...Object.values(PORTAS), ...BAUS].some(q => Math.hypot(q.x - o.x, q.z - o.z) < 3.6 + o.cr))) return; OBJ.push(o); reg(o); };
-export const blocked = (x, z, d) => { if (x > 4500) return kblocked(x, z, d); const i = Math.floor(x / GC), j = Math.floor(z / GC); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const o of grid.get((i + a) * 1000 + j + b) || []) if (Math.hypot(o.x - x, o.z - z) < d + o.cr) return true; return false; };
+export const blocked = (x, z, d) => { if (noKaze(x)) return kblocked(x, z, d); const i = Math.floor(x / GC), j = Math.floor(z / GC); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const o of grid.get((i + a) * 1000 + j + b) || []) if (Math.hypot(o.x - x, o.z - z) < d + o.cr) return true; return false; };
 (() => {
   const r = rng(77), far = (x, z, d) => !blocked(x, z, d), RB = POI.reino, FA = FARMS, SP = [SPOT.duna, SPOT.geleao, SPOT.cinzal, SPOT.noturna];
   const free = (x, z, d) => pathDist(x, z) > d && !Object.values(NPCS).some(n => Math.hypot(n.x - x, n.z - z) < 4) && !SEALS.some(n => Math.hypot(n.x - x, n.z - z) < 5) && !WAYS.some(n => Math.hypot(n.x - x, n.z - z) < 4) && !FA.some(n => Math.hypot(n.x - x, n.z - z) < 13) && !SP.some(n => Math.hypot(n.x - x, n.z - z) < 13) && !RINGS.some(n => Math.hypot(n[0] - x, n[1] - z) < 3.5) && Math.hypot(x + 34, z - 32) > 9.5 && Math.hypot(x - 4.5, z - 17) > 5 && Math.hypot(x - 66, z - 43) > 5 && Math.hypot(x - RB.x, z - RB.z) > 38 && !(z > 306 && z < 330 && x > -125 && x < 70) && !(x > -58 && x < 62 && z > 236 && z < 316);
@@ -122,15 +122,15 @@ NODES.push(...KNODES);
 // ---------- voo ----------
 // Altura de cada construção, para a montaria voadora passar por cima. Só a beirada do mundo segura quem voa.
 const ALT = { casa: 7.4, castelo: 23, celeiro: 5.4, moinho: 8.6, sonho: 11.5, predio: 13, torre: 27, c: 5 };
-export const teto = (x, z) => { let m = 0; for (const o of x > 4500 ? kperto(x, z) : grid.get(Math.floor(x / GC) * 1000 + Math.floor(z / GC)) || []) { const a = o.h || ALT[o.k] || 0; if (a > m && Math.hypot(o.x - x, o.z - z) < o.cr + 2.6) m = a; } return m ? m + H(x, z) : -99; };
+export const teto = (x, z) => { let m = 0; for (const o of noKaze(x) ? kperto(x, z) : grid.get(Math.floor(x / GC) * 1000 + Math.floor(z / GC)) || []) { const a = o.h || ALT[o.k] || 0; if (a > m && Math.hypot(o.x - x, o.z - z) < o.cr + 2.6) m = a; } return m ? m + H(x, z) : -99; };
 export const altV = (x, z) => Math.max(Math.max(H(x, z), WATER) + 6.4, teto(x, z) + 1.6);
-export function solveV(p) { if (p.x > 4500) return kvoo(p); if (p.x > 700) { const d = Math.hypot(p.x - AR.ilha.x, p.z), M = 66; if (d > M) { p.x = AR.ilha.x + (p.x - AR.ilha.x) * M / d; p.z *= M / d; } return p; } const d = Math.hypot(p.x, p.z), M = R_WORLD - 3; if (d > M) { p.x *= M / d; p.z *= M / d; } return p; }
+export function solveV(p) { if (noKaze(p.x)) return kvoo(p); if (p.x > 700) { const d = Math.hypot(p.x - AR.ilha.x, p.z), M = 66; if (d > M) { p.x = AR.ilha.x + (p.x - AR.ilha.x) * M / d; p.z *= M / d; } return p; } const d = Math.hypot(p.x, p.z), M = R_WORLD - 3; if (d > M) { p.x *= M / d; p.z *= M / d; } return p; }
 export const podeVoar = x => !dentro(x) || area(x) === 'ilha';
 // Onde a montaria pousa: chão firme a poucos passos, ou nada
 export const pouso = (x, z) => { const q = solve({ x, z }, .4); return Math.hypot(q.x - x, q.z - z) > 7 || (!dentro(q.x) ? H(q.x, q.z) < WATER - .3 : borda(q.x, q.z) < .2) ? null : q; };
 // Empurra um corpo redondo para fora de obstáculos, água funda e borda do mapa
 export const WALLR = 35.5;
-export function solve(p, r = .4) { if (p.x > 700) return p.x > 4500 ? ksolve(p, r) : empurra(p, r);
+export function solve(p, r = .4) { if (p.x > 700) return noKaze(p.x) ? ksolve(p, r) : empurra(p, r);
   for (let it = 0; it < 2; it++) for (const o of grid.get(Math.floor(p.x / GC) * 1000 + Math.floor(p.z / GC)) || []) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), m = o.cr + r; if (d < m) { const k = d > 1e-3 ? m / d : 1; p.x = o.x + (d > 1e-3 ? dx : m) * k; p.z = o.z + dz * k; } }
   for (let i = 0; i < 8 && H(p.x, p.z) < WATER - .35; i++) { let dx = H(p.x + .8, p.z) - H(p.x - .8, p.z), dz = H(p.x, p.z + .8) - H(p.x, p.z - .8); const d = Math.hypot(dx, dz) || 1; p.x += dx / d * .45; p.z += dz / d * .45; }
   const d = Math.hypot(p.x, p.z), M = R_WORLD - 6; if (d > M) { p.x *= M / d; p.z *= M / d; } return p;

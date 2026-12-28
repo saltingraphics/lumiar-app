@@ -32,7 +32,7 @@ export function reage(e, a, X) {
     case 'falhou': cartao('Provação', 'O Barão venceu desta vez', 'Pegue o próximo expresso e comece de novo', 5200, 'chf'); return true;
     case 'provou': setTimeout(() => cartao('Provação vencida', 'Você provou seu valor', 'A partir de hoje a estátua da praça de Porto Latão também atende você', 5600, 'cap'), 5600); return true;
     case 'vocacao': { const c = CLS[a[1]]; fx.pillar(a[2], a[3], c.ink, 3.2, 24, 3); fx.ring(a[2], a[3], 9, c.ink, 1.2); fx.ring(a[2], a[3], 5, '#ffffff', .8); fx.burst(a[2], gy(a[2], a[3]) + 1.4, a[3], [c.ink, '#ffffff', '#ffe08a'], 80, { v: 7, k: 1, s: .5, g: -1 }); fx.shake = .8; if (a[0] === X.id) { cartao('Nova vocação', c.n, c.d, 6200, 'cap'); snd.play('arca'); setTimeout(() => snd.play('lvl'), 700); } return true; }
-    case 'arca': snd.play('arca'); fx.pillar(ARCA.x, ARCA.z, '#c59bff', 3, 26, 3.4); fx.ring(ARCA.x, ARCA.z, 10, '#8fe8ff', 1.4); fx.shake = 1; toast(`${BIOMAS[a[2]].n}<small>Mapa T${a[1]} aberto. Entre pelo portal da Arca</small>`, 1, 4600); return true;
+    case 'arca': snd.play('arca'); fx.pillar(ARCA.x, ARCA.z, '#c59bff', 3, 26, 3.4); fx.ring(ARCA.x, ARCA.z, 10, '#8fe8ff', 1.4); fx.shake = 1; toast(`${BIOMAS[a[2]].n}<small>Mapa T${a[1]} aberto. Cinco portais em volta da Arca</small>`, 1, 4600); return true;
     case 'lerk': { const Q = TRILHAS[a[0]].q[a[1]]; cartao('', '', Q.pts[a[2]][2], 7600, 'ler'); snd.play('papel'); return true; }
     case 'ler': { const Q = QUESTS[a[0]]; cartao('', '', Q.pts[a[1]][2], 6400, 'ler'); snd.play(Q.luz ? 'fire' : 'papel'); return true; }
   } return false;

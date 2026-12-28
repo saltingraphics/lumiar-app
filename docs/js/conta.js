@@ -1,5 +1,5 @@
 // Conta do jogador. Sem servidor (ou sem querer entrar), o jogo continua salvando só neste aparelho.
-import { clean } from './data.js';
+import { clean } from './data.js'; import { leva } from './leve.js';
 import { heroes, saveHero, dropHero, useStore, setRev } from './net.js';
 import { NUVEM, chama, provaDe, chaveDe } from './nuvem.js';
 export const WEB = location.hostname.endsWith('.github.io'), TEM = !!NUVEM;
@@ -35,7 +35,7 @@ export async function flush(keep) {
   const t = tk(); if (!conta || !t || busy) return; busy = true; try {
     for (const [id, p] of [...Q]) {
       const h = heroes().find(h => h.id === id); if (!h) { Q.delete(id); continue; }
-      const corpo = { t, id, p, rev: h.rev || 0 }; try { const r = await chama('heroi', corpo, { keep: keep && JSON.stringify(corpo).length < 60000 }); online = true; if (tk() !== t) return; if (Q.get(id) === p) Q.delete(id); setRev(id, r.rev); if (Q.has(id)) saveHero(id, Q.get(id), r.rev, 1); }
+      const corpo = { t, id, p: leva(p), rev: h.rev || 0 }; try { const r = await chama('heroi', corpo, { keep: keep && JSON.stringify(corpo).length < 60000 }); online = true; if (tk() !== t) return; if (Q.get(id) === p) Q.delete(id); setRev(id, r.rev); if (Q.has(id)) saveHero(id, Q.get(id), r.rev, 1); }
       catch (e) { if (tk() !== t) return; if (e.s === 409) { Q.delete(id); const q = e.o.p && clean(e.o.p); if (q) saveHero(id, q, e.o.rev, 0); else dropHero(id); onConf(id, e.message); } else if (e.s === 401) { esquecer(); onConf(id, e.message); return; } else if (e.s === 400 || e.s === 413) Q.delete(id); else { online = e.s > 0; return; } }
     }
   } finally { busy = false; }

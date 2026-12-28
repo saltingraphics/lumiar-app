@@ -114,6 +114,48 @@ export const BANCO = {
 for (const [n, f, v, d, o] of [['neve', 2100, .055, .1, 1], ['areia', 2900, .045, .09, 1], ['agua', 0, .075, 0], ['cinza', 1300, .05, .08, 1], ['grama', 1700, .05, .08, 1], ['pedra', 0, .06, 0], ['madeira', 0, .075, 0]]) BANCO['p_' + n] = [v, 6, () => { const q = T(.24), k = r(.85, 1.18); if (n === 'pedra') return q.corpo(0, .6, pedra(520 * k, .03)).ar(0, .04, .5, 1700 * k, { q: .9, w: 1 }).tom(0, .05, .4, 150, { to: 90 }).sala(.12, .25); if (n === 'madeira') return q.corpo(0, .8, madeira(190 * k, .06)).ar(0, .03, .35, 900 * k, { q: .9 }).tom(0, .06, .5, 110, { to: 70 }).sala(.14, .25); if (n === 'agua') return q.ar(0, .12, .8, 1100 * k, { to: 600, q: .8, w: 1 }).tom(.02, .06, .35, 520 * k, { to: 1200 * k, gl: .7 }).sala(.1, .25); q.ar(0, d, .8, f * k, { to: f * .6, q: .8, w: 1, a: .012 }).ar(.03, d, .5, f * k * 1.3, { q: 1, w: 1, a: .015 }).tom(0, .05, .3, 95, { to: 60 }); if (n === 'neve') q.migalhas(0, .1, 8, t => q.ar(t, .008, .5, r(2500, 5000), { q: 2 })); return q; }];
 // Devolve [esquerda, direita, taxa] de uma variação
 // Transientes curtos para combate. A normalização e o limite de vozes continuam no banco.
+// Corpo e textura impressos pelo worker, sem filtros adicionais por voz.
+const PESO = {
+ sword:[.061,98,.46],sword2:[.098,76,.74],balanca:[.055,121,.34],bow:[.012,141,.36],
+ hit:[.008,88,.78],crit:[.012,66,1.04],block:[.006,104,.66],hurt:[.012,89,.44],
+ tiro:[.004,94,.73],rajada:[.003,118,.46],minigun:[.003,112,.4],chumbo:[.006,68,.96],snipe:[.009,64,1.08],
+ bombinha:[.012,93,.67],boom:[.024,55,1.12],slam:[.018,61,1.24],rocha:[.02,79,.81],passao:[.01,67,.8],
+ fire:[.024,86,.69],ice:[.037,109,.48],raio:[.009,67,.94],bolt:[.035,108,.55],sombra:[.057,63,.7],
+ magia:[.072,121,.39],orb:[.063,93,.42],ult:[.085,57,1.12],dash:[.047,103,.48],asa:[.05,88,.44],
+ pousa:[.01,75,.79],casco:[.006,128,.42],pata:[.01,119,.36],roar:[.045,68,.68],urra:[.036,82,.64],
+ forge:[.008,103,.63],bigorna:[.009,89,.74],taiko:[.012,70,.58]
+};
+function assinatura(q,k,i){
+ const perfil=PESO[k], lado=(i%2?1:-1)*r(.18,.46);
+ if(perfil){
+   const [t,f,v]=perfil, base=f*r(.94,1.06), dur=(f<80 ? .29:.16)*r(.87,1.12);
+   q.tom(t,dur,v,base*1.96,{to:base*.88,gl:5,h:3,hq:1.8,a:.003,c:1.85});
+   q.ar(t+.003,.058,v*.48,base*6,{to:base*2,q:1.6,a:.002});
+ }
+ if(/^(sword2?|block|forge|bigorna)$/.test(k)){
+   const t=perfil[0], f=r(1180,1810);
+   q.tom(t+.009,.18,.16,f,{to:f*.955,pan:lado,a:.001});
+   q.ar(t+.016,.073,.31,5300,{to:1900,pan:-lado,q:2});
+ }else if(/^(tiro|rajada|minigun|chumbo|snipe|lata|equipa)$/.test(k)){
+   const t=r(.047,.084);
+   q.ar(t,.024,.54,3450,{to:820,pan:lado,q:2.3});
+   q.tom(t+.026,.035,.21,r(540,840),{to:310,pan:-lado,h:3});
+ }else if(/^(ice|hgelo|magia|gema|runa|mana|heal|orb|portal|star)$/.test(k)){
+   const f=k==='ice'||k==='hgelo'?2240:1318;
+   for(let n=0;n<3;n++)q.tom(.032+n*r(.042,.072),.22,.103/(1+n*.4),f*[1,1.5,2.01][n],{a:.004,pan:n%2?lado:-lado});
+ }else if(/^(boom|slam|rocha|crit|raio|hraio|ossos|osso|ult)$/.test(k)){
+   for(let n=0;n<5;n++)q.ar(.032+r(.14),r(.015,.052),r(.16,.44),r(870,4600),{to:420,q:2.5,pan:r(-.7,.7)});
+ }else if(/^(fire|fogo|hfogo|sombra|halma|hvento|hveneno|dash|asa|vapor)$/.test(k)){
+   const f=r(340,570);
+   q.ar(.014,.19,.45,f,{to:f*5,pan:lado,q:1.7,a:.035});
+   q.ar(.106,.21,.32,f*4,{to:220,pan:-lado,q:1.2});
+ }else if(k.startsWith('p_')||/^(casco|pata|pousa)$/.test(k)){
+   const f=({p_pedra:1850,p_madeira:820,p_agua:3100,p_neve:2850,p_areia:1520,p_grama:2270,p_cinza:1150})[k]||980;
+   q.ar(r(.032,.072),r(.045,.095),.19,f*r(.88,1.15),{to:f*.44,pan:lado,q:1.3});
+ }
+ return q;
+}
+
 function acento(q,k,i){
  const p=(i%2?1:-1)*.2,j=1+.026*(i-1);
  const ar=(at,d,v,f,to,pan=0)=>q.ar(at,d,v,f*j,{a:.0018,to:to*j,q:1.22,pan,w:.64});
@@ -145,4 +187,19 @@ function acento(q,k,i){
  return q;
 }
 
-export function esculpe(k, i = 0, taxa = 44100) { SR = taxa; sd = 1 + [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991, 7) * 13 + i * 7919; for (let j = 0; j < 9; j++) r(); const q = acento(BANCO[k][2](),k,i).fim(BANCO[k][0]); return [q.L, q.R, SR]; }
+export function esculpe(k, i = 0, taxa = 44100) { SR = taxa; sd = 1 + [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 99991, 7) * 13 + i * 7919; for (let j = 0; j < 9; j++) r(); const q = assinatura(acento(BANCO[k][2](),k,i),k,i).fim(BANCO[k][0]); 
+  // Reforço paralelo após normalização. Limite suave apenas nos picos.
+  if(PESO[k]){
+    const alpha=1-ex(-PI2*126/SR);
+    
+    for(const x of [q.L,q.R]){
+      let low=0;
+      for(let j=0;j<x.length;j++){
+        low+=alpha*(x[j]-low);
+        x[j]+=.69*low;
+        if(Math.abs(x[j])>.72)x[j]=Math.sign(x[j])*(.72+.2*Math.tanh((Math.abs(x[j])-.72)*5));
+      }
+    }
+    
+  }
+  return [q.L, q.R, SR]; }

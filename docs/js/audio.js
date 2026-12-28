@@ -1,19 +1,37 @@
 // Som feito na hora, sem nenhum arquivo: trilha por região, camada de combate, ambiente vivo e efeitos.
 import { LITE } from './device.js'; import { BANCO, esculpe } from './som.js';
-let A, out, mus, fx, rv, drum, amb, pan; export const vol = { m: .45, s: .7 }; try { Object.assign(vol, JSON.parse(localStorage.getItem('lumiar.vol') || '{}')); } catch { }
+let duck, outMusic, A, out, mus, fx, rv, drum, amb, pan; export const vol = { m: .45, s: .7 }; try { Object.assign(vol, JSON.parse(localStorage.getItem('lumiar.vol') || '{}')); } catch { }
 let combat = 0, boss = 0, night = 0, calor = 0; export const mood = (c, b, n) => { combat = c; boss = b; night = n; };
 export function start() {
-  if (A) { A.resume(); return; } const X = window.AudioContext || window.webkitAudioContext; if (!X) return; A = new X(); out = A.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 6; out.connect(A.destination); mus = A.createGain(); fx = A.createGain(); drum = A.createGain(); amb = A.createGain(); drum.gain.value = 0; drum.connect(mus); mus.connect(out); fx.connect(out); amb.connect(fx);
-  rv = A.createConvolver(); const b = A.createBuffer(2, A.sampleRate * 2.6, A.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.6); } rv.buffer = b; const g = A.createGain(); g.gain.value = .4; rv.connect(g); g.connect(out); mus.connect(rv); const q = A.createGain(); q.gain.value = .22; fx.connect(q); q.connect(rv); setVol(); prepara(); next = A.currentTime + .2; setInterval(seq, 90); setInterval(vida, 700);
+  if (A) { A.resume(); return; } const X = window.AudioContext || window.webkitAudioContext; if (!X) return; A = new X(); out = A.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 6; { const pre = A.createGain(), teto = A.createWaveShaper(), c = new Float32Array(4097); for (let i = 0; i < 4097; i++) { const s = (i / 2048 - 1) * 2, a = Math.abs(s); c[i] = a < .75 ? s : Math.sign(s) * (.75 + .23 * Math.tanh((a - .75) / .23)); } pre.gain.value = .5; teto.curve = c; out.connect(pre); pre.connect(teto); teto.connect(A.destination); } // teto suave: muitos golpes juntos não estouram; abaixo de 0,75 nada muda
+  mus = A.createGain(); fx = A.createGain(); drum = A.createGain(); amb = A.createGain(); drum.gain.value = 0; drum.connect(mus); duck=A.createGain(); outMusic=A.createGain(); mus.connect(duck); duck.connect(outMusic); outMusic.connect(out); fx.connect(out); amb.connect(fx);
+  rv = A.createConvolver(); const b = A.createBuffer(2, A.sampleRate * 2.6, A.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.6); } rv.buffer = b; const g = A.createGain(); g.gain.value = .4; rv.connect(g); g.connect(out); outMusic.connect(rv); const q = A.createGain(); q.gain.value = .22; fx.connect(q); q.connect(rv); setVol(); prepara(); next = A.currentTime + .2; setInterval(seq, 90); setInterval(vida, 700);
 }
-export function setVol() { try { localStorage.setItem('lumiar.vol', JSON.stringify(vol)); } catch { } if (A) { mus.gain.value = vol.m; fx.gain.value = vol.s; } }
+export function setVol() { try { localStorage.setItem('lumiar.vol', JSON.stringify(vol)); } catch { } if (A) { outMusic.gain.setTargetAtTime(vol.m,A.currentTime,.012); fx.gain.setTargetAtTime(vol.s,A.currentTime,.012); } }
 const saida = o => o.out || (pan ? pan : fx);
 // Banco esculpido: monta uma gravação por vez nas folgas; enquanto não fica pronta, toca a versão antiga
 const FEITO = {}, FILA = [], TX = LITE ? 26000 : 44100, NV = k => LITE ? Math.min(2, BANCO[k][1]) : BANCO[k][1], ABAFA = { boom: .55, slam: .7, ult: .45, roar: .5, raio: .65, fogo: .6, snipe: .65, chumbo: .65, urra: .75, sinoK: .6 }, FIRME = new Set(['heal', 'mana', 'star', 'gema', 'runa', 'portal', 'ult', 'lider', 'sinao', 'sinoK', 'open', 'loot', 'bau', 'magia', 'coin', 'furin']); let vozes = 0, ligado = 0;
 const guarda = (k, i, l, r, sr) => { const b = A.createBuffer(2, l.length, sr); b.copyToChannel(l, 0); b.copyToChannel(r, 1); (FEITO[k] ||= [])[i] = b; }, faz = (k, i) => guarda(k, i, ...esculpe(k, i, TX));
 function prepara() { if (ligado) return; ligado = 1; const K = Object.keys(BANCO), pesa = ['ui', 'p_grama', 'p_pedra', 'sword', 'hit', 'dash', 'crit', 'coin', 'open']; K.sort((a, b) => (pesa.includes(b) ? 1 : 0) - (pesa.includes(a) ? 1 : 0)); for (let i = 0; i < 6; i++) for (const k of K) if (i < NV(k)) FILA.push([k, i]); let w = null; try { w = new Worker(new URL('./som-w.js', import.meta.url), { type: 'module' }); w.onmessage = e => { guarda(...e.data); if (!FILA.length && w) { w.terminate(); w = null; } else if (w) manda(); }; w.onerror = () => { w = null; vai(); }; } catch { w = null; } const manda = () => { const q = FILA.shift(); if (q) w.postMessage([...q, TX]); }, vai = () => { const q = FILA.shift(); if (!q) return; if (!FEITO[q[0]]?.[q[1]]) faz(...q); setTimeout(vai, LITE ? 90 : 45); }; if (w) manda(); else setTimeout(vai, 200); }
 export const estado = () => [Object.values(FEITO).flat().filter(Boolean).length, FILA.length, vozes];
-const ultV = {}; function toca(k, o = {}) { const L = FEITO[k] && FEITO[k].filter(Boolean); if (!A || !L || !L.length) return false; if (vozes > (LITE ? 14 : 30)) return true; let i = Math.random() * L.length | 0; if (L.length > 1 && i === ultV[k]) i = (i + 1) % L.length; ultV[k] = i; const s = A.createBufferSource(), g = A.createGain(), t = A.currentTime + (o.at || 0); s.buffer = L[i]; s.playbackRate.value = (o.taxa || 1) * (FIRME.has(k) ? 1 : .95 + Math.random() * .1); g.gain.value = (o.v ?? 1) * (.92 + Math.random() * .14); s.connect(g); g.connect(saida(o)); vozes++; s.onended = () => { vozes--; g.disconnect(); }; s.start(t); if (ABAFA[k] && !pan) { const q = mus.gain, n = A.currentTime; q.cancelScheduledValues(n); q.setTargetAtTime(vol.m * ABAFA[k], n, .02); q.setTargetAtTime(vol.m, n + .3, .45); } return true; }
+// Embaralha cada conjunto completo e evita repetir na passagem entre ciclos.
+const lotes = new Map();
+function variante(k,n){
+ let b=lotes.get(k);
+ if(!b){b={fila:[],n:0,ultimo:-1};lotes.set(k,b)}
+ if(b.n!==n||!b.fila.length){
+   b.n=n;b.fila=Array.from({length:n},(_,i)=>i);
+   for(let i=n-1;i>0;i--){
+     const j=Math.floor(Math.random()*(i+1));
+     [b.fila[i],b.fila[j]]=[b.fila[j],b.fila[i]];
+   }
+   if(n>1&&b.fila[n-1]===b.ultimo)[b.fila[0],b.fila[n-1]]=[b.fila[n-1],b.fila[0]];
+ }
+ return b.ultimo=b.fila.pop();
+}
+ function toca(k, o = {}) { const L = FEITO[k] && FEITO[k].filter(Boolean); if (!A || !L || !L.length) return false; if (vozes > (LITE ? 14 : 30)) return true; const i=variante(k,L.length); const s = A.createBufferSource(), g = A.createGain(), t = A.currentTime + (o.at || 0); s.buffer = L[i]; s.playbackRate.value = (o.taxa || 1) * (FIRME.has(k) ? 1 : .95 + Math.random() * .1); g.gain.value = (o.v ?? 1) * (.92 + Math.random() * .14); s.connect(g); g.connect(saida(o)); vozes++; s.onended = () => { vozes--; g.disconnect(); }; s.start(t); if (ABAFA[k] && !pan) { const q=duck.gain,n=A.currentTime;
+ if(q.cancelAndHoldAtTime)q.cancelAndHoldAtTime(n);else q.cancelScheduledValues(n);
+ q.setTargetAtTime(ABAFA[k],n,.024); q.setTargetAtTime(1,n+.155,.21); } return true; }
 const aperto = n => { const k = 1 + n * .16 + Math.random() * .04; noise(.04, { f: 3600, v: .26, q: 1 }); for (const [f, v, d] of [[620, .1, .32], [1580, .065, .26], [2760, .035, .18]]) tone(f * k, d, { v, w: 'triangle' }); tone(150, .08, { to: 70, v: .2 }); if (n) noise(.22, { at: .05, f: 5600, to: 3000, v: .05 + n * .03, q: .7 }); };
 function tone(f, d = .2, o = {}) { if (!A) return; const t = o.t || A.currentTime + (o.at || 0), a = A.createOscillator(), g = A.createGain(); a.type = o.w || 'sine'; a.frequency.setValueAtTime(f, t); if (o.det) a.detune.value = o.det; if (o.to) a.frequency.exponentialRampToValueAtTime(o.to, t + d); if (o.vib) { const l = A.createOscillator(), k = A.createGain(); l.frequency.value = 5.2; k.gain.setValueAtTime(0, t); k.gain.linearRampToValueAtTime(f * .012 * o.vib, t + d * .5); l.connect(k); k.connect(a.frequency); l.start(t); l.stop(t + d + .05); } g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(o.v ?? .2, t + (o.a || .006)); g.gain.exponentialRampToValueAtTime(.0001, t + d); a.connect(g); if (o.lp) { const q = A.createBiquadFilter(); q.type = 'lowpass'; q.frequency.setValueAtTime(o.lp, t); if (o.lpto) q.frequency.exponentialRampToValueAtTime(o.lpto, t + d); q.Q.value = o.q || .7; g.connect(q); q.connect(saida(o)); } else g.connect(saida(o)); a.start(t); a.stop(t + d + .05); }
 let nb; const ruido = () => { if (!nb) { nb = A.createBuffer(1, A.sampleRate * 2, A.sampleRate); const q = nb.getChannelData(0); for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1; } return nb; };
@@ -66,17 +84,30 @@ const BATE = {
 let next = 0, st = 0, tema = 'vila', quer = 'vila', chefeT = 'rei', troca = 1;
 export const lugar = (z, ch) => { quer = MT[z] ? z : 'prado'; if (ch) chefeT = BT[ch] ? ch : 'rei'; };
 const nota = (T, g) => { const n = T.e.length, o = Math.floor(g / n); return T.r + 12 * o + T.e[((g % n) + n) % n]; };
+// Respostas em graus da escala local. A cada quatro compassos muda a orquestração.
+function resposta(T,g,bar,k,t,V,hot){
+ const fase=(bar>>2)%4, fim=bar%4===3, lua=night>.5&&!hot;
+ if(!fase||hot||(!fim && fase!==2))return;
+ const notas=fase===2?[4,null,5,4,null,2,1,null]:fase===1?[null,null,null,2,4,null,2,null]:[null,7,null,5,4,null,null,0];
+ const grau=notas[k];
+ if(grau===null || (LITE&&!fim))return;
+ const voz=lua?'sino':T.i==='koto'?'bambu':fase===2?'harpa':'marimba';
+ I[voz](nota(T,g+grau)+(lua?0:12),t+T.s*.053,V*(fase===2 ? .034:.022),T.s*(k===7?3.4:1.85));
+}
+
 function seq() {
-  if (!A || A.state !== 'running') return; const alvo = boss ? 1 : combat ? .85 : 0; calor += (alvo - calor) * (alvo > calor ? .16 : .035); drum.gain.setTargetAtTime(calor > .06 ? Math.min(1, calor * 1.15) : 0, A.currentTime, .25); if (next < A.currentTime - 1) next = A.currentTime + .1;
+  if (!A || A.state !== 'running') return; const alvo = boss ? 1 : combat ? .85 : 0; calor += (alvo - calor) * (alvo > calor ? .16 : .035); drum.gain.setTargetAtTime(calor > .06 ? Math.min(1, calor * 1.15) : 0, A.currentTime, .25); if (next < A.currentTime) next = A.currentTime + .03;
   while (next < A.currentTime + .25) {
     if (tema !== quer && (st & 7) === 0) { tema = quer; troca = 0; } troca = Math.min(1, troca + .06); const T = MT[tema], t = next, bar = st >> 3, k = st & 7, hot = calor > .3, V = .35 + .65 * troca;
     if (boss) {
-      const B = BT[chefeT], g = B.a[bar % B.a.length], C = [g, g + 2, g + 4, g + 7]; tone(hz(nota(B, g) - 12), .2, { t, w: 'sawtooth', v: k % 2 ? .055 : .1, lp: 900, out: mus }); if (!k) for (const n of C.slice(0, 3)) I.cordas(nota(B, n), t, .04, B.s * 9); I.oud(nota(B, C[[0, 2, 3, 2, 1, 2, 3, 1][k]]) + 12, t, .035, .22); if ((bar >> 2) % 2 && k % 2 === 0) { const L = [7, 8, 7, 4, 5, 4, 2, 4, 9, 8, 7, 9, 11, 9, 8, 7]; I[B.v](nota(B, g + L[(st >> 1) % 16] % 7) + 12, t, .055, B.s * 2.6); } else if (!(bar & 1) && !k) I[B.v](nota(B, g + 4) + 12, t, .05, B.s * 7);
-      for (const [q, p] of BATE[B.c]) if (q === k) P[p](t, 1); if (bar % 4 === 3 && k > 4) P.taiko(t, .7); next += B.s;
+      const B = BT[chefeT], g = B.a[bar % B.a.length], C = [g, g + 2, g + 4, g + 7]; tone(hz(nota(B, g) - 12), .2, { t, w: 'sawtooth', v: k % 2 ? .055 : .1, lp: 900, out: mus }); if (!k) for (const n of C.slice(0, 3)) I.cordas(nota(B, n), t, .04, B.s * 9); if(k%2===0 || bar%4!==3) I.oud(nota(B, C[[0, 2, 3, 2, 1, 2, 3, 1][k]]) + 12, t, .035, .22); if ((bar >> 2) % 2 && k % 2 === 0) { const L = [7, 8, 7, 4, 5, 4, 2, 4, 9, 8, 7, 9, 11, 9, 8, 7]; I[B.v](nota(B, g + L[(st >> 1) % 16] % 7) + 12, t, .055, B.s * 2.6); } else if (!(bar & 1) && !k) I[B.v](nota(B, g + 4) + 12, t, .05, B.s * 7);
+      for (const [q, p] of BATE[B.c]) if (q === k) P[p](t, k===0?1:.82); if (bar % 4 === 3 && k > 4) P.taiko(t, .4+(k-5)*.19); next += B.s;
     } else {
-      const g = T.a[bar % 8], q = T.ar[k]; if (q !== _) I[T.i](nota(T, g + q) + (T.r > 58 ? 0 : 0), t, (k ? .05 : .078) * V, T.i === 'marimba' ? .42 : 1.3); if (!k) { for (const n of [0, 2, 4]) (tema === 'neve' || tema === 'veu' || tema === 'brejo' ? I.coro : I.cordas)(nota(T, g + n), t, .021 * V, T.s * 10); tone(hz(nota(T, g) - 12), T.s * 7, { t, v: .06 * V, a: .05, out: mus }); }
-      const m = T.m[st % 32]; if (m !== _ && (bar >> 2) % 3 !== 2) I[T.l](nota(T, m) + (night > .5 && !hot ? 0 : T.r < 56 ? 12 : 12), t, .052 * V * (T.l === 'metais' ? .8 : 1), T.s * 2.7);
-      if (hot) { tone(hz(nota(T, g) - 12), .16, { t, w: 'sawtooth', v: (k % 2 ? .035 : .07) * calor, lp: 700, out: mus }); if (k % 2 === 0) I.cordas(nota(T, g + [0, 2, 4, 2][k >> 1]) + 12, t, .026 * calor, T.s * 1.4); } if (calor > .06) for (const [q, p] of BATE[T.c]) if (q === k) P[p](t, 1);
+      const g = T.a[bar % 8], fase=(bar>>2)%4;
+      resposta(T,g,bar,k,t,V,hot);
+      const q = !hot && fase===2 && k%2 ? _ : T.ar[!hot&&fase===3&&k>0?8-k:k]; if (q !== _) I[T.i](nota(T, g + q) + (T.r > 58 ? 0 : 0), t, (k ? (night>.5 ? .031 : .046) : .068) * V, T.i === 'marimba' ? .42 : 1.3); if (!k) { for (const n of [0, 2, 4]) (tema === 'neve' || tema === 'veu' || tema === 'brejo' ? I.coro : I.cordas)(nota(T, g + n), t, .021 * V, T.s * 10); tone(hz(nota(T, g) - 12), T.s * 7, { t, v: .06 * V, a: .05, out: mus }); }
+      const m = T.m[st % 32]; if (m !== _ && (hot || fase !== 2)) I[T.l](nota(T, m) + (night > .5 && !hot ? 0 : T.r < 56 ? 12 : 12), t, .052 * V * (T.l === 'metais' ? .8 : 1), T.s * 2.7);
+      if (hot) { tone(hz(nota(T, g) - 12), .16, { t, w: 'sawtooth', v: (k % 2 ? .035 : .07) * calor, lp: 700, out: mus }); if (k % 2 === 0) I.cordas(nota(T, g + [0, 2, 4, 2][k >> 1]) + 12, t, .026 * calor, T.s * 1.4); } if (calor > .06) for (const [q, p] of BATE[T.c]) if (q === k) P[p](t,k===0?1:k%2 ? .68:.87);
       next += T.s * (1 - (1 - T.k) * Math.min(1, calor * 1.15));
     } st++;
   }

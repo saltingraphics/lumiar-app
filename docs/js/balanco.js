@@ -12,11 +12,12 @@ export const mapaV = t => 1.9 + t * .07, mapaF = t => 1.7 + t * .1, mapaX = .75;
 // Abates de bicho comum por nível, do 11 em diante (era 36 para sempre)
 export const abates = lv => 40 + Math.max(0, lv - 10) * .9 + Math.max(0, lv - 45) * 4;
 // ---------- prêmios ----------
-// Raridade do que cai, em mil: normal, mágico, raro, épico, lendário. A sorte empurra mais as raras do que as comuns
-const PESO = [610, 300, 76, 12, 2], EMP = [0, .3, .55, .65, .7];
+// Raridade do que cai, em mil: normal, mágico, raro, épico, lendário. A sorte empurra mais as raras do que as comuns.
+// Desde a 0.18 raridade é número de linhas, não força, então as de cima podem cair mais sem estragar o ritmo
+const PESO = [520, 310, 125, 36, 9], EMP = [0, .3, .55, .65, .7];
 export function sorteR(lk = 1, min = 0, r = Math.random) { const W = PESO.map((w, i) => i < min ? 0 : w * Math.pow(Math.max(.1, lk), EMP[i])); let q = r() * W.reduce((a, b) => a + b, 0); for (let i = 0; i < 5; i++) if ((q -= W[i]) < 0) return i; return min; }
 // Chance de um bicho comum largar equipamento, e de cada tipo largar um único
 export const CAI = .13;
-export const unicoC = (d, m, top) => d.chef ? .1 : m.chefe ? .06 : top ? .05 : m.rk > 1 ? .025 : m.rk || d.elite || m.big ? .005 : .00025;
+export const unicoC = (d, m, top) => d.chef ? .24 : m.chefe ? .16 : top ? .14 : m.rk > 1 ? .06 : m.rk || d.elite || m.big ? .018 : .0012;
 // Orbes de item caem desde o nível 8; as de mapa só depois da história
 export const orbeC = (top, rk, mapa) => (top ? .55 : rk > 1 ? .28 : rk ? .09 : .009) * (mapa ? 1.35 : 1);

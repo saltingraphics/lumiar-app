@@ -402,3 +402,4 @@ html.t .boss .dbf{gap:5px;margin-top:9px}html.t .boss .dbf span{width:26px;heigh
 .qx{width:100%}.qx:empty{display:none}
 .big button.abre small{display:block;font-size:11px;line-height:1.1;opacity:.85;margin-top:2px}.big button.abre svg{width:28px;height:28px}
 #abfx:empty{display:none}body:has(.boss:not([hidden])) #abfx{top:calc(env(safe-area-inset-top) + 142px)}
+.uq .dom{color:#ffe9b8!important;border-left:3px solid var(--c);padding:3px 0 3px 9px;margin:0 0 7px!important}.uq .dom::before{content:"✦ "!important;color:var(--c)!important}.uq .dom b{color:var(--c)}.sq .ax s{text-decoration:none;font-size:.78em;opacity:.55;margin-left:5px}.een{color:#8fe0ff!important;margin-left:4px}

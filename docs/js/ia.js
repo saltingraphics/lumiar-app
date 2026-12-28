@@ -19,7 +19,11 @@ export function aura(E, m) { // efeitos que os modificadores soltam de tempos em
 const raio = (E, m, x, z, tm, r, d, M = {}) => { E.tele(x, z, r, tm); E.at(tm, () => { E.emit('fx', M.raiz ? 'raiz' : 'raio', r2(x), r2(z), M.raiz ? r : 'raio'); ataca(E, m, x, z, r, m.at * d, M.ven ? { ven: 1 } : undefined); }); };
 export function morre(E, m) { if (m.rk && m.md.includes('explosivo')) { const x = m.x, z = m.z; E.tele(x, z, 3.4, 1); E.at(1, () => { E.emit('fx', 'boom', r2(x), r2(z)); ataca(E, m, x, z, 3.4, m.at * 1.6); }); } if (m.d.fases) for (const b of [...E.mb.values()]) if (b.dono === m.i) { E.mb.delete(b.i); E.emit('die', b.i, b.k, r2(b.x), r2(b.z)); } }
 // ---------- dano em herói ----------
-export function fere(E, p, n, m, o = {}, x, z) { if (p.srv) return E.sofre(p, n), 1; const h0 = p.hp, sh = p.sh, inv = E.t < p.inv; if (!inv && m.lug && R() < .18 && E.modsM(m).includes('critm')) { n *= 1.6; E.emit('fx', 'critm', r2(p.x), r2(p.z)); } E.hurt(p, n, x ?? m.x, z ?? m.z, o.fogo ? 'fogo' : ''); if (inv || (p.hp === h0 && p.sh === sh)) return 0; const MD = E.modsM(m); if (MD.length) { if (MD.includes('brasa')) { p.vnT = E.t + 2; p.vn = m.at * .14; E.emit('est', p.i, 'fogo', 2); } if (MD.includes('geada') && E.t > (p.gdT || 0)) { p.gdT = E.t + 3; E.tell(p, 'est', p.i, 'gelo', 1.2); } if (MD.includes('sede')) m.hp = Math.min(m.mh, m.hp + (h0 - p.hp)); } const dx = p.x - (x ?? m.x), dz = p.z - (z ?? m.z), l = hyp(dx, dz) || 1; if (o.kb) E.tell(p, 'emp', r2(dx / l), r2(dz / l), o.kb); if (o.puxa) E.tell(p, 'emp', r2(-dx / l), r2(-dz / l), o.puxa); if (o.dot || o.ven) { p.vnT = E.t + 4; p.vn = m.at * .16; E.emit('est', p.i, 'veneno', 4); } if (o.fogo) { p.vnT = E.t + 2.5; p.vn = m.at * .18; E.emit('est', p.i, 'fogo', 2.5); } if (o.gelo) E.tell(p, 'est', p.i, 'gelo', 1.6); if (o.dreno || (m.md && m.md.includes('vampirico'))) { m.hp = Math.min(m.mh, m.hp + m.mh * .05 + (h0 - p.hp)); E.emit('fx', 'suga', r2(m.x), r2(m.z), r2(p.x), r2(p.z)); } return 1; }
+export function fere(E, p, n, m, o = {}, x, z) { if (p.srv) return E.sofre(p, n), 1; const h0 = p.hp, sh = p.sh, inv = E.t < p.inv; if (!inv && m.lug && R() < .18 && E.modsM(m).includes('critm')) { n *= 1.6; E.emit('fx', 'critm', r2(p.x), r2(p.z)); } E.hurt(p, n, x ?? m.x, z ?? m.z, o.fogo ? 'fogo' : ''); if (inv || (p.hp === h0 && p.sh === sh)) return 0; const MD = E.modsM(m); if (MD.length) { if (MD.includes('brasa')) { p.vnT = E.t + 2; p.vn = m.at * .14; E.emit('est', p.i, 'fogo', 2); } if (MD.includes('geada') && E.t > (p.gdT || 0)) { p.gdT = E.t + 3; E.tell(p, 'est', p.i, 'gelo', 1.2); } if (MD.includes('sede')) m.hp = Math.min(m.mh, m.hp + (h0 - p.hp)); } const dx = p.x - (x ?? m.x), dz = p.z - (z ?? m.z), l = hyp(dx, dz) || 1; if(o.seda && !p.down && !(p.imuneSeda>E.t)){
+    p.sedaT=E.t+o.seda;p.imuneSeda=p.sedaT+2;
+    E.tell(p,'est',p.i,'seda',o.seda,p.x,p.z);
+  }
+  if (o.kb) E.tell(p, 'emp', r2(dx / l), r2(dz / l), o.kb); if (o.puxa) E.tell(p, 'emp', r2(-dx / l), r2(-dz / l), o.puxa); if (o.dot || o.ven) { p.vnT = E.t + 4; p.vn = m.at * .16; E.emit('est', p.i, 'veneno', 4); } if (o.fogo) { p.vnT = E.t + 2.5; p.vn = m.at * .18; E.emit('est', p.i, 'fogo', 2.5); } if (o.gelo) E.tell(p, 'est', p.i, 'gelo', 1.6); if (o.dreno || (m.md && m.md.includes('vampirico'))) { m.hp = Math.min(m.mh, m.hp + m.mh * .05 + (h0 - p.hp)); E.emit('fx', 'suga', r2(m.x), r2(m.z), r2(p.x), r2(p.z)); } return 1; }
 export const ataca = (E, m, x, z, r, dmg, o) => { for (const p of E.alvos()) if (!p.down && hyp(p.x - x, p.z - z) < r + .3) fere(E, p, dmg, m, o, x, z); };
 const cone = (E, m, L, an, dmg, o, S0) => { for (const p of E.alvos()) if (!p.down && !(S0 && S0.has(p.i))) { const D = hyp(p.x - m.x, p.z - m.z); if (D < L + .35 && (D < m.d.r + .5 || dif(Math.atan2(p.x - m.x, p.z - m.z), m.a) < an)) { if (S0) S0.add(p.i); fere(E, p, dmg, m, o); } } };
 const chama = (E, m, k, n, mx) => { let c = 0; for (const b of E.mb.values()) if (b.dono === m.i) c++; for (let i = 0; i < n && c < mx; i++, c++) { const a = R() * 6.28, b = E.spawn({ k, x: m.x, z: m.z, r: 1, lv: m.lv, cria: 1 }, -1, m.x + S(a) * 2.6, m.z + K(a) * 2.6); b.dono = m.i; b.tg = m.tg; b.ag = E.t; b.st = 1; b.minion = 1; E.emit('fx', 'invoca', r2(b.x), r2(b.z), 'sombra'); } };
@@ -41,7 +45,12 @@ function golpeia(E, m, go) {
   const M = MV[m.mn], T = E.t, rr = m.d.r, d = m.at * M.d, o = M, at = (t, f) => E.at(t, () => { if (E.mb.has(m.i)) f(); }); go(3); m.sx = m.x; m.sz = m.z; E.emit('golpe', m.i, m.mn);
   const p = E.quem(m.tg);
   switch (M.t) {
-    case 'cone': cone(E, m, M.R + rr * .6, M.an, d, o); break;
+    case 'cone':
+      if(M.volta){
+        m.retorno=T+M.volta;
+        E.emit('cone',r2(m.x),r2(m.z),r2(m.a),M.R+rr*.6,M.an,M.volta,m.i);
+      }
+      cone(E, m, M.R + rr * .6, M.an, d, o); break;
     case 'circ': { const x = m.x + S(m.a) * M.off, z = m.z + K(m.a) * M.off; E.emit('fx', 'soco', r2(x), r2(z), M.ar + rr * .4); ataca(E, m, x, z, M.ar + rr * .4, d, o); if (M.nuv) nuvem(E, m, x, z, M.ar); break; }
     case 'tiro': case 'leque': for (let i = 0; i < M.n; i++) { const q = E.spit(m, m.a + (i - (M.n - 1) / 2) * (M.an || 0), M.sp, M.t === 'leque' ? 1.7 : 1.5, M.pr, d, M.t === 'leque' ? .6 : .4); if (q) { if (M.pr === 'veneno') q.dot = 1; if (M.poca) q.poca = 1; q.mo = m; } } break;
     case 'alvo': for (const q of Object.values(E.pl)) if (!q.down && hyp(q.x - m.x, q.z - m.z) < M.R + 2) { const x = q.x, z = q.z; E.tele(x, z, M.ar, M.tm); at(M.tm, () => { E.emit('fx', 'pilar', r2(x), r2(z), M.el); ataca(E, m, x, z, M.ar, d, o); }); } break;
@@ -60,8 +69,17 @@ function golpeia(E, m, go) {
 }
 function durante(E, m, dt, s, go) {
   const M = MV[m.mn], T = E.t, rr = m.d.r, d = m.at * M.d, k = s / M.s;
+  if(M.volta && T>=m.retorno){
+    m.retorno=Infinity;
+    cone(E,m,M.R+rr*.6,M.an,d,M);
+    E.emit('golpe',m.i,m.mn);
+  }
   if (M.t === 'bote') { const v = M.L / M.s, x = m.x, z = m.z; m.x += S(m.a) * v * dt; m.z += K(m.a) * v * dt; if (dentro(m.x, m.z)) solve(m, rr * .7); else { m.x = x; m.z = z; } cone(E, m, rr + 1, 1, d, M, m.hS); }
-  else if (M.t === 'salto') { const q = Math.min(1, k), e = q * q * (3 - 2 * q); m.x = m.sx + (m.tx - m.sx) * e; m.z = m.sz + (m.tz - m.sz) * e; if (s > M.s) { solve(m, rr * .7); E.emit('fx', 'soco', r2(m.x), r2(m.z), M.ar + rr * .4); ataca(E, m, m.x, m.z, M.ar + rr * .4, d, { kb: 1 }); } }
+  else if (M.t === 'salto') { const q = Math.min(1, k), e = q * q * (3 - 2 * q); m.x = m.sx + (m.tx - m.sx) * e; m.z = m.sz + (m.tz - m.sz) * e; if (s > M.s) { solve(m, rr * .7); E.emit('fx', 'soco', r2(m.x), r2(m.z), M.ar + rr * .4); if(m.k==='joro'||m.k==='jorog'){
+      const r=M.ar+rr*.4;
+      E.emit('fx','seda',r2(m.x),r2(m.z),r);
+      ataca(E,m,m.x,m.z,r,d,{seda:.9});
+    }else ataca(E,m,m.x,m.z,M.ar+rr*.4,d,{kb:1}); } }
   else if (M.t === 'sopro') { const p = E.quem(m.tg); if (p) { const a = Math.atan2(p.x - m.x, p.z - m.z), q = Math.atan2(S(a - m.a), K(a - m.a)); m.a += Math.max(-.55 * dt, Math.min(.55 * dt, q)); } if (T > m.nT) { m.nT = T + .26; cone(E, m, M.L + rr * .6, M.an, d, M.el === 'fogo' ? { fogo: 1 } : M.el === 'veneno' ? { ven: 1 } : { gelo: 1 }); } }
   else if (M.t === 'gira') { const p = E.quem(m.tg); if (p) { const a = Math.atan2(p.x - m.x, p.z - m.z); m.x += S(a) * M.v * dt; m.z += K(a) * M.v * dt; solve(m, rr * .7); } if (T > m.nT) { m.nT = T + .32; ataca(E, m, m.x, m.z, M.ar + rr * .4, d, { kb: 1, ven: M.ven }); } }
   else if (M.t === 'carga') { const x = m.x, z = m.z; m.x += S(m.a) * M.v * dt; m.z += K(m.a) * M.v * dt; const nx = m.x, nz = m.z; solve(m, rr * .7); for (const p of E.alvos()) if (!p.down && !m.hS.has(p.i) && hyp(p.x - m.x, p.z - m.z) < M.W + .5) { m.hS.add(p.i); fere(E, p, d, m, { kb: 2, ven: M.ven }); } if (s > .12 && hyp(m.x - x, m.z - z) < M.v * dt * .45) { m.stunT = T + 2.6; E.emit('fx', 'tonto', r2(m.x), r2(m.z)); E.emit('tremor', r2(m.x), r2(m.z), 1); return go(4); } }

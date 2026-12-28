@@ -8,6 +8,7 @@ export const JEITO = {
   necro: { cad: .9, pas: .98, sobe: .08, incl: .46, quad: .08, pulo: .035, gira: .16, rebola: .03, aber: -.01, baixo: .035, cab: .16 },
   pist: { cad: 1, pas: 1, sobe: .13, incl: .16, quad: .02, pulo: .07, gira: .3, rebola: .1, aber: .01, baixo: .0, cab: 0 },
   eng: { cad: .94, pas: .95, sobe: .17, incl: .24, quad: .04, pulo: .09, gira: .32, rebola: .09, aber: .03, baixo: .015, cab: .02 },
+  weld: { cad: .92, pas: .97, sobe: .17, incl: .22, quad: .04, pulo: .08, gira: .26, rebola: .1, aber: .035, baixo: .02, cab: .02 },
   bardo: { cad: .92, pas: .95, sobe: .21, incl: .05, quad: -.02, pulo: .15, gira: .26, rebola: .09, aber: -.01, baixo: -.015, cab: -.05 },
   malog: { cad: .84, pas: 1.1, sobe: .15, incl: .4, quad: .1, pulo: .085, gira: .3, rebola: .12, aber: .055, baixo: .045, cab: .05 },
   reaper: { cad: .8, pas: .5, sobe: .05, incl: .34, quad: .2, pulo: .03, gira: .1, rebola: .03, aber: -.03, baixo: 0, cab: .02 }
@@ -38,7 +39,7 @@ export function corrida(h, P, w, sn, cs, F, t) {
 }
 // ---------- dash + golpe: começa ainda deslizando e gasta a velocidade do dash dentro do golpe ----------
 const TAU = 6.2832, avL = { lLx: -1.15, sLx: 1.0, lRx: .85, sRx: .55 }, avR = { lRx: -1.15, sRx: 1.0, lLx: .85, sLx: .55 };
-export const DH = { espada: 'dhE', arco: 'dhA', mago: 'dhM', necro: 'dhN', pist: 'dhP', eng: 'dhG', bardo: 'dhB', malog: 'mlH', reaper: 'dhR' };
+export const DH = { espada: 'dhE', arco: 'dhA', mago: 'dhM', necro: 'dhN', pist: 'dhP', eng: 'dhG', weld: 'wsalto', bardo: 'dhB', malog: 'mlH', reaper: 'dhR' };
 export const KFD = {
   // corte de saque: entra agachado, gira o corpo inteiro e termina com a lâmina aberta
   dhE: { d: .66, k: [[.1, { cx: .55, cy: -1.25, hy: -.55, hipY: .29, aRx: -.9, aRz: -1.5, fRx: -1.0, wr: 2.6, aLx: -1.2, aLz: .35, fLx: -.9, headY: .75, headX: -.35, ...avL, sy: .93, sz: 1.1 }, 'o'], [.27, { ry: .0, cx: .5, cy: 1.1, hy: .45, hipY: .265, aRx: -1.45, aRz: .85, fRx: 0, wr: 3.1, aLx: 1.1, aLz: 1.0, fLx: -.2, headY: -.5, headX: -.3, ...avL, sx: 1.06, sz: 1.08 }, 'i'], [.5, { cx: .34, cy: 1.35, hy: .52, hipY: .29, aRx: -1.25, aRz: 1.45, fRx: -.15, wr: 3.0, aLx: 1.0, aLz: 1.15, headY: -.7, headX: -.2, lLx: -1.05, sLx: .95, lRx: .8, sRx: .5 }, 'o'], [.76, { cx: .2, cy: .9, hipY: .36, aRx: -.7, aRz: .5, fRx: -.7, wr: 2.6, aLx: .3, aLz: .6, headY: -.35, lLx: -.55, sLx: .5, lRx: .45, sRx: .4 }, 's']] },

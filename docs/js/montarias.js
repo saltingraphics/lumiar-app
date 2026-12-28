@@ -19,10 +19,28 @@ const M = {
   uni() {
     const w = '#fbf8ff', B = { root: [0, 0, 1.12, 0], chest: ['root', 0, 1.14, .12], hip: ['root', 0, 1.12, -.12], n1: ['chest', 0, 1.24, .42], n2: ['n1', 0, 1.52, .6], head: ['n2', 0, 1.84, .76], jaw: ['head', 0, 1.78, .84], e0: ['head', .11, 2.02, .76], e1: ['head', -.11, 2.02, .76], ml0: ['n2', .03, 1.98, .68], mr0: ['n2', -.03, 1.98, .68], ml1: ['n2', .03, 1.72, .56], mr1: ['n2', -.03, 1.72, .56], ml2: ['n1', .03, 1.46, .44], mr2: ['n1', -.03, 1.46, .44], tp: ['head', 0, 2.06, .8], bar: ['root', 0, .94, -.02], t1: ['hip', 0, 1.24, -.6], t2: ['t1', 0, 1.02, -.82], t3: ['t2', 0, .74, -.94] };
     perna(B, 'a', 'chest', .19, [1.02, .36], [.6, .42], [.15, .36], .41); perna(B, 'b', 'chest', -.19, [1.02, .36], [.6, .42], [.15, .36], .41); perna(B, 'c', 'hip', .19, [1.04, -.36], [.6, -.52], [.15, -.44], -.39); perna(B, 'd', 'hip', -.19, [1.04, -.36], [.6, -.52], [.15, -.44], -.39);
-    const b = new Build(B, { legs: P4, pe: .88, neck: ['n1', 'n2'], tail: ['t1', 't2', 't3'], tr: .35, ergue: 1.3, tw: 7, mole: { bar: BAR, ...Object.fromEntries(['ml0', 'mr0', 'ml1', 'mr1', 'ml2', 'mr2'].map((n, i) => [n, { w: 9 - (i >> 1), z: .15, rx: -1.3, sz: n[1] === 'l' ? -1.3 : 1.3, rv: .05, rz: .16, vento: .55, trem: .13, brisa: .05 }])), tp: { w: 10, z: .15, rx: 2.4, rv: -.05, rz: .14, vento: -.5, trem: .12, brisa: .05 } }, seat: 1.42, z: -.04, v1: 2.4, v2: 5.8, sela: [.36, 1.36] }), arco = ['#ff9ed8', '#c79bff', '#8fc7ff', '#9df0d8', '#ffd98a'];
-    b.carne([e('chest', [0, 1.13, .24], [.31, .34, .38], w), e('hip', [0, 1.14, -.3], [.31, .33, .36], w, .16), e('root', [0, 1.08, -.03], [.29, .3, .4], w, .2), e('bar', [0, .93, -.02], [.245, .2, .4], w, .14, .13), c('n1', [0, 1.2, .4], [0, 1.52, .6], .23, .165, w, .16), c('n2', [0, 1.52, .6], [0, 1.82, .74], .165, .14, w, .06), e('head', [0, 1.87, .84], [.165, .175, .21], w, .06), c('head', [0, 1.8, .96], [0, 1.72, 1.12], .125, .1, w, .08), e('head', [0, 1.71, 1.17], [.098, .088, .07], '#ffdbe6', .05), c('jaw', [0, 1.74, .88], [0, 1.655, 1.08], .085, .06, w, .04), ...['a', 'b'].flatMap(n => carnePerna(B, n, [.135, .082, .06, .088], w, '#e8b64c', { cx: [.13, .2, .15] })), ...['c', 'd'].flatMap(n => carnePerna(B, n, [.16, .08, .062, .088], w, '#e8b64c', { cx: [.15, .23, .2] })), ...[1, -1].map(s => c(s > 0 ? 'e0' : 'e1', [s * .09, 1.99, .77], [s * .13, 2.18, .74], .05, .012, w, .03))], .042);
+    const b = new Build(B, { legs: P4, pe: .88, passo: .82, neck: ['n1', 'n2'], tail: ['t1', 't2', 't3'], tr: .14, ergue: 1.08, tw: 10, mole: { bar: BAR, ...Object.fromEntries(['ml0', 'mr0', 'ml1', 'mr1', 'ml2', 'mr2'].map((n, i) => [n, { w: 9 - (i >> 1), z: .15, rx: -1.3, sz: n[1] === 'l' ? -1.3 : 1.3, rv: .05, rz: .16, vento: .55, trem: .13, brisa: .05 }])), tp: { w: 10, z: .15, rx: 2.4, rv: -.05, rz: .14, vento: -.5, trem: .12, brisa: .05 } }, seat: 1.42, z: -.04, v1: 2.4, v2: 5.8, sela: [.36, 1.36] }), arco = ['#ff9ed8', '#c79bff', '#8fc7ff', '#9df0d8', '#ffd98a'];
+    b.carne([e('chest', [0, 1.13, .24], [.318, .36, .43], w), e('hip', [0, 1.14, -.3], [.33, .35, .401], w, .16), e('root', [0, 1.08, -.03], [.29, .3, .4], w, .2), e('bar', [0, .93, -.02], [.245, .2, .4], w, .14, .13), c('n1', [0, 1.2, .4], [0, 1.52, .6], .248, .19, w, .16), c('n2', [0, 1.52, .6], [0, 1.82, .74], .19, .144, w, .06), e('head', [0, 1.87, .84], [.165, .175, .21], w, .06), c('head', [0, 1.8, .96], [0, 1.72, 1.12], .125, .1, w, .08), e('head', [0, 1.71, 1.17], [.115, .096, .081], '#ffdbe6', .05), c('jaw', [0, 1.74, .88], [0, 1.655, 1.08], .085, .06, w, .04), ...['a', 'b'].flatMap(n => carnePerna(B, n, [.135, .082, .06, .088], w, '#e8b64c', { cx: [.14, .24, .172] })), ...['c', 'd'].flatMap(n => carnePerna(B, n, [.16, .08, .062, .088], w, '#e8b64c', { cx: [.162, .29, .218] })), ...[1, -1].map(s => c(s > 0 ? 'e0' : 'e1', [s * .09, 1.99, .77], [s * .13, 2.18, .74], .05, .012, w, .03))], .042);
     const L = []; for (let i = 0; i < 9; i++) { const t = i / 8; for (const s of [-1, 1]) L.push(c('m' + (s > 0 ? 'l' : 'r') + (i / 3 | 0), [0, 2.02 - t * .72, .72 - t * .36], [s * (.13 + (i % 3) * .03), 1.78 - t * .7, .5 - t * .4], .085, .02, arco[i % 4], .045, .07)); } L.push(c('tp', [0, 2.06, .82], [.05, 1.98, 1.0], .075, .015, '#ff9ed8', .04), c('tp', [0, 2.06, .8], [-.07, 1.97, .96], .07, .015, '#8fc7ff', .04)); for (let i = 0; i < 5; i++) { const x = (i - 2) * .06, k = arco[i]; L.push(c('t1', [x * .4, 1.25, -.58], [x, 1.02, -.82], .07, .085, k, .05), c('t2', [x, 1.02, -.82], [x * 1.6, .72, -.95], .085, .07, k, .04), c('t3', [x * 1.6, .72, -.95], [x * 2.6, .36 + (i % 2) * .08, -1.12], .07, .012, k, .03)); } b.carne(L, .04);
-    b.duro('head', k => { olho(k, .137, 1.9, .93, .05); for (const s of [-1, 1]) { k.ball(.045, '#ffb3cf', [s * .13, 1.82, .97], [.5, .6, 1]); k.ball(.012, '#c98aa0', [s * .045, 1.73, 1.235]); } }); b.brilho('head', k => { for (let i = 0; i < 6; i++) k.cyl(.047 - i * .0075, .054 - i * .0075, .1, i % 2 ? '#fff6cf' : '#ffd668', [0, 2.09 + i * .078, .95 + i * .042], [.49, i * .5, 0], 9); }); return b.pronto();
+    b.duro('head', k => { olho(k, .137, 1.9, .93, .05); for (const s of [-1, 1]) { k.ball(.045, '#ffb3cf', [s * .13, 1.82, .97], [.5, .6, 1]); k.ball(.019, '#794663', [s*.059,1.727,1.235],[.82,1.25,.63],[0,s*.45,s*.38]);
+      k.ball(.032,'#544391',[s*.158,1.893,.938],[.45,1,.93],[0,s*.38,0]);
+      k.ball(.011,'#fff',[s*.17,1.902,.953]);
+      k.ball(.016,'#ffdfa3',[s*.155,1.852,.946],[.7,.84,1.6]);
+      k.ball(.026,'#ffaecf',[s*.115,2.076,.785],[.65,2.5,.6],[-.2,0,-s*.21]); } }); for(const n of ['a','b','c','d']) b.duro(n+'f', k=>{
+      const [x,y,z]=ver(B,n).f;
+      k.cyl(.072,.085,.052,'#544074',[x,.045,z+.025],undefined,12);
+      k.cyl(.071,.077,.025,'#ffdb87',[x,.139,z],undefined,12);
+      k.add(new THREE.OctahedronGeometry(.024),'#70faff',[x,.14,z+.071]);
+    });
+    b.duro('chest',k=>{
+      for(const s of [-1,1])for(let i=0;i<16;i++){
+        const u=i/15;
+        k.ball(.033,i%3?'#efb65a':'#ffefc0',[s*.314*Math.sin(1.45*u),1.05+.31*u,.626-.32*u*u],[1,1.3,1]);
+      }
+      k.add(new THREE.OctahedronGeometry(.084),'#ffd677',[0,1.047,.652],undefined,[.85,1.29,.48]);
+      k.add(new THREE.OctahedronGeometry(.063),'#41cde8',[0,1.047,.685],undefined,[.85,1.29,.48]);
+    });
+    b.brilho('head', k => { for (let i = 0; i < 6; i++) k.cyl(.047 - i * .0075, .054 - i * .0075, .1, i % 2 ? '#fff6cf' : '#ffd668', [0, 2.09 + i * .078, .95 + i * .042], [.49, i * .5, 0], 9); }); return b.pronto();
   },
   raptor() {
     const a = '#e8793f', w = '#ffe2b0', s = '#7c3148', B = { root: [0, 0, 1.05, 0], chest: ['root', 0, 1.08, .14], hip: ['root', 0, 1.05, -.12], n1: ['chest', 0, 1.2, .42], n2: ['n1', 0, 1.48, .6], head: ['n2', 0, 1.72, .72], jaw: ['head', 0, 1.7, .86], cr: ['head', 0, 1.92, .74], bar: ['root', 0, .9, .1], pap: ['n1', 0, 1.24, .62], ra: ['chest', .24, 1.06, .42], la: ['chest', -.24, 1.06, .42], t1: ['hip', 0, 1.1, -.5], t2: ['t1', 0, 1.14, -.88], t3: ['t2', 0, 1.2, -1.24], t4: ['t3', 0, 1.28, -1.58] };
@@ -42,13 +60,37 @@ const M = {
     b.duro('fr', k => { for (let i = 0; i < 9; i++) { const t = (i / 8 - .5) * 3.6; k.ball(.08, o, [S(t) * .58, 1.44 + K(t) * .53, .6 - K(t) * .2], [1, 1, .7]); } }); b.duro('head', k => { for (const s of [-1, 1]) k.add(new THREE.ConeGeometry(.08, .62, 10), ['#f3dfb8', '#ffffff'], [s * .2, 1.5, 1.06], [.95, 0, -s * .12]); k.add(new THREE.ConeGeometry(.065, .26, 10), ['#f3dfb8', '#ffffff'], [0, 1.24, 1.24], [.6, 0, 0]); olho(k, .262, 1.15, 1.02, .056); }); for (const n of ['a', 'b', 'c', 'd']) b.duro(n + 'f', k => { for (const x of [-.09, 0, .09]) k.ball(.05, o, [B[n + 'h'][1] + x, .06, B[n + 't'][3] + .08 - Math.abs(x) * .3]); }); return b.pronto();
   },
   grifo() {
-    const w = '#fff8ea', f = '#d9a05a', am = '#ffb52e', B = { root: [0, 0, 1.1, 0], chest: ['root', 0, 1.14, .14], hip: ['root', 0, 1.08, -.14], n1: ['chest', 0, 1.3, .42], n2: ['n1', 0, 1.52, .58], head: ['n2', 0, 1.74, .7], jaw: ['head', 0, 1.74, .96], e0: ['head', .13, 1.98, .66], e1: ['head', -.13, 1.98, .66], t1: ['hip', 0, 1.14, -.62], t2: ['t1', 0, .98, -.92], t3: ['t2', 0, .9, -1.24], bar: ['root', 0, .92, -.08], m1: ['chest', 0, 1.36, .5], m2: ['n2', 0, 1.62, .62], wa: ['chest', .2, 1.38, .18], wb: ['wa', .72, 1.44, .14], wc: ['wb', 1.2, 1.44, .06], xa: ['chest', -.2, 1.38, .18], xb: ['xa', -.72, 1.44, .14], xc: ['xb', -1.2, 1.44, .06] };
+    const w = '#fff8ea', f = '#d9a05a', am = '#ffb52e', B = { root: [0, 0, 1.1, 0], chest: ['root', 0, 1.14, .14], hip: ['root', 0, 1.08, -.14], n1: ['chest', 0, 1.3, .42], n2: ['n1', 0, 1.52, .58], head: ['n2', 0, 1.74, .7], jaw: ['head', 0, 1.74, .96], e0: ['head', .13, 1.98, .66], e1: ['head', -.13, 1.98, .66], t1: ['hip', 0, 1.14, -.62], t2: ['t1', 0, .98, -.92], t3: ['t2', 0, .9, -1.24], bar: ['root', 0, .92, -.08], m1: ['chest', 0, 1.36, .5], m2: ['n2', 0, 1.62, .62], wa: ['chest', .32, 1.38, .18], wb: ['wa', .72, 1.44, .14], wc: ['wb', 1.2, 1.44, .06], xa: ['chest', -.32, 1.38, .18], xb: ['xa', -.72, 1.44, .14], xc: ['xb', -1.2, 1.44, .06] };
     perna(B, 'a', 'chest', .2, [1, .38], [.58, .42], [.17, .38], .5); perna(B, 'b', 'chest', -.2, [1, .38], [.58, .42], [.17, .38], .5); perna(B, 'c', 'hip', .2, [1.02, -.36], [.54, -.54], [.16, -.48], -.38); perna(B, 'd', 'hip', -.2, [1.02, -.36], [.54, -.54], [.16, -.48], -.38);
     const b = new Build(B, { legs: P4, pe: .86, neck: ['n1', 'n2'], tail: ['t1', 't2', 't3'], tr: .1, tw: 7, mole: { bar: BAR, m1: { w: 11, z: .16, rx: -1.1, rv: .05, rz: .1, vento: .4, trem: .12, brisa: .04 }, m2: { w: 12, z: .16, rx: -1.1, rv: .04, rz: .1, vento: .35, trem: .1, brisa: .04 } }, wings: [['wa', 'wb', 'wc'], ['xa', 'xb', 'xc']], seat: 1.42, z: -.12, v1: 2.4, v2: 6, sela: [.35, 1.36] });
-    b.carne([e('chest', [0, 1.14, .26], [.33, .37, .36], w), e('hip', [0, 1.1, -.32], [.3, .32, .36], f, .16), e('root', [0, 1.06, -.04], [.3, .31, .4], f, .2), e('bar', [0, .92, -.08], [.24, .2, .36], f, .13, .12), ...[-1, 0, 1].flatMap(q => [c('m1', [q * .13, 1.4, .56 - Math.abs(q) * .05], [q * .19, 1.08, .7 - Math.abs(q) * .09], .1, .012, w, .035), c('m2', [q * .1, 1.68, .72 - Math.abs(q) * .06], [q * .17, 1.4, .82 - Math.abs(q) * .12], .085, .01, w, .03)]), c('n1', [0, 1.26, .4], [0, 1.52, .58], .26, .2, w, .16), c('n2', [0, 1.52, .58], [0, 1.74, .7], .2, .18, w, .06), e('head', [0, 1.82, .78], [.215, .205, .235], w, .06), { ...c('head', [0, 1.8, .98], [0, 1.74, 1.16], .095, .045, am, .03), hard: 1 }, { ...c('head', [0, 1.74, 1.16], [0, 1.62, 1.17], .045, .012, am, .03), hard: 1 }, { ...c('jaw', [0, 1.7, .95], [0, 1.66, 1.08], .055, .03, '#e8952a', .02), hard: 1 }, c('t1', [0, 1.14, -.6], [0, .98, -.92], .085, .055, f, .08), c('t2', [0, .98, -.92], [0, .9, -1.24], .055, .045, f, .04), e('t3', [0, .94, -1.34], [.1, .12, .15], '#7a4a2c', .05), ...['a', 'b'].flatMap(n => { const v = ver(B, n); return [c(n + 'h', v.h, v.k, .15, .085, w, .1), c(n + 'k', v.k, v.f, .07, .055, am, .03), ...[-1, 0, 1].map(q => c(n + 'f', v.f, [v.t[0] + q * .09, .045, v.t[2] - Math.abs(q) * .04], .052, .04, am, .03))]; }), ...['c', 'd'].flatMap(n => { const v = ver(B, n); return [...carnePerna(B, n, [.16, .085, .065, 0], f, 0, { cx: [.14, .22, .19] }), c(n + 'f', v.f, [v.t[0], .065, v.t[2]], .068, .085, f, .04)]; }), ...[1, -1].map(s => c(s > 0 ? 'e0' : 'e1', [s * .11, 1.95, .7], [s * .2, 2.22, .52], .065, .012, w, .03))], .042, (x, y, z, q) => y > 1.1 && z > .2 && z < .66 && S(y * 24 + S(x * 14) * 1.5) > .7 ? [q[0] * .9, q[1] * .82, q[2] * .72] : q);
-    b.duro('head', k => { olho(k, .185, 1.86, .87, .052); for (const s of [-1, 1]) k.box(.05, .03, .15, '#d9a05a', [s * .175, 1.945, .88], [.2, 0, -s * .45], .012); });
-    for (const [s, A] of [[1, ['wa', 'wb', 'wc']], [-1, ['xa', 'xb', 'xc']]]) { const pl = (k, x, z, L, w2, col, y, gi) => k.ball(1, col, [s * x, y, z - L * .5], [w2, .02, L * .55], [0, s * gi, 0], 8); b.carne([c(A[0], [s * .2, 1.38, .18], [s * .72, 1.44, .14], .085, .06, w, .06), c(A[1], [s * .72, 1.44, .14], [s * 1.2, 1.44, .06], .06, .04, w, .04), c(A[2], [s * 1.2, 1.44, .06], [s * 1.5, 1.43, -.08], .04, .02, w, .03)], .045);
-      b.duro(A[0], k => { for (let i = 0; i < 4; i++) { pl(k, .3 + i * .13, .14, .62, .085, ['#8fb8ff', '#ffffff'], 1.4, -.05); pl(k, .3 + i * .13, .15, .36, .09, [f, w], 1.43, -.05); } }); b.duro(A[1], k => { for (let i = 0; i < 4; i++) { pl(k, .78 + i * .12, .12 - i * .02, .72, .08, ['#8fb8ff', '#ffffff'], 1.41, -.18 - i * .05); pl(k, .78 + i * .12, .13 - i * .02, .4, .085, [f, w], 1.44, -.18); } }); b.duro(A[2], k => { for (let i = 0; i < 5; i++) pl(k, 1.24 + i * .07, .04 - i * .035, .78 - i * .07, .07, ['#5f93ef', '#ffffff'], 1.42 + i * .004, -.42 - i * .2); }); } return b.pronto();
+    b.carne([e('chest', [0, 1.14, .26], [.383, .396, .405], w), e('hip', [0, 1.1, -.32], [.328, .36, .398], f, .16), e('root', [0, 1.06, -.04], [.3, .31, .4], f, .2), e('bar', [0, .92, -.08], [.24, .2, .36], f, .13, .12), ...[-1, 0, 1].flatMap(q => [c('m1', [q * .13, 1.4, .56 - Math.abs(q) * .05], [q * .19, 1.08, .7 - Math.abs(q) * .09], .1, .012, w, .035), c('m2', [q * .1, 1.68, .72 - Math.abs(q) * .06], [q * .17, 1.4, .82 - Math.abs(q) * .12], .085, .01, w, .03)]), c('n1', [0, 1.26, .4], [0, 1.52, .58], .293, .21, w, .16), c('n2', [0, 1.52, .58], [0, 1.74, .7], .2, .18, w, .06), e('head', [0, 1.82, .78], [.215, .205, .235], w, .06), { ...c('head', [0, 1.8, .98], [0, 1.74, 1.16], .095, .045, am, .03), hard: 1 }, { ...c('head', [0, 1.74, 1.16], [0, 1.62, 1.17], .045, .012, am, .03), hard: 1 }, { ...c('jaw', [0, 1.7, .95], [0, 1.66, 1.08], .055, .03, '#e8952a', .02), hard: 1 }, c('t1', [0, 1.14, -.6], [0, .98, -.92], .085, .055, f, .08), c('t2', [0, .98, -.92], [0, .9, -1.24], .055, .045, f, .04), e('t3', [0, .94, -1.34], [.1, .12, .15], '#7a4a2c', .05), ...['a', 'b'].flatMap(n => { const v = ver(B, n); return [c(n + 'h', v.h, v.k, .15, .085, w, .1), c(n + 'k', v.k, v.f, .07, .055, am, .03), ...[-1, 0, 1].map(q => c(n + 'f', v.f, [v.t[0] + q * .09, .045, v.t[2] - Math.abs(q) * .04], .052, .04, am, .03))]; }), ...['c', 'd'].flatMap(n => { const v = ver(B, n); return [...carnePerna(B, n, [.16, .085, .065, 0], f, 0, { cx: [.14, .22, .19] }), c(n + 'f', v.f, [v.t[0], .065, v.t[2]], .068, .085, f, .04)]; }), ...[1, -1].map(s => c(s > 0 ? 'e0' : 'e1', [s * .11, 1.95, .7], [s * .2, 2.22, .52], .065, .012, w, .03))], .042, (x, y, z, q) => y > 1.1 && z > .2 && z < .66 && S(y * 24 + S(x * 14) * 1.5) > .7 ? [q[0] * .9, q[1] * .82, q[2] * .72] : q);
+    b.duro('head', k => { for(const s of [-1,1]){
+        k.ball(.065,'#211b37',[s*.183,1.86,.89],[.59,.83,1.19],[0,s*.48,-s*.28]);
+        k.ball(.046,'#ffad29',[s*.204,1.854,.908],[.5,.87,1],[0,s*.52,0]);
+        k.ball(.027,'#241933',[s*.22,1.856,.92],[.48,1.22,.78]);
+        k.ball(.009,'#ffffff',[s*.232,1.866,.933]);
+        k.ball(.015,'#64392c',[s*.077,1.816,1.033]);
+        for(let i=0;i<4;i++) k.ball(.048,i===3?'#bd914c':'#fff4d4',[s*(.16+.017*i),1.89-.069*i,.665],[1,.95,4.1],[-.51+i*.24,-s*.45,0]);
+      } for (const s of [-1, 1]) k.ball(.045,'#ffe5ac',[s*.165,1.91,.902],[1.1,.65,3.15],[.35,-s*.47,0]); });
+    for(const n of ['a','b']) b.duro(n+'f',k=>{
+      const x=B[n+'f'][1];
+      for(const q of [-1,0,1]) k.add(new THREE.ConeGeometry(.033,.134,8),'#31263a',[x+q*.102,.043,.563-Math.abs(q)*.04],[1.86,q*.19,0]);
+    });
+    for(const s of [-1,1]) b.duro('n2',k=>{
+      for(let i=0;i<6;i++) k.ball(.072,i%2?'#ffe7b3':'#fff7e5',[s*(.175+.026*Math.sin(i)),1.695-.052*i,.604-i*.034],[.75,2.44,1.15],[.72,0,s*.42]);
+    });
+    b.duro('t3',k=>{for(let i=-1;i<=1;i++) k.ball(.062,'#623653',[i*.064,.966,-1.43],[1,1,3.14],[.44,i*-.32,0]);});
+    for (const [s, A] of [[1, ['wa', 'wb', 'wc']], [-1, ['xa', 'xb', 'xc']]]) { const pl = (k, x, z, L, w2, col, y, gi) => {
+        // Rêmiges sobrepostas, presas pela borda da frente.
+        const outer=x>1.2, len=L*(outer?1.52:1.09), angle=outer?gi-.23:gi;
+        const plume=(u,width,hue,dy,size)=>k.ball(1,hue,[s*(x-S(angle)*len*u),y+dy,z-K(angle)*len*u],[width,.025,len*size],[0,s*angle,0],10);
+        plume(.46,w2*1.32,outer?['#253363','#729ee8']:col,0,.55);
+        if(outer){
+          plume(.32,w2*1.27,['#64bce6','#fff8e2'],.013,.4);
+          plume(.19,w2*.26,'#fbd284',.036,.235);
+        }
+      }; b.carne([c(A[0], [s * .32, 1.38, .18], [s * .72, 1.44, .14], .085, .06, w, .06), c(A[1], [s * .72, 1.44, .14], [s * 1.2, 1.44, .06], .06, .04, w, .04), c(A[2], [s * 1.2, 1.44, .06], [s * 1.5, 1.43, -.08], .04, .02, w, .03)], .045);
+      b.duro(A[0], k => { for (let i = 0; i < 4; i++) { pl(k, .36 + i * .111, .14, .62, .085, ['#8fb8ff', '#ffffff'], 1.4, -.05); pl(k, .36 + i * .111, .15, .36, .09, [f, w], 1.43, -.05); } }); b.duro(A[1], k => { for (let i = 0; i < 4; i++) { pl(k, .78 + i * .12, .12 - i * .02, .72, .08, ['#8fb8ff', '#ffffff'], 1.41, -.18 - i * .05); pl(k, .78 + i * .12, .13 - i * .02, .4, .085, [f, w], 1.44, -.18); } }); b.duro(A[2], k => { for (let i = 0; i < 5; i++) pl(k, 1.24 + i * .07, .04 - i * .035, .78 - i * .07, .07, ['#5f93ef', '#ffffff'], 1.42 + i * .004, -.42 - i * .2); }); } return b.pronto();
   },
   javali: () => javali('mont').pronto(),
 };
@@ -154,12 +196,77 @@ Object.assign(M, {
 });
 const SOM = { kyubi: 'garra', ryu: 'garra', uni: 'casco', tri: 'pesado', javali: 'casco', raptor: 'garra', grifo: 'garra' };
 export class Mount extends Quad {
-  constructor(k) { super(memo('mt' + k, M[k])); this.kd = k; this.k0 = 1; this.s.children.forEach(o => { if (o.isSkinnedMesh) o.receiveShadow = true; }); const [w, y] = this.ed.sela; const sd = mesh(memo('sel' + k, () => { const q = new Kit(1); q.g.push(new Kit(1).add(sculpt([{ t: 'b', p: [0, 0, 0], r: [w * .8, .05, .3], rd: .05, c: '#7a3550' }, { t: 'c', a: [-w * .4, .1, -.24], b: [w * .4, .1, -.24], ra: .075, rb: .075, c: '#d8566a', k: .08 }, { t: 'c', a: [-.05, .1, .22], b: [.05, .13, .24], ra: .06, rb: .06, c: '#d8566a', k: .08 }, { p: [0, .05, -.02], r: [w * .55, .06, .24], c: '#d8566a', k: .05 }], .035)).geo()); q.ball(.045, '#f0c35a', [0, .19, .25]); return q.geo(); }), TM.base, OL.b); this.est = [-1, 1].map(s => { const o = mesh(memo('est' + k + s, () => { const q = new Kit(1); q.box(.05, .34, .09, '#5a2a3c', [0, -.17, 0], [0, 0, s * .12], .02); q.tor(.06, .016, '#f0c35a', [s * w * .08, -.38, 0], [0, 0, 0], 12); return q.geo(); }), TM.base, OL.b); o.position.set(s * w * .86, 0, .04); sd.add(o); return o; }); const p = this.r.root; sd.position.set(0, y - p[2], this.ed.z - p[3]); this.b.root.add(sd); this.som = SOM[k]; if(k==="kyubi") this.spirit=espirito(this); this.jeito = JEITO[k]; this.jp = 9; this.ds = 9; this.gi = -1; this.gt = 1 + Math.random() * 2; this.gu = 0; this.gx = 1; }
+  constructor(k) { super(memo('mt' + k, M[k])); this.kd = k; this.k0 = 1; this.s.children.forEach(o => { if (o.isSkinnedMesh) o.receiveShadow = true; }); const [w, y] = this.ed.sela; const sd = mesh(memo('sel' + k, () => { const q = new Kit(1); q.g.push(new Kit(1).add(sculpt([{ t: 'b', p: [0, 0, 0], r: [w * .8, .05, .3], rd: .05, c: '#7a3550' }, { t: 'c', a: [-w * .4, .1, -.24], b: [w * .4, .1, -.24], ra: .075, rb: .075, c: '#d8566a', k: .08 }, { t: 'c', a: [-.05, .1, .22], b: [.05, .13, .24], ra: .06, rb: .06, c: '#d8566a', k: .08 }, { p: [0, .05, -.02], r: [w * .55, .06, .24], c: '#d8566a', k: .05 }], .035)).geo()); q.ball(.045, '#f0c35a', [0, .19, .25]); return q.geo(); }), TM.base, OL.b); this.est = [-1, 1].map(s => { const o = mesh(memo('est' + k + s, () => { const q = new Kit(1); q.box(.05, .34, .09, '#5a2a3c', [0, -.17, 0], [0, 0, s * .12], .02); q.tor(.06, .016, '#f0c35a', [s * w * .08, -.38, 0], [0, 0, 0], 12); return q.geo(); }), TM.base, OL.b); o.position.set(s * w * .86, 0, .04); sd.add(o); return o; }); const p = this.r.root; sd.position.set(0, y - p[2], this.ed.z - p[3]); this.b.root.add(sd); this.som = SOM[k]; if(k==='uni') this.prisma=prisma(this); if(k==="kyubi") this.spirit=espirito(this); this.jeito = JEITO[k]; this.jp = 9; this.ds = 9; this.gi = -1; this.gt = 1 + Math.random() * 2; this.gu = 0; this.gx = 1; }
   // salto: só quem tem pernas para isso. A raposa troca este pelo dela
   saltar() { if (this.jeito?.alto && this.jp > .95) { this.jp = 0; this.gi = -1; } }
   investir() { this.ds = 0; this.gi = -1; }
   gesto(i) { this.gi = i; this.gu = 0; this.gx = 1; } // o Estúdio pede um gesto pelo número
-  dispose(){this.spirit?.dispose();super.dispose()}
+  dispose(){this.prisma?.dispose();this.spirit?.dispose();super.dispose()}
+  prepara(dt,v,o,A,ar){
+    const ave=this.kd==='grifo', tr=cl(o.tr||0,-3,3);
+    const f=this.flight=cl((this.flight||0)+dt*(o.voo?3.1:-4.4),0,1);
+    const fly=f*f*(3-2*f);
+    this.noAr=Math.max(fly,Math.min(1,ar*2.45));
+    this.curva=this.sp('leme',tr,8,.78,dt);
+    const g=cl(this.gait-1,0,1), fase=this.ph*2*Math.PI;
+    if(!ave){
+      const peso=this.run*(1-this.noAr);
+      A.y=(A.y||0)+peso*(.034*K(2*fase-.56)*(1-g)+.048*S(fase-.8)*g-.045);
+      A.cx=(A.cx||0)+peso*.065*S(fase+.33)*g;
+      A.cy=(A.cy||0)+peso*.047*K(fase);
+      A.nx=(A.nx||0)+.088*S(fase-1)*peso*(1-g)+.16*ar;
+      A.hx2=(A.hx2||0)-.085*ar;
+      A.ty=(A.ty||0)+.085*S(this.t*2.8)-this.curva*.08;
+      A.tx=(A.tx||0)-.14*g;
+      return;
+    }
+    const climb=cl(o.sobe||0,-1,1);
+    const glide=cl((v-5)/6,0,1)*(1-Math.max(0,climb))*(.64+.36*S(this.t*1.12));
+    this.power=this.sp('potencia',1-.86*glide,7,.84,dt);
+    this.beat=(this.beat||0)+dt*(5.6+3*this.power+2*Math.max(0,climb));
+    this.openWing=cl(this.sp('abrir',Math.max(fly,ar*1.35,A.asa||0,.16*g),14,.86,dt),0,1);
+    if(o.voo){
+      A.y=fly*(-.092*S(this.beat-.74)*this.power+.042*S(this.t*1.85));
+      A.pz=-this.curva*.135*fly;
+      A.px=(-.32*climb+.12)*fly;
+      A.nx=.17*fly; A.hx2=-.18*fly;
+    }
+    A.ty=(A.ty||0)+.22*S(this.t*2.8)*(.35+fly)-.19*this.curva;
+    A.tx=(A.tx||0)+.12*fly*K(this.beat-.9);
+  }
+  // Mistura o alvo da passada e o do salto antes de resolver joelho e casco.
+  foot(L,x,y,z,p){
+    const w=this.noAr;
+    if(w>0){
+      const front=L.n==='a'||L.n==='b',ave=this.kd==='grifo';
+      const u=cl((this.jp-.13)/.72,0,1), lead=L.bx>0?.036:-.036;
+      const a=cl((u-(front?.52:.66)+lead)*3.6,0,1), reach=a*a*(3-2*a);
+      const tuck=front?1:cl((u+lead)*3,0,1);
+      const air=this.flight;
+      const h=front?.41-.31*reach:.12+.23*tuck-.27*reach;
+      const step=front?-.09+.41*reach:-.39+.44*tuck-.16*reach;
+      const angle=front?1.05-1.36*reach:.74-.45*reach;
+      y+=w*(h+air*((front?.4:.29)+lead+.027*S((this.beat||0)-1)-h)-y);
+      z+=w*(L.bz+step+air*((front?-.24:-.46)+lead-step)-z);
+      p+=w*(angle+air*((front?.93:1.22)-angle)-p);
+      if(ave)x+=w*.14*L.bx;
+    }
+    super.foot(L,x,y,z,p);
+  }
+  plumas(dt,o,A){
+    const f=this.openWing, t=this.beat, force=(o.voo?this.power:A.bat??.68);
+    const flap=f*force, fold=1-f, bank=this.curva*this.flight;
+    for(const s of [1,-1]){
+      const n=s===1?'w':'x', b=this.b;
+      const stroke=S(t)+.13*S(2*t+.25);
+      b[n+'a'].rotation.set(.09*flap*K(t),s*(1.13*fold+.06*f),s*(.48*fold+.19*f+.57*flap*stroke)+.044*bank);
+      b[n+'b'].rotation.set(.13*flap*K(t-.6),s*(-1.48*fold+.16*f),s*(.08*fold+.34*flap*S(t-.64)));
+      b[n+'c'].rotation.set(.21*flap*K(t-1),s*(1.42*fold+.11*f),s*(-.91*fold+.31*flap*S(t-1.28)));
+    }
+  }
+
+
+
   // devolve onde fica o assento; pit e rol inclinam quem está montado
   tick(dt, v, o = {}) {
     const vr = v * 5.6, J = this.jeito, A = {}; let pe = null, ar = 0; const calmo = vr < .3 && !o.voo && Math.abs(o.tr || 0) < 1.2 && this.jp > 1.1 && this.ds > .6;
@@ -178,9 +285,16 @@ export class Mount extends Quad {
     }
     const pasto = A.pasto || 0; delete A.pasto; if (o.voo) { // no ar: patas soltas, corpo inclina com a subida e a curva, bate asa para subir e plana quando está rápido
       const T = this.vt = (this.vt || 0) + dt, sobe = cl(o.sobe || 0, -1, 1), pl = cl(v * .32 - .25, 0, 1) * (1 - Math.max(0, sobe)) * (S(T * .9) * .5 + .62); A.asa = 1; A.bat = this.vb = (this.vb ?? 1) + (cl(1 - pl * .86, .14, 1) - (this.vb ?? 1)) * Math.min(1, dt * 4); A.px = -sobe * .38 + Math.min(.16, v * .05); A.pz = -cl((o.tr || 0) * .2, -.5, .5); A.y = S(T * 11) * -.07 * A.bat + S(T * 1.7) * .1; A.nx = -.1; A.ear = -.35; A.tx = .16; }
+    if(this.kd==='uni'||this.kd==='grifo'){
+      this.prepara(dt,vr,o,A,ar);
+      if(ar>0)pe=null;
+    }
     const foot=this.spirit?this.spirit.pose(dt,vr,o,A):o.voo?null:pe;
     this.corpo(dt, o.voo ? .25 : vr, { tr:o.tr, inc:(o.inc||0)*(1-ar), pasto, A, foot, gal:this.ds<.5 });
     { const h = this.b.root.position.y + this.s.position.y, dv = cl(this.sp('esV', vr, 6, .16, dt) - vr, -6, 6), dy = cl(this.sp('esY', h, 11, .14, dt) - h, -.3, .3); this.est.forEach((e, i) => { const s = i ? 1 : -1; e.rotation.x = -dv * .12 + Math.min(.4, vr * .03) + S(this.ph * 12.57 + i * 3) * .16 * this.run; e.rotation.z = s * Math.max(0, .06 - dy * 2.4 + Math.abs(o.tr || 0) * .03); }); }
+    if(this.kd==='grifo')this.plumas(dt,o,A);
+    if(this.noAr>.05)this.piso=0;
+    this.prisma?.tick(dt,vr,ar);
     this.spirit?.update(dt,vr,o.tr||0); const C = this.b.root; if (this.b.ra) for (const [n, s] of [['ra', 1], ['la', -1]]) this.b[n].rotation.set(this.sp(n, -.25 - this.run * .3 + S(this.ph * 12.57 + s) * .16 * this.run, 12, .4, dt), 0, s * .08); this.pit = C.rotation.x; this.rol = C.rotation.z; const dy = this.ed.seat - this.r.root[2], dz = this.ed.z; this.oz = dz + dy * S(this.pit); this.ox = -dy * S(this.rol); return this.s.position.y + C.position.y + dy * K(this.pit) - dz * S(this.pit);
   }
 }
@@ -380,3 +494,42 @@ function espirito(m) {
  return {pose,update,dispose(){for(const x of [geo,fur,fire,light,shard,flameGeo,circle,flames,embers,flowers,petal,pink])x.dispose()}};
 }
 
+
+// Um único lote de estrelas. Compensa o movimento da montaria e descarta teletransportes.
+function prisma(m){
+  const cap=LITE?42:96, geo=new THREE.OctahedronGeometry(1), mat=new THREE.MeshBasicMaterial({depthWrite:false});
+  const stars=new THREE.InstancedMesh(geo,mat,cap), pose=new THREE.Object3D();
+  stars.name='Prisma';stars.frustumCulled=false;stars.count=0;m.g.add(stars);
+  const colors=['#ff547f','#ff9739','#ffef65','#62ffab','#51deff','#668bff','#dd80ff'].map(c=>new THREE.Color(c));
+  const prev=new THREE.Vector3(),delta=prev.clone(), pool=Array.from({length:cap},()=>({life:0}));
+  let credit=0,yaw=0,index=0;
+  return {tick(dt,v,ar){
+    const a=m.g.rotation.y,c=K(yaw-a),s=S(yaw-a);yaw=a;
+    delta.subVectors(prev,m.g.position);prev.copy(m.g.position);
+    const dx=delta.x*K(a)-delta.z*S(a), dz=delta.z*K(a)+delta.x*S(a);
+    const warp=delta.lengthSq()>10;
+    credit+=Math.min(dt,.1)*cl(v*.68,0,1)*(LITE?24:57);
+    let n=0;
+    for(const q of pool){
+      q.life-=dt;
+      if(warp)q.life=0;
+      if(q.life<=0){
+        if(credit<1)continue;
+        credit--;q.color=index++%7;q.life=q.max=.56+Math.random()*.43;
+        q.x=(index%2?1:-1)*(.14+Math.random()*.14);q.y=.09+.034*q.color+ar*1.15;q.z=-.51;
+        q.speed=.6+Math.random()*.54;
+      }else{
+        const x=q.x;
+        q.x=c*x+s*q.z+dx+dt*.21*S(q.life*8+q.color);
+        q.z=c*q.z-s*x+dz-dt*(delta.lengthSq()<1e-9?v*.52:.33);
+        q.y+=delta.y+dt*q.speed;
+      }
+      const u=q.life/q.max,r=.041*S(Math.PI*u);
+      pose.position.set(q.x,q.y,q.z);pose.rotation.set(.17,q.life*4,.42*S(q.life*6));
+      pose.scale.set(r*.68,r*1.53,r*.68);pose.updateMatrix();
+      stars.setColorAt(n,colors[q.color]);stars.setMatrixAt(n++,pose.matrix);
+    }
+    stars.count=n;stars.visible=!!n;
+    if(n){stars.instanceMatrix.needsUpdate=true;stars.instanceColor.needsUpdate=true}
+  },dispose(){stars.removeFromParent();stars.dispose();geo.dispose();mat.dispose()}};
+}

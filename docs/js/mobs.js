@@ -47,7 +47,17 @@ export class Slime {
   hit(c = '#fff') { this.fl = .12; this.sv -= 4; this.u.uFl.value.set(c); }
   tick(dt, st, fl, v) { // mola que estica e achata conforme o que o slime faz
     this.t += dt; this.born = Math.min(1, this.born + dt * 3); const u = this.u; u.uT.value += dt; let g = 1; if (st !== this.st) { this.st = st; this.tt = 0; if (st === 3) this.sv += 9; if (st === 4) { this.sv -= 11; } } this.tt += dt; let y = 0; const V = this.vivo || (this.vivo = new Vivo({ olho: 4.6, corpo: 2.3, ritmo: 2.4, cada: this.d.boss ? 5.5 : 3.6, dura: 1.7 })), livre = st < 2 && v <= .3 && !(fl & 4); V.tick(dt, livre ? 1 : 0, 3); this.s.rotation.y = V.olhaY * .55; if (st === 2) g = .62; else if (st === 3 && this.d.b !== 'dash') { const T = this.d.boss ? .8 : .45, k = Math.min(1, this.tt / T); y = Math.sin(k * Math.PI) * (this.d.boss ? 5.5 : 2); g = 1.22; } else if (v > .3) { const p = this.t * (this.d.boss ? 5 : 8.5), h = Math.abs(Math.sin(p)); y = h * (this.d.boss ? .55 : .42); g = .8 + h * .38; } else { const e = V.ge, w = V.gu; g = 1 + V.resp * .05; if (V.g === 0) { const a = Math.max(0, Math.sin((w - .3) / .4 * Math.PI)) * (w > .3 && w < .7 ? 1 : 0); g += (w < .3 ? -.24 * e : a * .18) - (w > .7 ? .14 * e : 0); y = a * a * .55; } else if (V.g === 1) g += .22 * e; else if (V.g === 2) g += -.2 * e + Math.sin(w * 34) * .035 * e; }
-    if (fl & 4) g = .82; this.sv += (g - this.sq) * 210 * dt; this.sv *= Math.exp(-11 * dt); this.sq = Math.max(.35, Math.min(1.7, this.sq + this.sv * dt)); this.y += (y - this.y) * Math.min(1, dt * 26); this.s.position.y = this.y; this.s.scale.setScalar(this.R * (.2 + .8 * this.born)); u.uSq.value = this.sq; u.uLean.value.y += ((v > .3 ? -.16 : 0) + V.olhaX * .12 - u.uLean.value.y) * dt * 6; u.uLean.value.x += (V.peso * .075 + V.n1 * .02 - u.uLean.value.x) * Math.min(1, dt * 7); this.x.scale.set(1 / Math.sqrt(this.sq), this.sq, 1 / Math.sqrt(this.sq)); this.x.position.set(u.uLean.value.x * 1.1, 0, u.uLean.value.y * 1.1);
+    if(fl&4){g=.82;y=0}
+    const yaw=this.g.rotation.y,turn=yaw-(this.lastYaw??yaw);
+    this.lastYaw=yaw;
+    const lean=Math.max(-.21,Math.min(.21,-Math.atan2(Math.sin(turn),Math.cos(turn))*.036/Math.max(dt,.005)))*Math.min(1,v*.5);
+    u.uLean.value.x+=(lean-u.uLean.value.x)*(1-Math.exp(-9*dt));
+    const steps=Math.max(1,Math.ceil(Math.min(.15,dt)*90)),h=Math.min(.15,dt)/steps;
+    for(let j=0;j<steps;j++){
+      this.sv+=((g-this.sq)*210-12*this.sv)*h;
+      this.sq=Math.max(.35,Math.min(1.7,this.sq+this.sv*h));
+    }
+    this.y+=(y-this.y)*(1-Math.exp(-29*dt)); this.s.position.y = this.y; this.s.scale.setScalar(this.R * (.2 + .8 * this.born)); u.uSq.value = this.sq; u.uLean.value.y += ((v > .3 ? -.16 : 0) + V.olhaX * .12 - u.uLean.value.y) * dt * 6; u.uLean.value.x += (V.peso * .075 + V.n1 * .02 - u.uLean.value.x) * Math.min(1, dt * 7); this.x.scale.set(1 / Math.sqrt(this.sq), this.sq, 1 / Math.sqrt(this.sq)); this.x.position.set(u.uLean.value.x * 1.1, 0, u.uLean.value.y * 1.1);
     if (this.fl > 0) { this.fl -= dt; if (this.fl <= 0) u.uFl.value.setScalar(0); } else if (this.d.b === 'bomba' && st === 2) u.uFl.value.setRGB(1.6, .8, .2).multiplyScalar(Math.sin(this.tt * 30) > 0 ? 1 : 0); else if (fl & 1) u.uFl.value.setRGB(.25, .6, 1).multiplyScalar(.55 + .1 * Math.sin(this.t * 3)); else u.uFl.value.setScalar(0); const G = fl & 8 ? .3 : fl & 2 ? .22 : this.k === 'fogo' || this.k === 'raio' ? .12 : 0; u.uGlow.value += (G - u.uGlow.value) * dt * 5;
   }
   dispose() { this.m.dispose(); this.ol.dispose(); this.fm.dispose(); this.g.parent && this.g.parent.remove(this.g); }

@@ -1,3 +1,4 @@
+import {oniPose,silkPose} from './movKazemori.js';
 // Monstros articulados: esqueletos, magos, trolls, golens, cobras, quimeras, lobos, espectros e os chefes dos capítulos 2 a 5.
 import * as THREE from 'three';
 import { MOBS } from './data.js';
@@ -132,12 +133,18 @@ const Extra = B => class extends B {
   antes(dt, st, a) { this.born = Math.min(1, this.born + dt * 2.2); if (st !== this.st) { this.st = st; this.tt = 0; } this.tt += dt; const e = this.born, n = e < 1 ? 1 - Math.pow(1 - e, 3) + S(e * PI) * .12 : 1; this.s.scale.setScalar(this.k0 * Math.max(.05, n)); const g = this.g.rotation.y, tr = Math.atan2(S(g - this.pa), K(g - this.pa)) / Math.max(dt, .004); this.pa = g; this.trs = (this.trs || 0) + (cl(tr, -8, 8) - (this.trs || 0)) * Math.min(1, dt * 9); return this.trs; }
 };
 const PI = Math.PI;
-class MB extends Extra(Bipede) { tick(dt, st, fl, v, o = {}) { const tr = this.antes(dt, st); if (fl & 4) { v = 0; } this.corpo(dt, v, fl & 4 ? 0 : st, { tr, mv: o.mv }); if (fl & 4) { this.b.head.rotation.z += S(this.t * 5) * .3; this.b.chest.rotation.z += S(this.t * 5 + 1) * .12; } if (o.vira) this.s.rotation.y = 0; if (this.d.n && /^(auto|dron|chal|valv|titan)$/.test(this.kk)) gira(this, dt, fl & 4 ? 0 : st, o.mv); if (this.kk === 'wanyu' || this.kk === 'rodao' || this.kk === 'orochi') anima(this, dt, fl & 4 ? 0 : st, v); this.luz(dt, st, fl); } }
+class MB extends Extra(Bipede) { tick(dt, st, fl, v, o = {}) { const tr = this.antes(dt, st); if (fl & 4) { v = 0; } this.corpo(dt, v, fl & 4 ? 0 : st, { tr, mv: o.mv }); 
+    const braking=cl(((this.oldSpeed??v)-v)/Math.max(dt,.005),-12,12);
+    this.oldSpeed=v;
+    const sway=this.sp('inertia',-.011*braking,13,.72,dt);
+    this.b.chest.rotation.x+=sway;
+    this.b.head.rotation.x-=sway*.61;
+    if (fl & 4) { this.b.head.rotation.z += S(this.t * 5) * .3; this.b.chest.rotation.z += S(this.t * 5 + 1) * .12; } if(this.kk==='oni'||this.kk==='shuten')oniPose(this,dt,fl&4?0:st,o.mv); if (o.vira) this.s.rotation.y = 0; if (this.d.n && /^(auto|dron|chal|valv|titan)$/.test(this.kk)) gira(this, dt, fl & 4 ? 0 : st, o.mv); if (this.kk === 'wanyu' || this.kk === 'rodao' || this.kk === 'orochi') anima(this, dt, fl & 4 ? 0 : st, v); this.luz(dt, st, fl); } }
 class MS extends Extra(Serpe) { tick(dt, st, fl, v, o = {}) { const tr = this.antes(dt, st); this.corpo(dt, v, fl & 4 ? 0 : st, { tr, mv: o.mv }); if (fl & 4) this.b.head.rotation.z += S(this.t * 5) * .4; this.luz(dt, st, fl); } }
 class MP extends Extra(Planta) { tick(dt, st, fl, v, o = {}) { const tr = this.antes(dt, st); this.corpo(dt, fl & 4 ? 0 : v, fl & 4 ? 0 : st, { tr, mv: o.mv }); if (fl & 4) this.b.head.rotation.z += S(this.t * 5) * .4; this.luz(dt, st, fl); } }
 class MQ extends Extra(Quad) {
   tick(dt, st, fl, v, o = {}) { const tr = this.antes(dt, st), M = MV[o.mv] || {}, P = AQ[M.p] || AQ[this.dd.golpe] || AQ.morde; let A = {}, foot = null; if (fl & 4) st = 0; if (st === 2) { const u = ss(0, .6, this.tt / (M.w || .5)); for (const k in P[0]) A[k] = P[0][k] * u; } else if (st === 3) A = { ...P[1] }; else if (st === 4) { const u = 1 - ss(0, .7, this.tt / (M.r || .5)); for (const k in P[1]) if (k !== 'py') A[k] = P[1][k] * u; } if (st === 3 && P[1].py) A.py = P[1].py * ss(0, 1, this.tt / (M.s || .35));
     const pt = A.pt || 0; if (pt && st < 4) { const w = ss(0, .8, this.tt / (st === 2 ? M.w || .5 : .12)); foot = i => i ? (v > 1 ? null : [0, 0, 0, 0]) : st === 2 ? [.12, .75 * w, .22 * w, -.6 * w] : [-.1, .75 * (1 - w), .22 + .5 * w, .5 * (1 - w)]; } else if (A.voo) foot = i => i < 2 ? [0, .35, .45, -.5] : [0, .25, -.4, .9];
-    if (fl & 4) { A.hz = S(this.t * 5) * .4; A.y = -.1; } if (this.b.g1) { const t = this.t; this.b.g1.rotation.set(0, 0, 0); } this.corpo(dt, v, { tr, A, foot, gal: st === 3 && M.t === 'carga' }); if (this.b.g1) { const t = this.t, q = M.t === 'raios' && (st === 3 || st === 2) ? 1 : 0; this.b.g1.rotation.set(S(t * 1.9) * .08 - q * .3, S(t * .7) * .35, S(t * 1.1) * .08); this.b.g2.rotation.set(S(t * 1.9 - 1) * .1 - q * .4 + (this.rec > .3 ? -.3 : 0), S(t * .9 + 1) * .5, 0); this.b.cj.rotation.set(S(t * 2.3) * .3, S(t * 1.3) * .5, 0); } this.luz(dt, st, fl); }
+    if (fl & 4) { A.hz = S(this.t * 5) * .4; A.y = -.1; } if (this.b.g1) { const t = this.t; this.b.g1.rotation.set(0, 0, 0); } this.corpo(dt, v, { tr, A, foot, gal: st === 3 && M.t === 'carga' }); if (this.b.g1) { const t = this.t, q = M.t === 'raios' && (st === 3 || st === 2) ? 1 : 0; this.b.g1.rotation.set(S(t * 1.9) * .08 - q * .3, S(t * .7) * .35, S(t * 1.1) * .08); this.b.g2.rotation.set(S(t * 1.9 - 1) * .1 - q * .4 + (this.rec > .3 ? -.3 : 0), S(t * .9 + 1) * .5, 0); this.b.cj.rotation.set(S(t * 2.3) * .3, S(t * 1.3) * .5, 0); } if(this.kk==='joro'||this.kk==='jorog')silkPose(this,dt,fl&4?0:st,o.mv);this.luz(dt, st, fl); }
 }
 export const novo = (k, s) => new ({ b: MB, s: MS, q: MQ, p: MP })[EM[k][0]](k, s);

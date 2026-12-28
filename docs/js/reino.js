@@ -1,5 +1,6 @@
 // Construções da V3: castelo e muralha de Aurélia, sítios, moinhos, portais e marcos de viagem.
 import * as THREE from 'three';
+import { ajusta } from './mapaedit.js';
 import { H, OBJ, POI, CASTLE, WALLR, WAYS, pathDist } from './terrain.js';
 import { U, toon, TM, OL, mesh, Kit, tex } from './mats.js';
 const S = Math.sin, K = Math.cos, ST = ['#cfc8b8', '#f6efdd'], SD = '#b3aa98', RF = ['#3f6fc0', '#6fa4ea'], W1 = '#8a5a3a', W2 = '#6a4330', GO = '#f0c35a', RED = '#c8364a';
@@ -16,7 +17,7 @@ function castle() {
   for (const [x, y, z] of [[-6.4, 12.9, 4.4], [6.4, 12.9, 4.4], [-6.2, 15.9, -4.2], [6.2, 15.9, -4.2]]) flag(k, x, y, z); flag(k, 0, 21.4, -1.8, '#ffd45e', 1.5); return [k.geo(), g.geo()];
 }
 export function reino(sc, W) {
-  const see = toon({ see: 1, rim: .18 }), big = toon({ see: 2, rim: .18 }), glow = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.6, 1.6, 1.6) }), put = (o, g, e, m = see, em = W.winM, dy = -.05) => { const x = new THREE.Group(); if (g) x.add(mesh(g, m, m === big ? null : OL.see)); if (e) x.add(new THREE.Mesh(e, em)); x.position.set(o.x, H(o.x, o.z) + dy, o.z); x.rotation.y = o.a || 0; x.scale.setScalar(o.s || 1); sc.add(x); return x; };
+  const see = toon({ see: 1, rim: .18 }), big = toon({ see: 2, rim: .18 }), glow = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.6, 1.6, 1.6) }), put = (o, g, e, m = see, em = W.winM, dy = -.05) => { const x = new THREE.Group(); if (g) x.add(mesh(g, m, m === big ? null : OL.see)); if (e) x.add(new THREE.Mesh(e, em)); x.position.set(o.x, H(o.x, o.z) + dy, o.z); x.rotation.y = o.a || 0; x.scale.setScalar(o.s || 1); sc.add(x); return ajusta(x, { ...o, es: 0 }); };
   put({ ...CASTLE, a: .25 }, ...castle());
   // muralha em seis trechos, com torres e três portões
   const R = POI.reino, seg = new Map(), at = a => { const q = Math.floor((a + 7) * 1.2); if (!seg.has(q)) seg.set(q, [new Kit(), new Kit()]); return seg.get(q); }, gt = [0, Math.PI / 2, -Math.PI / 2], open = (a, w) => gt.some(g => Math.abs(Math.atan2(S(a - g), K(a - g))) < w), y0 = H(R.x, R.z);

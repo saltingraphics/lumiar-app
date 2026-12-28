@@ -48,5 +48,6 @@ export const GESTO = {
   eng: [(P, e, u) => { P.aLx -= 2.1 * e; P.aLz += S(u * PI * 4) * .16 * e; P.fLx -= 1.3 * e; P.headX -= .06 * e; P.cx -= .05 * e; }, (P, e) => { P.cx -= .22 * e; P.headX -= .2 * e; P.aLz += .5 * e; P.aLx += .25 * e; P.fLx -= .5 * e; }],
   bardo: [(P, e, u) => { const k = S(u * PI * 6); P.cz += k * .06 * e; P.headZ += k * .13 * e; P.hipX += k * .012 * e; P.aLx -= .55 * e; P.fLx -= .6 * e; P.aLz += (.3 + k * .15) * e; }, (P, e) => { P.headX -= .16 * e; P.headZ += .12 * e; P.cx -= .07 * e; P.aLz += .35 * e; }],
   malog: [(P, e, u) => { const k = S(u * PI * 2); P.headZ += k * .34 * e; P.headX -= .05 * e; P.cz += k * .05 * e; }, (P, e, u) => { const b = S(u * PI * 4); P.cx += (.05 + b * .06) * e; P.hipY -= (.012 + b * .006) * e; P.headX -= .1 * e; }],
+  weld: [(P, e, u) => { P.aLx -= 1.6 * e; P.aLz += S(u * PI * 4) * .14 * e; P.fLx -= 1.2 * e; olhaMao(P, e); }, (P, e, u) => { P.cx -= .16 * e; P.headX -= .18 * e; P.headY += S(u * PI * 2) * .4 * e; P.aLz += .45 * e; P.fLx -= .6 * e; }],
   reaper: [(P, e, u) => { P.py += .1 * e; P.cy += S(u * PI * 2) * .26 * e; P.headZ += .16 * e; P.aLz += .4 * e; P.aLx -= .3 * e; }, (P, e) => { P.aLx -= .85 * e; P.fLx -= .75 * e; P.aLz += .1 * e; olhaMao(P, e); P.headZ += .1 * e; }],
 };

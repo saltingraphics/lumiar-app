@@ -1,6 +1,6 @@
 // Terras de Kazemori: a ilha do outro lado do mar. Forma, caminhos, rios, objetos e colisão, sem nada de tela.
 // O centro fica em KX; aqui dentro as contas usam u = x - KX e v = z. Tudo pesado só é montado na primeira visita.
-import { noise, fbm, ss, sorteio } from './ruido.js';
+import { noise, fbm, ss, sorteio } from './ruido.js'; import { aplica } from './mapaedit.js';
 const hyp = Math.hypot, S = Math.sin, K = Math.cos;
 export const KX = 6000, KR = 1150, KSPAN = 2400, KW = -1.05;
 export const noKaze = x => x > 4500 && x < 7600;
@@ -79,7 +79,7 @@ export const KBK = BK;
 export const karroz = (x, z, h) => { const u = x - KX; if (pesos(u, z)[1] < .8 || cam(u, z) < 5) return 0; const q = h / 1.35, f = q - Math.floor(q); return h > -.2 && f < .12 ? 1 : 0; };
 // ---------- objetos ----------
 export const KO = []; const GC = 6, grid = new Map(), ch = (x, z) => (Math.floor((x - KX) / GC) + 400) * 900 + Math.floor(z / GC) + 400;
-const bota = o => { KO.push(o); if (!o.cr) return; const e = o.cr + 1; for (let i = Math.floor((o.x - e) / GC); i <= Math.floor((o.x + e) / GC); i++) for (let j = Math.floor((o.z - e) / GC); j <= Math.floor((o.z + e) / GC); j++) { const k = ch(i * GC + 1, j * GC + 1); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); } };
+const bota = o => { KO.push(o); prende(o); }, prende = o => { if (!o.cr) return; const e = o.cr + 1; for (let i = Math.floor((o.x - e) / GC); i <= Math.floor((o.x + e) / GC); i++) for (let j = Math.floor((o.z - e) / GC); j <= Math.floor((o.z + e) / GC); j++) { const k = ch(i * GC + 1, j * GC + 1); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(o); } };
 export const kperto = (x, z) => { if (!pronta) abre(); return grid.get(ch(x, z)) || []; };
 export const kblocked = (x, z, d) => { if (!pronta) abre(); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const o of grid.get(ch(x + a * GC, z + b * GC)) || []) if (hyp(o.x - x, o.z - z) < d + o.cr) return true; return false; };
 export function ksolve(p, r = .4) {
@@ -123,7 +123,7 @@ function abre() {
     const M = MIX[zn]; let q = r() * M.reduce((s, e) => s + e[1], 0), k = M[0][0]; for (const [n, p] of M) { if ((q -= p) < 0) { k = n; break; } } const s = k === 'kped' ? .5 + r() * r() * 1.9 : k === 'kaza' ? .6 + r() * .8 : k === 'kced' ? 1.05 + r() * .8 : k === 'kcer' || k === 'kmom' ? 1 + r() * .75 : k === 'kbamb' ? .95 + r() * .5 : .95 + r() * .6, cr = (CRR[k] || 0) * s; if (cr && kblocked(x, z, cr + (k === 'kbamb' ? .9 : 1.7))) continue; bota({ k, x, z, a: r() * 6.283, s, cr });
   }
 }
-export const montaKaze = () => abre();
+let mudou = 0; export const montaKaze = () => { abre(); if (!mudou) { mudou = 1; if (aplica('k', KO, KHG)) { grid.clear(); for (const o of KO) prende(o); } } };
 // ---------- gente, marcos, colheita e monstros ----------
 export const KWAYS = [[4.6, 905, 'Hanamori'], [6, 474, 'Encruzilhada das Pétalas'], [-424, 551, 'Terraços de Arroz'], [434, 408, 'Bambuzal Sussurrante'], [-98, 68, 'Lago das Mil Luas'], [-592, 47, 'Monte dos Mil Torii'], [697, 88, 'Pousada das Sete Fontes'], [-438, -424, 'Planície dos Lamentos'], [-82, -392, 'Pé de Yukigane'], [562, -462, 'Costa do Dragão'], [686, 654, 'Aldeia das Raposas']].map(([x, z, n]) => ({ x: KX + x, z, n, kz: 1 }));
 export const KNPC = {

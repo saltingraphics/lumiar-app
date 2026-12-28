@@ -15,17 +15,27 @@ const NA={
 };
 export const MICO = { elmo: 'Coroa do Micélio', peito: 'Relicário de Esporos', botas: 'Passos do Réquiem' };
 const tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k), num = (s, L) => { const n = +String(s).slice(1); return Number.isInteger(n) && n >= 1 && n <= L.length ? n : 0; };
+// Oficina da Aurora: parafusadeiras (b1 a b15, as cinco últimas só nos únicos) e relíquias (a + lugar + x + número)
+export const NB = ['Faísca de Bolso', 'Chave de Convés', 'Rebitadora de Mina', 'Agulha de Precisão', 'Tambor de Latão', 'Vespa da Oficina', 'Prensa de Cerco', 'Biela a Vapor', 'Rosa de Catraca', 'Condutor de Trilhos'];
+export const NR = [['Baluarte do Carneiro', 'Seda da Lua Afogada', 'Sentinela do Estreito', 'Jardim das Mariposas', 'Dorso do Basilisco', 'Oráculo da Ampulheta', 'Pacto da Fornalha', 'Vestes da Geada Eterna', 'Couraça do Escaravelho', 'Sobrepeliz das Nove Chamas', 'Muralha do Urso Cinzento', 'Relicário do Fim do Dia', 'Cota do Javali de Ferro', 'Dália do Pântano', 'General da Tempestade'], ['Chapéu do Astrólogo', 'Mandíbula de Kharon', 'Diadema de Lírio', 'Visor da Vigília', 'Capuz do Sol Negro', 'Máscara de Ferro Rubro', 'Tiara dos Cristais', 'Elmo do Besouro-Rei', 'Máscara da Raposa de Sal', 'Carrasco da Caldeira', 'Véu do Bicho-da-Seda', 'Coroa da Serpente Viva', 'Bruxa da Maré', 'Focinho do Inverno', 'Máscara do Trovão'], ['Passos de Cerco', 'Botinas da Astrônoma', 'Pisada Vulcânica', 'Sapatilhas de Orvalho', 'Grevas do Rinoceronte', 'Voo da Borboleta', 'Marcha de Bronze', 'Neve Silenciosa', 'Galope do Carneiro', 'Viajante do Eclipse'], ['Luvas do Arcanista', 'Punhos do Colosso', 'Garras de Madrepérola', 'Manoplas da Fera', 'Pacto de Gelo', 'Escamas de Azinhavre', 'Luvas da Lua Minguante', 'Guarda do Relâmpago', 'Fios da Tecelã', 'Quebra-Muralhas']];
+export const LR = ['peito', 'elmo', 'botas', 'luvas'], UR = [[1, 2, 7, 12], [1, 2, 7, 12], [3, 6], [2, 5]]; // UR: as que só existem como item único
+// Metade das relíquias é de magia (manto), metade de corpo a corpo (placa)
+export const feitoR = sk => { const m = /^a([0-3])x(\d+)$/.exec(sk || ''); return m ? (+m[1] + +m[2] - 1) % 2 ? 'manto' : 'placa' : ''; };
+const skR = (sk, sl) => { const m = /^a([0-3])x(\d+)$/.exec(sk); if (!m || LR[m[1]] !== sl || UR[m[1]].includes(+m[2])) return ''; return NR[m[1]][m[2] - 1] || ''; }, livresR = n => NR[n].map((_, i) => i + 1).filter(i => !UR[n].includes(i));
 // Nome do modelo, ou '' quando ele não serve naquele lugar
 export function skNome(sk, sl, cls, r) {
   if (typeof sk !== 'string') return '';
   if (sk === 'mico') return tem(MICO, sl) ? MICO[sl] : '';
   if (sl === 'elmo' && sk[0] === 'e' && 'e' + num(sk, NE) === sk) return NE[num(sk, NE) - 1];
   if (sl === 'peito' && sk[0] === 'c' && 'c' + num(sk, NC) === sk) return NC[num(sk, NC) - 1];
+  if (sk[0] === 'a' && sk[2] === 'x') return skR(sk, sl);
+  if (sl === 'arma' && cls === 'weld') { const n = +sk.slice(1); return sk[0] === 'b' && NB[n - 1] && 'b' + n === sk ? NB[n - 1] : ''; }
   if (sl === 'arma' && tem(NA, cls)) { if (sk === 'estrela') return r === 4 ? NA[cls][5] : ''; const i = TMS.indexOf(sk); return i < 0 ? '' : NA[cls][i]; }
   return '';
 }
 export const temaEstrela = cls => tem(NA, cls) ? NA[cls][6] : '';
-export const skSorteia = (sl, cls, r, rnd) => sl === 'elmo' ? 'e' + (1 + (rnd() * NE.length | 0)) : sl === 'peito' ? 'c' + (1 + (rnd() * NC.length | 0)) : sl === 'arma' && tem(NA, cls) ? r === 4 && rnd() < .5 ? 'estrela' : TMS[rnd() * TMS.length | 0] : '';
+export const skSorteia = (sl, cls, r, rnd) => { const n = LR.indexOf(sl); if (n > 1 || n >= 0 && rnd() < .3) { const L = livresR(n); return 'a' + n + 'x' + L[rnd() * L.length | 0]; } if (sl === 'arma' && cls === 'weld') return 'b' + (1 + (rnd() * NB.length | 0)); return skS0(sl, cls, r, rnd); };
+const skS0 = (sl, cls, r, rnd) => sl === 'elmo' ? 'e' + (1 + (rnd() * NE.length | 0)) : sl === 'peito' ? 'c' + (1 + (rnd() * NC.length | 0)) : sl === 'arma' && tem(NA, cls) ? r === 4 && rnd() < .5 ? 'estrela' : TMS[rnd() * TMS.length | 0] : '';
 // Peças que combinam com quem carrega: além do sorteio comum, estes monstros têm as deles
 const e = n => 'e' + (NE.indexOf(n) + 1), c = n => 'c' + (NC.indexOf(n) + 1), G = [
   [['fogo', 'magma', 'obsid', 'golmag', 'cinzal', 'wanyu', 'zenki', 'colosso'], ['brasas', e('Guardião da Caldeira'), e('Chama da Guarda'), e('Forno de Cerco'), e('Devorador de Sóis'), c('Forja Ambulante'), c('Vestígio da Fênix'), c('Guardião de Basalto')]],

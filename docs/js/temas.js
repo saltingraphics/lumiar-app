@@ -1,5 +1,6 @@
 // Aparência de cada peça de equipamento: o fim do nome do item diz de onde ele veio, e isso define cor, material e formato.
 // a principal · b clara · d escura · o metal/acabamento · g brilho · f família de formato
+import { UNICOS } from './unicos.js';
 const T = (n, s, a, b, d, o, g, f) => ({ n, s, a, b, d, o, g, f });
 export const TEMAS = {
   yokaria: T('de Yokaria', 'do Vale de Yokaria', '#b8404a', '#ffe6c0', '#3a2440', '#e8b04a', '#ffb45a', 'lua'),
@@ -12,6 +13,6 @@ export const TEMAS = {
 };
 const FIM = Object.entries(TEMAS).sort((a, b) => b[1].s.length - a[1].s.length);
 export const temaDe = it => { if (!it) return ''; if (it.tm && TEMAS[it.tm]) return it.tm; for (const [k, t] of FIM) if (it.n && it.n.endsWith(t.s)) return k; return 'simples'; };
-export const vesteI = i => temaDe(i) + '.' + i.r + (i.w || i.sk ? '.' + (i.w || '') : '') + (i.sk ? '.' + i.sk : '');
+export const vesteI = i => { const sk = i.uq && UNICOS[i.uq] && UNICOS[i.uq].sk || i.sk; return temaDe(i) + '.' + i.r + (i.w || sk ? '.' + (i.w || '') : '') + (sk ? '.' + sk : ''); };
 // Resumo que viaja na rede: arma, elmo, peito, botas, amuleto como "tema.raridade"
-export const vesteDe = v => ['arma', 'elmo', 'peito', 'botas', 'amuleto'].map(k => { const i = v.eq && v.eq[k]; return i && !(k === 'elmo' && v.elmo === 0) ? vesteI(i) : ''; }).join();
+export const vesteDe = v => ['arma', 'elmo', 'peito', 'botas', 'amuleto', 'luvas'].map(k => { const i = v.eq && v.eq[k]; return i && !(k === 'elmo' && v.elmo === 0) ? vesteI(i) : ''; }).join();

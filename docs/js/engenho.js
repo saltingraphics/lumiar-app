@@ -23,13 +23,13 @@ export const ENGENHO = {
   // Fim de uma máquina: estourada (força f) ou só desmontada
   estouraMq(p, s, f, r) { this.sv.delete(s.i); this.emit('mqboom', s.mq, r2(s.x), r2(s.z), r2(r * s.M0.ar), s.el === 'fis' ? 'fogo' : s.el, f > 3 ? 1 : 0); s.A(r, f * s.f, s.el === 'fis' ? 'fogo' : s.el, { kb: 1.8, stun: .8, burn: 1, srv: 1 }, s.x, s.z); },
   desmonta(s) { this.sv.delete(s.i); this.emit('mqcai', s.mq, r2(s.x), r2(s.z)); },
-  quebra(s) { const p = this.pl[s.o]; if (p && s.mq === 'meka') return this.estouraMq(p, s, 2.5, 4.5); this.desmonta(s); },
+  quebra(s) { if (s.mq === 'bast') return this.caiBast(s); const p = this.pl[s.o]; if (p && s.mq === 'meka') return this.estouraMq(p, s, 2.5, 4.5); this.desmonta(s); },
   // Runa Eco numa máquina: cada disparo sai de novo com metade da força
   ecoMq(p, s, t) { if (s.M0.eco) this.at(t, () => { const m = this.mb.get(s.tg); if (!m || !this.sv.has(s.i) || p.down) return; const d = s.dm; s.dm = d * .5; this.golpeS(p, s, m); s.dm = d; }); },
   // Runa que mexe em projétil transforma a rajada do Meka em balas de verdade, que dividem, saltam, perseguem e atravessam
   balas(M) { return M.multi || M.roda || M.fork || M.chain || M.perf || M.home || M.esp || M.fim || M.sp !== 1 || M.tz !== 1; },
   mira(p, x, z, R) { const f = this.mb.get(p.foco); let b = null, bd = 99; for (const m of this.mb.values()) { if (m.imune || m.col && m.col !== p.i || m.d.calm && m.ag < this.t - 6 || (m.d.boss || m.d.elite || m.chefe || m.d.still) && m.ag < this.t - 8 && !m.st) continue; const d0 = hyp(m.x - x, m.z - z) - m.d.r; if (d0 > R) continue; const d = d0 - (m === f && m.ag > this.t - 4 ? 3 : 0); if (d < bd) { bd = d; b = m; } } return b; },
-  maquina(p, s, dt) {
+  maquina(p, s, dt) { if (s.mq === 'bast') return p.v.cls === 'weld' ? this.bast(p, s, dt) : this.desmonta(s);
     const T = this.t, vai = v => { s.x += S(s.a) * v * dt; s.z += K(s.a) * v * dt; solve(s, .6); };
     if (s.mq === 'torre') {
       if (area(p.x) !== area(s.x) || hyp(p.x - s.x, p.z - s.z) > 40) return this.desmonta(s); if (T > s.fim) return s.quente ? this.estouraMq(p, s, 6.2 * (s.M0.va === 'b' ? 1.4 : 1), 4.8 * (s.M0.va === 'b' ? 1.15 : 1)) : this.desmonta(s);

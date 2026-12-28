@@ -1,3 +1,4 @@
+import {fios} from './seda.js';
 // Eventos novos da simulação → imagem e som. Devolve true quando cuidou do evento.
 import { CLS, MOBS, CAPS, QUESTS, BIOMAS, EL } from './data.js'; import { MV } from './golpes.js'; import { TRILHAS } from './missoes.js'; import { ARCA } from './areas.js'; import { FXM, pal } from './vfx.js'; import { AR, area, mapa } from './areas.js'; import { TEMA } from './cenas.js'; import { WATER, H } from './terrain.js'; import { noKaze } from './kaze.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot;
@@ -20,11 +21,19 @@ export function reage(e, a, X) {
     case 'grito': if (m) { som(a[1] === 'lobo' || a[1] === 'lobso' ? 'uivo' : 'roar', m.x, m.z, 300); fx.ring(m.x, m.z, 5, '#fff2c8', .5); fx.ring(m.x, m.z, 7.5, '#ffb04a', .7); if (D(m.x, m.z) < 18) fx.shake = Math.max(fx.shake, .7); } return true;
     case 'golpe': if (m) { const M = MV[a[1]] || {}, t = M.t; som({ mira: 'bow', tiro: 'bow', cone: 'sword2' }[t] || (M.el === 'fogo' ? 'fire' : m.s.R > 1 ? 'sword2' : 'sword'), m.x, m.z); if (t === 'cone' || /corte|clava|patada|gira|tres|mordida|rabada/.test(a[1])) { const g = m.s.R * .7 + (M.R || 2.4); fx.corte(m.x, m.z, m.a, a[1] === 'clava' ? 2 : Math.random() < .5 ? 1 : 0, M.el || 'fis', g, { eco: 1, l: .24, h: m.s.R * .35 }); } } return true;
     case 'sopro': fx.sopro(() => { const q = MS.get(a[0]); return q && { x: q.x, z: q.z, a: q.a, r: q.s.R * 1.1, h: q.s.R * 1.1 + .3 }; }, a[1], a[2], a[3], a[4]); if (m) { if (a[1] === 'bala') { for (let i = 0; i < a[4] / .09; i++) setTimeout(() => som('tiro', m.x, m.z, 60), i * 90); } else som(a[1] === 'gelo' ? 'frio' : a[1] === 'vapor' ? 'vapor' : 'fire', m.x, m.z); } return true;
-    case 'fx': { const f = FXM[a[0]]; if (a[0] === 'suga') { const [, x, z, x1, z1] = a; for (let i = 0; i < 14; i++) { const u = i / 14; fx.part(x1 + (x - x1) * u, gy(x, z) + 1, z1 + (z - z1) * u, (x - x1) * 1.4, .4, (z - z1) * 1.4, i % 2 ? '#c59bff' : '#ff6b8f', .3, .5, 0, 0, 1); } return true; } if (!f) return false; const s = f(fx, a[1], a[2], a[3]); if (s) som(s, a[1], a[2]); return true; }
+    case 'fx': {
+      if(a[0]==='seda'){
+        fx.decal(a[1],a[2],a[3],1.18,fios,'#d2b9ff');return true;
+      }
+      const f = FXM[a[0]]; if (a[0] === 'suga') { const [, x, z, x1, z1] = a; for (let i = 0; i < 14; i++) { const u = i / 14; fx.part(x1 + (x - x1) * u, gy(x, z) + 1, z1 + (z - z1) * u, (x - x1) * 1.4, .4, (z - z1) * 1.4, i % 2 ? '#c59bff' : '#ff6b8f', .3, .5, 0, 0, 1); } return true; } if (!f) return false; const s = f(fx, a[1], a[2], a[3]); if (s) som(s, a[1], a[2]); return true; }
     case 'fase': if (m) { fx.boom(m.x, m.z, 5, [m.s.d.c, '#ffffff', '#ffe08a']); fx.pillar(m.x, m.z, m.s.d.c, 3, 18, 1.6); fx.shake = 1.4; snd.play('roar'); snd.play('boom'); } if (a[2]) cartao('', a[2], '', 3600, 'fase'); return true;
     case 'chefe': cartao('Chefe', MOBS[a[1]].n, MOBS[a[1]].d, 4200, 'chf'); snd.play('lider'); fx.shake = 1; return true;
     case 'aggro': if (m && !m.viu) { m.viu = 1; if (Math.random() < .3) som(snd.VOZ[m.k] || 'rosna', m.x, m.z, 500); if (m.rk) { som('raro', m.x, m.z, 900); if (m.rk > 1) toast(`<span style="color:#ff9a3c">${m.nm}</span><small>Monstro único</small>`, 1, 2800); } } return true;
-    case 'est': { const h = HS.get(a[0]); if (h) h.est = X.T + a[2]; if (a[0] === X.id) snd.play('hveneno'); return true; }
+    case 'est': {
+      if(a[1]==='seda'&&a[0]===X.id){
+        me.sedaT=X.T+a[2];me.x=a[3];me.z=a[4];toast('Preso na teia!');return true;
+      }
+      const h = HS.get(a[0]); if (h) h.est = X.T + a[2]; if (a[0] === X.id) snd.play('hveneno'); return true; }
     case 'emp': X.empurra(a[0], a[1], a[2]); return true;
     case 'lugar': snd.play('portal'); X.fade(); return true;
     case 'limpo': fx.pillar(a[1], a[2], '#ffe08a', 3, 20, 2.4); fx.ring(a[1], a[2], 9, '#ffe08a', 1); snd.play('lvl'); { const F = QUESTS.find(q => q.lugar === a[0] && q.fim); if (F) { setTimeout(() => cartao('', '', F.fim, 9000, 'ler'), 1300); return true; } } setTimeout(() => cartao('', a[0] === 'mapa' ? 'Mapa vencido' : a[0] === 'provacao' ? 'A estátua acordou' : 'O caminho está livre', a[0] === 'provacao' ? 'Siga pelo corredor do fundo e escolha sua vocação' : 'Um portal dourado leva para fora', 4200), 900); return true;

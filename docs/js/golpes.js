@@ -13,7 +13,7 @@ export const MV = {
   foice: G('pata', 'cone', .35, .16, .35, 2.4, .8, { an: 1.4, cb: 3, cd: 2.2 }),
   vendaval: G('pata', 'leque', .7, .3, .6, 11, .9, { n: 3, an: .3, sp: 14, pr: 'lamina', cd: 5 }),
   lufada: G('corte', 'leque', .75, .3, .6, 12, .95, { n: 5, an: .24, sp: 12, pr: 'lamina', cd: 5.5 }),
-  kanabo: G('clava', 'circ', .9, .25, .8, 3.4, 1.5, { ar: 2.5, off: 1.8, kb: 1.2, cr: 1, cd: 2.6 }),
+  kanabo: G('clava', 'cone', .9, .68, .8, 3.4, .75, { an: 1.24, volta: .46, kb: .6, cr: 1, cd: 2.6 }),
   teia: G('pata', 'alvo', .7, .35, .6, 12, 1.1, { ar: 2.2, tm: .9, n: 2, el: 'veneno', cd: 5 }),
   lamento: G('conjura', 'tiro', .8, .3, .6, 11, .85, { n: 5, sp: 7.5, an: .32, pr: 'sombra', cd: 5 }),
   iai: G('avanca', 'bote', .7, .18, .5, 7, 1.4, { mn: 2, L: 6.4, cd: 5.5 }),

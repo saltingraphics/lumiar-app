@@ -1,6 +1,6 @@
 // Mapa compartilhado: relevo, caminhos, objetos e colisões. Sem nada de tela, para a simulação e os testes usarem.
 import { area, dentro, borda, empurra, HF, AR, PORTAS, BAUS } from './areas.js';
-import { AWAY } from './abismo.js'; import { VLV, VNPC, VWAY, VSPOT } from './vale.js';
+import { aplica, muda, PISOS, noPiso } from './mapaedit.js'; import { AWAY } from './abismo.js'; import { VLV, VNPC, VWAY, VSPOT } from './vale.js';
 import { noise, fbm, ss } from './ruido.js';
 import { KB, KP, KLV, KSAFE, kzone, KH, KHG, ksolve, kvoo, kperto, kblocked, kpath, noKaze, KWAYS, KNPC, KNODES, KCAMPS } from './kaze.js';
 export { noise, fbm, dentro, noKaze };
@@ -46,7 +46,8 @@ export const FARMS = [{ x: 17, z: 114, a: -.4, n: 'Dona Cida', c: 0 }, { x: -22,
 // Porto Latão: ruas calçadas, cais de pedra com dois píeres, e a linha do trem que sai da montanha e cruza o mar
 export const TRI = 318, CAIS = 42, PIER = [[41, 61, 256, 260.4], [41, 61, 294, 298.4]];
 export const pav = (x, z) => { const n = (noise(x * .5, z * .5) - .5) * .7, R = (a, b, c, d) => Math.min(x - a, b - x, z - c, d - z) + n, m = Math.max(R(-13.6, -6.4, 234, 312), R(-56, 40, 272.6, 279.4), R(31, 43, 244, 312), R(-42, 24, 303, 314.6), R(-46, 32, 259.4, 262.8), R(-46, 32, 289, 292.4), 13.2 - Math.hypot(x + 10, z - 276) + n); return m < 0 ? 0 : m > .5 ? 1 : m * 2; };
-export function H(x, z) { if (noKaze(x)) return KH(x, z); if (x > 40 && x < 62 && z > 250) for (const [a, b, c, d] of PIER) if (x > a && x < b && z > c && z < d) return 1.02; return HG(x, z); }
+export function H(x, z) { return PISOS.length ? noPiso(x, z, H0(x, z)) : H0(x, z); }
+function H0(x, z) { if (noKaze(x)) return KH(x, z); if (x > 40 && x < 62 && z > 250) for (const [a, b, c, d] of PIER) if (x > a && x < b && z > c && z < d) return 1.02; return HG(x, z); }
 export function HG(x, z) { if (x > 700) return noKaze(x) ? KHG(x, z) : HF(x, z);
   const r = Math.hypot(x, z); let h = (fbm(x * .035 + 5, z * .035 + 2) - .42) * 7.5; h *= ss(1, 9, pathDist(x, z)) * .75 + .25; const at = (k, a, b) => { let m = 0; for (const p of CIR[k]) { const d = Math.hypot(x - p.x, z - p.z); if (d < p.r * b) m = Math.max(m, 1 - ss(p.r * a, p.r * b, d)); } return m; };
   if (r > 100) { // cada região tem o próprio relevo
@@ -138,5 +139,8 @@ export function solve(p, r = .4) { if (p.x > 700) return noKaze(p.x) ? ksolve(p,
 // ---------- trem ----------
 // O expresso segue o relógio da sala: chega em 12 s, para 40 s, parte em 14 s e some até a próxima volta.
 export const TREMX = 17, TREML = 53, TREMC = 80; export const tremX = p => p < 12 ? TREMX - 152 * (1 - p / 12) ** 2 : p < 52 ? TREMX : p < 68 ? TREMX + 1.5 * (p - 52) ** 2 : null; export const parado = p => p > 12 && p < 51;
+// O que foi mudado no Estúdio entra depois de tudo sorteado, para não embaralhar o resto do mapa
+if (aplica('v', OBJ, H0)) { grid.clear(); for (const o of OBJ) reg(o); }
+for (const k in NPCS) muda('npc', NPCS[k], k); WAYS.forEach((w, i) => muda('via', w, w.n)); for (const k in PORTAS) muda('porta', PORTAS[k], k); NODES.forEach(n => muda('colhe', n, n.x.toFixed(2) + '|' + n.z.toFixed(2)));
 // a banca dos compradores também ocupa espaço
 for (const k in NPCS) { const n = NPCS[k]; if (n.bn) { n.bx = n.x + Math.cos(n.a) * 1.75; n.bz = n.z - Math.sin(n.a) * 1.75; reg({ x: n.bx, z: n.bz, cr: .85 }); } }

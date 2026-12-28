@@ -4,7 +4,7 @@ import { CLS, SERVO, tropa } from './data.js';
 import { pedraDe } from './icons.js';
 import { UNICOS } from './unicos.js';
 // Qual tecla cada peça comanda. 0 a 3 são as habilidades, 4 a suprema, 5 o ataque básico.
-export const LINK = { arma: [5, 4], elmo: [0], peito: [1], botas: [2], amuleto: [3] };
+export const LINK = { arma: [5, 4], elmo: [0], peito: [1], botas: [2], amuleto: [3], luvas: [] };
 export const PIECE = ['elmo', 'peito', 'botas', 'amuleto', 'arma', 'arma'];
 export const GRUPO = { pj: { n: 'Projétil', f: 'losango' }, ar: { n: 'Forma', f: 'circulo' }, el: { n: 'Elemento', f: 'hexagono' }, fo: { n: 'Força', f: 'escudo' }, vi: { n: 'Sustento', f: 'gota' }, ri: { n: 'Ritmo', f: 'circulo' }, co: { n: 'Conversão', f: 'hexagono' }, te: { n: 'Técnica', f: 'estrela' } };
 // Graus: quanto mais forte, mais rara, mais cara de gravar e mais pesada de usar
@@ -15,6 +15,7 @@ const TAG = {
   espada: [['corte', 'area'], ['corte', 'area', 'gira'], ['area', 'dur'], ['area'], ['area'], ['corte', 'area']],
   malog: [['area'], ['area'], ['area', 'dur'], ['area', 'dur'], ['area'], ['corte', 'area']],
   reaper: [['corte', 'area'], ['proj'], ['corte', 'area'], ['area', 'dur'], ['area'], ['corte', 'area']],
+  weld: [['area'], ['inv', 'proj'], ['area', 'dur'], ['dur'], ['area', 'dur'], ['proj']],
   arco: [['proj'], ['proj'], ['area', 'dur'], ['area'], ['proj'], ['proj']],
   mago: [['proj', 'area'], ['area'], ['cadeia'], ['area', 'dur'], ['area', 'dur'], ['proj', 'area']],
   necro: [['proj'], ['inv'], ['area', 'dur'], ['area'], ['area', 'dur'], ['proj']],
@@ -121,7 +122,7 @@ export const RUNES = {
 // Metade do golpe troca de elemento: o que já era fica com metade, o resto entra somado
 const meia = (M, el) => { M.dm *= .5; M.ad.push([el, .92]); };
 // ---------- Técnicas: a mesma habilidade, levada mais longe. Só servem na classe e na peça dela ----------
-const INK = { espada: '#ffcf6b', arco: '#7df0b4', mago: '#b79bff', necro: '#b6f26a', pist: '#ffa05c', eng: '#5fd3c4', bardo: '#ff9ed8', malog: '#ff6a2c', reaper: '#7dffa0' }, PO = { espada: 'ferro', arco: 'fibra', mago: 'cristal', necro: 'esporo', pist: 'nucleo', eng: 'ferro', bardo: 'cristal', malog: 'nucleo', reaper: 'esporo' };
+const INK = { espada: '#ffcf6b', arco: '#7df0b4', mago: '#b79bff', necro: '#b6f26a', pist: '#ffa05c', eng: '#5fd3c4', bardo: '#ff9ed8', malog: '#ff6a2c', reaper: '#7dffa0', weld: '#77fff9' }, PO = { espada: 'ferro', arco: 'fibra', mago: 'cristal', necro: 'esporo', pist: 'nucleo', eng: 'ferro', bardo: 'cristal', malog: 'nucleo', reaper: 'esporo', weld: 'ferro' };
 const T = (cls, i, l, n, ic, d, mais, menos, o = {}) => { RUNES[cls + i + l] = { n, c: o.c || INK[cls], ic, g: 'te', t: 3, mp: o.mp || 1.25, d, mais, menos, m: PO[cls], tec: 1, cls, i, tg: o.tg, f: M => { M.va = l; if (o.dm) M.dm *= o.dm; if (o.cd) M.cd *= o.cd; } }; };
 T('espada', 0, 'a', 'Investida Espelhada', 'dash', 'Um reflexo de luz refaz a sua investida logo atrás de você.', ['A investida se repete com 60% da força'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.4 });
 T('espada', 0, 'b', 'Rastro do Sol', 'dash', 'O caminho da investida fica em brasa.', ['O caminho queima por 3 s'], ['Investida com 20% menos dano'], { dm: .8, mp: 1.35 });
@@ -187,6 +188,14 @@ T('malog', 2, 'a', 'Casca Instável', 'couraca', 'Quando a couraça acaba, ela v
 T('malog', 2, 'b', 'Irmãos de Forja', 'couraca', 'A lava também cobre quem luta ao seu lado.', ['Aliados perto ganham 60% do escudo'], ['O seu escudo é 20% menor'], { mp: 1.4 });
 T('malog', 3, 'a', 'Gêiseres', 'anelF', 'O chão não aguenta e cospe lava para cima.', ['A cada 2 s, três gêiseres estouram sob os inimigos'], ['Anel com 25% menos dano'], { dm: .75, mp: 1.4 });
 T('malog', 3, 'b', 'Boca do Vulcão', 'anelF', 'O círculo fica onde você o abriu, bem maior.', ['Área 40% maior'], ['O círculo não acompanha você'], { mp: 1.2 });
+T('weld', 0, 'a', 'Dilúvio de Parafusos', 'trampolim', 'O dedo não sai do gatilho enquanto você está no ar.', ['Quase o dobro de tiros durante o salto'], ['Recarga 15% maior'], { cd: 1.15, mp: 1.4 });
+T('weld', 0, 'b', 'Mola Minada', 'trampolim', 'A cama elástica fica para trás com um presente.', ['Ela explode por 220% depois que você sai'], ['Tiros com 20% menos dano'], { dm: .8, mp: 1.35 });
+T('weld', 1, 'a', 'Bastião Granadeiro', 'bastiao', 'O morteiro vira a arma principal.', ['Granadas saem duas vezes mais rápido'], ['Minigun com 30% menos dano'], { mp: 1.4 });
+T('weld', 1, 'b', 'Bastião Blindado', 'bastiao', 'Mais chapa, menos conversa.', ['50% mais vida'], ['20% menos dano'], { mp: 1.35 });
+T('weld', 2, 'a', 'Sobrepressão', 'pressao', 'O ponteiro passou do vermelho e continuou andando.', ['Mais 15% de velocidade e dano'], ['A pressão come o dobro da vida deles'], { mp: 1.35 });
+T('weld', 2, 'b', 'Válvula de Alívio', 'pressao', 'Quando a pressão acaba, ela precisa sair por algum lugar.', ['No fim, cada Bastião solta um jato de 190%'], ['Recarga 10% maior'], { cd: 1.1, mp: 1.4 });
+T('weld', 3, 'a', 'Solda Quente', 'reagrupa', 'A solda ainda pinga quando eles chegam.', ['Cada Bastião queima quem está em volta por 180%'], ['Recarga 10% maior'], { cd: 1.1, mp: 1.4 });
+T('weld', 3, 'b', 'Kit de Campo', 'reagrupa', 'Sobrou fita para você também.', ['Cura 15% da sua vida e dá um escudo'], ['Recarga 15% maior'], { cd: 1.15, mp: 1.35 });
 T('reaper', 0, 'a', 'Sombra Atrasada', 'veuC', 'A sua sombra repete o corte logo depois.', ['O corte se repete com 60% da força'], ['Recarga 20% maior'], { cd: 1.2, mp: 1.4 });
 T('reaper', 0, 'b', 'Rastro Podre', 'veuC', 'O caminho por onde você passou apodrece.', ['O caminho envenena por 3 s'], ['Corte com 20% menos dano'], { dm: .8, mp: 1.35 });
 T('reaper', 1, 'a', 'Ciranda', 'enxame', 'As almas giram em volta de você antes de sumir.', ['As almas orbitam e ferem quem chega perto'], ['Elas não perseguem'], { mp: 1.3 });

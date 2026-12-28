@@ -27,7 +27,7 @@ export class Rig {
   }
   leg({ n }) { const r = this.r, h = r[n + 'h'], k = r[n + 'k'], f = r[n + 'f'], T = [k[2] - h[2], k[3] - h[3]], I = [f[2] - k[2], f[3] - k[3]]; return { h: this.b[n + 'h'], k: this.b[n + 'k'], f: this.b[n + 'f'], pb: h[0], L1: Math.hypot(...T), L2: Math.hypot(...I), a1: Math.atan2(T[1], T[0]), a2: Math.atan2(I[1], I[0]), hx: h[1], bend: Math.sign(T[0] * I[1] - T[1] * I[0]) || 1, bx: f[1], bz: r[n + 't'] ? r[n + 't'][3] : f[3] + f[2] * .9, fy: f[2], fz: f[3] }; }
   // mola: q[n] = [valor, velocidade]
-  sp(n, v, w, z, dt) { const s = this.q[n] || (this.q[n] = [v, 0]), h = dt > .02 ? 2 : 1; dt /= h; for (let i = 0; i < h; i++) { s[1] += (w * w * (v - s[0]) - 2 * z * w * s[1]) * dt; s[0] += s[1] * dt; } return s[0]; }
+  sp(n, v, w, z, dt) { const s = this.q[n] || (this.q[n] = [v, 0]), h = Math.max(1,Math.ceil(Math.min(dt,.16)*75)); dt = Math.min(dt,.16)/h; for (let i = 0; i < h; i++) { s[1] += (w * w * (v - s[0]) - 2 * z * w * s[1]) * dt; s[0] += s[1] * dt; } return s[0]; }
   zero() { for (const k in this.b) { const b = this.b[k]; b.rotation.set(0, 0, 0); b.position.copy(b.o); } }
   loc(k, m) { m.identity(); for (let n = k; n; n = this.r[n][0]) { const b = this.b[n]; b.updateMatrix(); m.premultiply(b.matrix); } return m; }
   // põe a sola em (x,y,z), com o calcanhar girado em fp

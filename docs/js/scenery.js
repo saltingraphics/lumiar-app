@@ -2,11 +2,11 @@
 import * as THREE from 'three';
 import { H, R_WORLD, OBJ, POI, WATER, pathDist, zoneAt, blocked, rng, noise } from './terrain.js';
 import { U, toon, TM, OL, mesh, Kit } from './mats.js';
-import { sculpt } from './sculpt.js';
+import { sculpt } from './sculpt.js'; import { ajusta } from './mapaedit.js';
 import { LITE } from './device.js';
 const S = Math.sin, K = Math.cos, W2 = '#6a4330', NOF = ['brasas', 'arena', 'vila', 'ruinas', 'reino', 'dunas', 'neve', 'cinzas', 'cidade'];
 export function scenery(sc, W, { canopy, leafT, inst }) {
-  const see = toon({ see: 1, rim: .2 }), glow = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.7, 1.7, 1.7) }), soft = new THREE.MeshBasicMaterial({ vertexColors: true }); W.soft = soft; const put = (o, g, e, m = see, em = glow) => { const x = new THREE.Group(); if (g) x.add(mesh(g, m, OL.see)); if (e) x.add(new THREE.Mesh(e, em)); x.position.set(o.x, H(o.x, o.z) - .04, o.z); x.rotation.y = o.a || 0; x.scale.setScalar(o.s || 1); sc.add(x); return x; };
+  const see = toon({ see: 1, rim: .2 }), glow = new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(1.7, 1.7, 1.7) }), soft = new THREE.MeshBasicMaterial({ vertexColors: true }); W.soft = soft; const put = (o, g, e, m = see, em = glow) => { const x = new THREE.Group(); if (g) x.add(mesh(g, m, OL.see)); if (e) x.add(new THREE.Mesh(e, em)); x.position.set(o.x, H(o.x, o.z) - .04, o.z); x.rotation.y = o.a || 0; x.scale.setScalar(o.s || 1); sc.add(x); return ajusta(x, { ...o, es: 0 }); };
   for (const o of OBJ) {
     if (o.k === 'sonho') { // árvore gigante que brilha
       const c = '#8d7fb8', d = '#6c5f9c', parts = [{ t: 'c', a: [0, -.3, 0], b: [.35, 2.6, .1], ra: 1.35, rb: .85, c }, { t: 'c', a: [.35, 2.6, .1], b: [-.15, 5.4, -.1], ra: .85, rb: .62, c, k: .3 }]; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; parts.push({ t: 'c', a: [S(a) * .8, .5, K(a) * .8], b: [S(a + .5) * 2.7, -.15, K(a + .5) * 2.7], ra: .5, rb: .16, c: d, k: .35 }); } for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .4; parts.push({ t: 'c', a: [0, 4.6 + (i % 2) * .5, 0], b: [S(a) * 2.9, 6.9 + (i % 3) * .4, K(a) * 2.9], ra: .48, rb: .16, c, k: .3 }); }

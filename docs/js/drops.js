@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 import { TM, OL, mesh, Kit } from './mats.js';
 import { RAR } from './data.js'; import { matI } from './pilha.js';
-import { CU } from './unicos.js';
+import { CU } from './unicos.js'; import { peca } from './matmodel.js'; import { CSET } from './conjuntos.js';
 import { play } from './audio.js';
 // Cor de cada bioma dos pergaminhos
 export const BIC = { campina: '#7fd05a', cerejal: '#ff9ebc', brejo: '#7fa86a', dunas: '#f0b454', neve: '#8fdcff', cinzas: '#ff7a3a', veu: '#b98cff', ruinas: '#9fd4c0' };
 import { RUNES } from './runas.js';
 import { weaponObj } from './chars.js'; import { broca } from './brocas.js';
 const mm = new Map(), memo = (k, f) => { if (!mm.has(k)) mm.set(k, f()); return mm.get(k); }, S = Math.sin, K = Math.cos;
-export const dropC = (k, v) => k === 'g' ? '#ffd23f' : k === 'm' ? matI(v[0]).c : k === 'i' ? v[6] ? CU : RAR[v[1]].c : k === 'r' ? RUNES[v].c : k === 'q' ? BIC[v[0]] || '#e8d29a' : '#ff7f8f';
+export const dropC = (k, v) => k === 'g' ? '#ffd23f' : k === 'm' ? matI(v[0]).c : k === 'i' ? v[6] === '#' ? CSET : v[6] ? CU : RAR[v[1]].c : k === 'r' ? RUNES[v].c : k === 'q' ? BIC[v[0]] || '#e8d29a' : '#ff7f8f';
 const MD = {
   q(v) { const c = BIC[v[0]] || '#e8d29a', k = new Kit(); k.box(.36, .5, .03, ['#d9b878', '#fff3d2'], [0, .36, 0], undefined, .01); for (const y of [.09, .63]) { k.cyl(.065, .065, .42, ['#c79a58', '#ffe9ba'], [0, y, 0], [0, 0, 1.571], 12); for (const s of [-1, 1]) k.ball(.055, c, [s * .24, y, 0], undefined, undefined, 10); } for (const s of [-1, 1]) { k.tor(.09, .014, c, [0, .37, s * .02], undefined, 18); k.gem(.05, [c, '#ffffff'], [0, .37, s * .025], [1, 1.3, .4]); } return k.geo(); },
   g() { const k = new Kit(); for (let i = 0; i < 6; i++) k.cyl(.17, .17, .06, ['#d9971e', '#ffe58a'], [i > 3 ? .24 : S(i * 2) * .03, .05 + (i % 4) * .065, i > 3 ? .1 : K(i * 2) * .03], i === 5 ? [.5, 0, .4] : undefined, 14); return k.geo(); },
@@ -23,6 +23,7 @@ const MD = {
   amuleto(c) { const k = new Kit(); k.tor(.2, .022, '#ffd45e', [0, .4, 0], undefined, 24); k.gem(.13, [c, '#ffffff'], [0, .14, 0], [.85, 1.25, .6]); k.tor(.1, .02, '#ffd45e', [0, .14, 0], undefined, 16); return k.geo(); },
 };
 function model(k, v) {
+  if (k === 'm') { const o = peca(v[0], .62); if (o) { const g = new THREE.Group(); o.position.y = .06; g.add(o); return g; } }
   if (k === 'i' && v[0] === 'arma' && v[3] === 'weld') { const g = new THREE.Group(), o = broca(+(/^b(\d+)$/.exec(v[7] || '') || [])[1] || 2), b = new THREE.Box3().setFromObject(o), t = b.getSize(new THREE.Vector3()), e = .85 / Math.max(t.x, t.y, t.z, .01); b.getCenter(o.position).multiplyScalar(-e); o.scale.setScalar(e); o.position.y += .4; g.add(o); return g; } // a parafusadeira tem modelo próprio, fora da lista das outras armas
   if (k === 'i' && v[0] === 'arma') { const g = new THREE.Group(), o = weaponObj(v[3] || 'espada', v[1], (v[4] || '') + (v[7] ? '!' + v[7] : '') || undefined, v[5]); o.scale.setScalar(.62); o.position.y = .4; o.rotation.z = .5; g.add(o); return g; }
   const key = k === 'i' ? 'i' + v[0] + v[1] + (v[6] || '') : k + (k === 'm' || k === 'q' ? v[0] : k === 'r' ? v : ''); return mesh(memo(key, () => k === 'i' ? (MD[v[0]] || MD.amuleto)(dropC(k, v)) : MD[k](v)), k === 'g' ? TM.metal : TM.base, OL.s || OL.b);
@@ -35,7 +36,7 @@ const k2 = q => q.k === 'i' ? 'cai' + q.v[1] : q.k === 'r' ? 'cair' + RUNES[q.v]
 export class Drops {
   constructor(sc, fx, gy) { this.sc = sc; this.fx = fx; this.gy = gy; this.on = new Map(); this.fly = []; }
   add([i, k, v, x, z, x0, z0]) {
-    let c = '#ffd23f', o; try { c = dropC(k, v); o = model(k, v); } catch (e) { console.error('peça no chão', k, v, e); o = model('g', 1); } const g = new THREE.Group(), uq = k === 'i' && v[6], r = uq ? 5 : k === 'i' ? v[1] : k === 'r' ? RUNES[v].pod ? 3 : 2 : k === 'q' ? Math.min(4, 1 + v[2]) : -1, L = new THREE.Mesh(halo(c), beamM()); L.position.y = .06; g.add(o, L); if (r >= 0) { const b = new THREE.Mesh(beam(c, [1.1, 2.2, 3.6, 5.5, 8.5, 13][r]), beamM()); b.renderOrder = 6; g.add(b); L.b = b; b.visible = false; } L.visible = false; this.sc.add(g);
+    let c = '#ffd23f', o; try { c = dropC(k, v); o = model(k, v); } catch (e) { console.error('peça no chão', k, v, e); o = model('g', 1); } const g = new THREE.Group(), uq = k === 'i' && v[6] !== '#' && v[6], r = uq ? 5 : k === 'i' ? v[1] : k === 'r' ? RUNES[v].pod ? 3 : 2 : k === 'q' ? Math.min(4, 1 + v[2]) : -1, L = new THREE.Mesh(halo(c), beamM()); L.position.y = .06; g.add(o, L); if (r >= 0) { const b = new THREE.Mesh(beam(c, [1.1, 2.2, 3.6, 5.5, 8.5, 13][r]), beamM()); b.renderOrder = 6; g.add(b); L.b = b; b.visible = false; } L.visible = false; this.sc.add(g);
     this.on.set(i, { uq, i, k, v, c, r, g, o, L, x, z, x0, z0, t: 0, a: Math.random() * 6 }); return this.on.get(i);
   }
   tick(dt, list, me) {

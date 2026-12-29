@@ -33,7 +33,9 @@ const FORMAS = {
 };
 const DE = { pedraB: 'rocha', lenha: 'tora', peL: 'peixe', peC: 'peixe', peT: 'peixe', peB: 'peixe', peD: 'peixe', gelV: 'gel', gelA: 'gel', nucleo: 'fogo', esporo: 'cogu', erva: 'folha', alga: 'folha', coroa: 'coroa', presa: 'presa', fibra: 'fibra', ferro: 'barra', gelo: 'neve', po: 'po', tinta: 'frasco', selo: 'selo', olhov: 'olho', pedf: 'forja', luzv: 'gota', corv: 'cora', seRub: 'gota', seDou: 'gota', seVio: 'gota', mini: 'muda' };
 export const grupoM = k => k.startsWith('s_') ? 'broto' : MATS[k]?.orb || /^[tf][A-Z]/.test(k) ? 'orbe' : 'mat';
-export const icoM = (k, th) => { if (k.startsWith('s_')) return `<img alt="" src="${th('mob', brotoDe(k.slice(2)))}">`; const f = DE[k] || (/^f[A-Z]/.test(k) ? 'fossil' : MATS[k]?.orb ? 'orbe' : /^t[A-Z]/.test(k) ? 'talis' : /^ad[A-Z]/.test(k) ? 'saco' : 'gema'); return `<svg class="mi" viewBox="0 0 64 64" aria-hidden="true">${FORMAS[f]}</svg>`; };
+// O ícone é uma foto do modelo 3D (matmodel.js). O desenho plano só aparece se a foto não puder ser tirada
+let foto = null; export const poeFoto = (f, tem) => { foto = k => tem(k) ? f('mat', k) : ''; };
+export const icoM = (k, th) => { if (k.startsWith('s_')) return `<img alt="" src="${th('mob', brotoDe(k.slice(2)))}">`; const I = foto && foto(k); if (I) return `<img class="mi3" alt="" src="${I}">`; const f = DE[k] || (/^f[A-Z]/.test(k) ? 'fossil' : MATS[k]?.orb ? 'orbe' : /^t[A-Z]/.test(k) ? 'talis' : /^ad[A-Z]/.test(k) ? 'saco' : 'gema'); return `<svg class="mi" viewBox="0 0 64 64" aria-hidden="true">${FORMAS[f]}</svg>`; };
 const ORD = { broto: 0, orbe: 1, mat: 2 }, fixa = Object.keys(MATS);
 export const ordemM = m => ord(m);
 const ord = m => pilhas(m).sort(([a, x], [b, y]) => ORD[grupoM(a)] - ORD[grupoM(b)] || (grupoM(a) === 'broto' ? origem(b.slice(2)).t - origem(a.slice(2)).t || semDe(b.slice(2)).t - semDe(a.slice(2)).t : fixa.indexOf(a) - fixa.indexOf(b)) || (a < b ? -1 : a > b ? 1 : y - x));

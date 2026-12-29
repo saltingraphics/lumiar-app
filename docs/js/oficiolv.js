@@ -1,8 +1,8 @@
 // Profissões: nomes, metais, XP e prestígio. Conta pura, sem mapa, para o perfil do herói poder usar.
 const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 export const OF = {
-  min: { n: 'Mineração', fe: 'Picareta', id: 'picareta', ic: 'picareta', ac: 'Minerar a pedra', rica: 'Minerar o veio rico', mat: 'pedraB', um: 'pedra quebrada', mt: 'pedras quebradas', onde: 'Em qualquer canto do mapa, das duas ilhas. As que brilham são veios ricos e valem o triplo.' },
-  mad: { n: 'Lenha', fe: 'Machado', id: 'machado', ic: 'machadinha', ac: 'Cortar a árvore', rica: 'Cortar a árvore antiga', mat: 'lenha', um: 'árvore cortada', mt: 'árvores cortadas', onde: 'Só nas árvores de copa dourada, com uma corda vermelha no tronco. Nascem em grupinhos.' },
+  min: { n: 'Mineração', fe: 'Picareta', id: 'picareta', ic: 'picareta', ac: 'Minerar a pedra', rica: 'Minerar o veio rico', mat: 'pedraB', um: 'pedra quebrada', mt: 'pedras quebradas', onde: 'Em qualquer canto do mapa. Quanto mais longe do reino, mais raro o minério. As que brilham são veios ricos e valem o triplo.' },
+  mad: { n: 'Lenha', fe: 'Machado', id: 'machado', ic: 'machadinha', ac: 'Cortar a árvore', rica: 'Cortar a árvore antiga', mat: 'lenha', um: 'árvore cortada', mt: 'árvores cortadas', onde: 'Só nas árvores com uma corda vermelha no tronco. Nascem em grupinhos, e cada espécie tem a sua cara.' },
   pes: { n: 'Pesca', fe: 'Vara', id: 'vara', ic: 'peixe', ac: 'Pescar', rica: 'Pescar no cardume', mat: '', um: 'peixe pescado', mt: 'peixes pescados', onde: 'Na beira de qualquer água. Onde os peixes pulam tem cardume, e lá eles mordem mais.' },
 };
 // ---------- níveis ----------
@@ -24,9 +24,7 @@ export function limpaOf(q) {
 // O que cada nível dá
 export const ritmo = l => .98 - .0032 * Math.min(LMAX, l); // segundos por golpe
 export const BATE = .55, JAN = .27; // em que ponto do golpe a ferramenta acerta e quanto antes disso o toque vale como certeiro
-export const golpes = (l, rica, k) => 5 - nMetal(l) + (rica ? 3 : 0) + (k === 'mad' ? 1 : 0);
+// fe: ferramenta usada (0 a 3) · du: dureza do que está sendo tirado
+export const golpes = (l, rica, k, fe = nMetal(l), du = 0) => 5 - fe + du + (rica ? 3 : 0) + (k === 'mad' ? 1 : 0);
 export const chanceX = l => .12 + .002 * l, xpBase = l => 20 + 1.2 * l, SEQT = 40, SEQM = 10;
 export const conta = (b, { perf = 0, seq = 0, extra = 0, mul = 1 } = {}) => Math.round(b * mul * (1 + .06 * perf + .04 * Math.min(SEQM, seq) + (extra ? .6 : 0)));
-// [material, peso no sorteio, nível para aparecer, puxões, multiplicador de XP]
-export const PEIXES = [['peL', 60, 0, 1, 1], ['peC', 30, 0, 2, 1.7], ['peT', 14, 25, 2, 2.4], ['peB', 7, 50, 3, 3.8], ['peD', 3, 75, 4, 6.5]];
-export const fisga = (l, card, r = Math.random) => { const L = PEIXES.filter(q => l >= q[2]).map((q, i) => [q, q[1] * (card && i ? 1.8 : 1)]); let t = r() * L.reduce((s, q) => s + q[1], 0); for (const [q, w] of L) if ((t -= w) <= 0) return q; return L[0][0]; };

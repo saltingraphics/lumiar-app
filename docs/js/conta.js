@@ -42,16 +42,19 @@ export const sair = async () => { await flush(); const t = tk(); if (!Q.size) wi
 export const apagar = async (senha, cred) => { await chama('apagar', cred ? { t: tk(), cred } : { t: tk(), d: await provaDe(conta.apelido, senha) }); wipe(); esquecer(); };
 const wipe = () => { for (const h of heroes()) dropHero(h.id); };
 // ---------- heróis ----------
+const deu = new Map(); // último salvamento de cada herói: true guardado, false recusado
 export function salvar(id, p) { saveHero(id, p, undefined, 1); if (conta) Q.set(id, p); }
 export async function flush(keep) {
   const t = tk(); if (!conta || !t || busy) return; busy = true; try {
     for (const [id, p] of [...Q]) {
       const h = heroes().find(h => h.id === id); if (!h) { Q.delete(id); continue; }
-      const corpo = { t, id, p: leva(p), rev: h.rev || 0 }; try { const r = await chama('heroi', corpo, { keep: keep && JSON.stringify(corpo).length < 60000 }); online = true; if (tk() !== t) return; if (Q.get(id) === p) Q.delete(id); setRev(id, r.rev); if (Q.has(id)) saveHero(id, Q.get(id), r.rev, 1); }
-      catch (e) { if (tk() !== t) return; if (e.s === 409) { Q.delete(id); const q = e.o.p && clean(e.o.p); if (q) saveHero(id, q, e.o.rev, 0); else dropHero(id); onConf(id, e.message); } else if (e.s === 401) { esquecer(); onConf(id, e.message); return; } else if (e.s === 400 || e.s === 413) Q.delete(id); else { online = e.s > 0; return; } }
+      const corpo = { t, id, p: leva(p), rev: h.rev || 0 }; try { const r = await chama('heroi', corpo, { keep: keep && JSON.stringify(corpo).length < 60000 }); online = true; if (tk() !== t) return; deu.set(id, true); if (Q.get(id) === p) Q.delete(id); setRev(id, r.rev); if (Q.has(id)) saveHero(id, Q.get(id), r.rev, 1); }
+      catch (e) { if (tk() !== t) return; if (e.s >= 400 && e.s < 500 && e.s !== 429) deu.set(id, false); if (e.s === 409) { Q.delete(id); const q = e.o.p && clean(e.o.p); if (q) saveHero(id, q, e.o.rev, 0); else dropHero(id); onConf(id, e.message); } else if (e.s === 401) { esquecer(); onConf(id, e.message); return; } else if (e.s === 400 || e.s === 413) Q.delete(id); else { online = e.s > 0; return; } }
     }
   } finally { busy = false; }
 }
+// Só volta quando o herói está mesmo salvo na conta. A casa de leilões não anda sem isso
+export async function firme(id, p) { for (let i = 0; i < 40; i++) { if (!busy) { deu.delete(id); salvar(id, p); await flush(); if (deu.get(id)) return; if (deu.has(id)) throw Error('Este herói foi salvo em outro aparelho. Volte ao título e entre de novo.'); if (!online || !conta) break; } await new Promise(r => setTimeout(r, 200)); } throw Error('Sem conexão com a sua conta. Tente de novo daqui a pouco.'); }
 export async function remover(id) { Q.delete(id); if (conta) await chama('remover', { t: tk(), id }); dropHero(id); }
 export const avulsos = () => conta ? heroes('') : []; // heróis salvos antes de ter conta
 export async function trazer() { for (const h of avulsos()) { if (heroes().length >= 6) break; saveHero(h.id, h.p, 0, 1); Q.set(h.id, h.p); dropHero(h.id, ''); } await flush(); }

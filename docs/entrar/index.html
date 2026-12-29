@@ -33,13 +33,13 @@ a{color:#8fe8ff}
 <main>
 <h1 id="ti">Entrar no jogo</h1>
 <form id="f">
-<label>Código que aparece no jogo<input id="codigo" name="codigo" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-DEF" required></label>
+<label><span id="lc">Código que aparece no jogo</span><input id="codigo" name="codigo" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-DEF" required></label>
 <label id="la" hidden>Como vão te chamar?<input id="apelido" name="apelido" minlength="3" maxlength="16" autocomplete="nickname"></label>
 <button id="criar" hidden>Criar conta e entrar</button>
 </form>
 <div id="google"></div>
 <p id="erro" role="alert"></p>
-<p class="aviso" id="av">Só digite um código que está na tela do <b>seu</b> jogo. Se alguém te mandou um código, não use: a pessoa entraria na sua conta.</p>
+<p class="aviso" id="av">Só continue se este código está na tela do <b>seu</b> jogo. Se alguém te mandou o código ou este link, não use: a pessoa entraria na sua conta.</p>
 </main>
 <script type="module" src="entrar.js"></script>
 </body>

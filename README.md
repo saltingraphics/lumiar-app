@@ -14,18 +14,18 @@ Não precisa instalar nada. Sem conta, os heróis ficam só naquele navegador. C
 
 | Computador | Arquivo |
 |---|---|
-| Windows 10 ou 11, 64 bits | [Lumiar.exe](../../releases/latest/download/Lumiar.exe) |
-| Mac com chip Apple, macOS 13.3 ou mais novo | [Lumiar-Mac.dmg](../../releases/latest/download/Lumiar-Mac.dmg) |
+| Windows 10 ou 11, 64 bits | [Yokaria-Valley.exe](../../releases/latest/download/Yokaria-Valley.exe) |
+| Mac com chip Apple, macOS 13.3 ou mais novo | [Lumiar-Mac.dmg](../../releases/download/v0.12.0/Lumiar-Mac.dmg) |
 
 O jogo roda no seu próprio computador.
 
 ## Abrir no Windows
 
-1. Baixe o `Lumiar.exe` e dê dois cliques. É um arquivo só, não precisa instalar.
+1. Baixe o `Yokaria-Valley.exe` e dê dois cliques. É um arquivo só; se quiser, o próprio launcher se instala e cria o atalho.
 2. O jogo ainda não tem assinatura, então o Windows pode avisar: clique em **Mais informações** e **Executar assim mesmo**.
 3. Ele abre numa janela própria do Edge, que já vem no Windows, ou do Chrome.
 
-Tinha instalado o `.msi` antigo e a janela ficava em branco? Desinstale o Lumiar pelas Configurações do Windows e use o `Lumiar.exe`. Seus heróis continuam lá.
+Tinha instalado o `.msi` antigo e a janela ficava em branco? Desinstale o Lumiar pelas Configurações do Windows e use o `Yokaria-Valley.exe`. Seus heróis continuam lá.
 
 ## Instalar no Mac
 
@@ -53,6 +53,6 @@ A conta é opcional e pede só apelido e senha. Guarde o código que aparece ao 
 ## Conferir o download
 
 ```
-c35bd10c543ed193500be17367aaee060bcc5bc50e9ade70ef6ed0332081fbff  Lumiar.exe
+8c0c4ba02a4a08ea4ac9eb039a6d4c23abdc0263f5f7bde527d9c8aeaab14137  Yokaria-Valley.exe
 54a872e95f358e3f914525a1f1c5f82aed02b561b68b5463eb66b0050f979f81  Lumiar-Mac.dmg
 ```

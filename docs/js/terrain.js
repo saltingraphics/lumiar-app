@@ -129,8 +129,7 @@ for (let i = OBJ.length - 1; i >= 0; i--) { const o = OBJ[i]; if (o.x > -190 || 
 for (const [k, x, z, , s] of PDEC) if (PCOR[k]) OBJ.push({ k: 'c', x, z, cr: PCOR[k] * s, h: k === 'mangue' ? 9 * s : 4 * s });
 for (const [x, z, , t] of PCASAS) OBJ.push({ k: 'c', x, z, cr: t ? 1.4 : 2.5, h: 5 }); for (const o of ABOBJ) OBJ.push({ k: 'c', x: o.x, z: o.z, cr: .85, h: 3.4 }); { const c = Math.cos(RACHA.a), s = Math.sin(RACHA.a); for (const [u, q] of [[-4.4, .7], [-3, 1.05], [-1.5, 1.3], [0, 1.3], [1.5, 1.3], [3, 1.05], [4.4, .7]]) OBJ.push({ k: 'c', x: RACHA.x + c * u, z: RACHA.z - s * u, cr: q, h: 1 }); } for (const k in PORTAS) { const o = PORTAS[k]; if (o.dg && k !== 'draiz' && !noKaze(o.x)) for (const [u, v, r] of [[-2.5, -.5, 1], [2.5, -.5, 1], [0, -1.8, 1.7]]) OBJ.push({ k: 'c', x: o.x + u, z: o.z + v, cr: r, h: 6 }); } grid.clear(); for (const o of OBJ) reg(o);
 // Casa de leilões, na entrada sul da vila: x para o lado e z para a frente, a partir do centro dela
-export const LEILAO = { x: -4, z: 28, a: Math.PI / 2 }, daCasa = (x, z) => { const s = Math.sin(LEILAO.a), c = Math.cos(LEILAO.a); return [LEILAO.x + x * c + z * s, LEILAO.z - x * s + z * c]; };
-for (const [x, z, cr] of [...[-5.2, -3.8, -2.4, -1, .4, 1.8, 3.2, 4.6, 5.4].map(x => [x, -.9, 1.1]), [-4.8, .7, .9], [-3.5, .7, .9], [3.4, .7, .7], [4.6, .5, .7], [-1.2, 1.3, .9], [0, 1.4, .9], [1.2, 1.3, .9]]) { const [X, Z] = daCasa(x, z), o = { k: 'c', x: X, z: Z, cr, h: 5.4 }; OBJ.push(o); reg(o); }
+export const LEILAO = { k: 'leilao', x: -4, z: 28, a: Math.PI / 2 }, daCasa = (x, z, b = LEILAO) => { const s = Math.sin(b.a), c = Math.cos(b.a); return [b.x + x * c + z * s, b.z - x * s + z * c]; };
 // ---------- voo ----------
 // Altura de cada construção, para a montaria voadora passar por cima. Só a beirada do mundo segura quem voa.
 const ALT = { casa: 7.4, castelo: 23, celeiro: 5.4, moinho: 8.6, sonho: 11.5, predio: 13, torre: 27, c: 5 };
@@ -153,5 +152,8 @@ export const TREMX = 17, TREML = 53, TREMC = 80; export const tremX = p => p < 1
 // O que foi mudado no Estúdio entra depois de tudo sorteado, para não embaralhar o resto do mapa
 if (aplica('v', OBJ, H0)) { grid.clear(); for (const o of OBJ) reg(o); }
 for (const k in NPCS) muda('npc', NPCS[k], k); WAYS.forEach((w, i) => muda('via', w, w.n)); for (const k in PORTAS) muda('porta', PORTAS[k], k); NODES.forEach(n => muda('colhe', n, n.x.toFixed(2) + '|' + n.z.toFixed(2)));
+// A casa de leilões muda de lugar pelo Estúdio; a colisão nasce já no lugar final e vai junto
+muda('leilao', LEILAO, 'casa');
+for (const [x, z, cr] of [...[-5.2, -3.8, -2.4, -1, .4, 1.8, 3.2, 4.6, 5.4].map(x => [x, -.9, 1.1]), [-4.8, .7, .9], [-3.5, .7, .9], [3.4, .7, .7], [4.6, .5, .7], [-1.2, 1.3, .9], [0, 1.4, .9], [1.2, 1.3, .9]]) { const [X, Z] = daCasa(x, z, LEILAO.col), o = { k: 'c', x: X, z: Z, cr, h: 5.4 }; if (LEILAO.id) o.pais = [LEILAO.id]; OBJ.push(o); reg(o); }
 // a banca dos compradores também ocupa espaço
 for (const k in NPCS) { const n = NPCS[k]; if (n.bn) { n.bx = n.x + Math.cos(n.a) * 1.75; n.bz = n.z - Math.sin(n.a) * 1.75; reg({ x: n.bx, z: n.bz, cr: .85 }); } }

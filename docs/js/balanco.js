@@ -19,5 +19,5 @@ export function sorteR(lk = 1, min = 0, r = Math.random) { const W = PESO.map((w
 // Chance de um bicho comum largar equipamento, e de cada tipo largar um único
 export const CAI = .13;
 export const unicoC = (d, m, top) => d.chef ? .24 : m.chefe ? .16 : top ? .14 : m.rk > 1 ? .06 : m.rk || d.elite || m.big ? .018 : .0012;
-// Orbes de item caem desde o nível 8; as de mapa só depois da história
-export const orbeC = (top, rk, mapa) => (top ? .55 : rk > 1 ? .28 : rk ? .09 : .009) * (mapa ? 1.35 : 1);
+// Pedra da Forja: cai desde o nível 8
+export const pedraC = (top, rk, mapa) => (top ? .55 : rk > 1 ? .28 : rk ? .09 : .009) * (mapa ? 1.35 : 1);

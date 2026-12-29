@@ -1,6 +1,6 @@
 // Aparência de cada peça de equipamento: o fim do nome do item diz de onde ele veio, e isso define cor, material e formato.
 // a principal · b clara · d escura · o metal/acabamento · g brilho · f família de formato
-import { UNICOS } from './unicos.js';
+import { UNICOS } from './unicos.js'; import { cosDe, vesteItem } from './vitrine.js';
 const T = (n, s, a, b, d, o, g, f) => ({ n, s, a, b, d, o, g, f });
 export const TEMAS = {
   // dungeons
@@ -16,7 +16,13 @@ export const TEMAS = {
   ambar: T('de Âmbar', 'da Quimera de Âmbar', '#d9842a', '#ffe6a0', '#7a3420', '#ffb84a', '#ffc85a', 'fera'), geada: T('de Skarn', 'do Rei Troll', '#5f86b8', '#eaf7ff', '#2f4a78', '#e0b04a', '#8fe0ff', 'gelo'), forja: T('da Forja', 'da Forja Profunda', '#4a3a42', '#c8a0a0', '#241a20', '#ffb03a', '#ff6a1a', 'forja'), auberon: T('de Auberon', 'do Rei Esquecido', '#3a3354', '#e8dcff', '#5a1f3c', '#f2c94c', '#ffd97a', 'rei'),
 };
 const FIM = Object.entries(TEMAS).sort((a, b) => b[1].s.length - a[1].s.length);
+// Trajes da loja (vitrine.js). Ficam escondidos das listas de sorteio: nunca caem de monstro nem saem da forja
+for (const [k, t] of Object.entries({
+  ljcereja: T('Cerejeira da Meia-Noite', '', '#2f2658', '#ff9ec4', '#171030', '#ffd0e0', '#ff7ab8', 'folha'), ljcorsa: T('Corsário Celeste', '', '#1f68a0', '#fff0d0', '#12243f', '#f2b84b', '#7fe0ff', 'gota'), ljimper: T('Imperador Carmim', '', '#a81f36', '#ffe0a8', '#3a0f1c', '#ffcf4a', '#ff6a5a', 'rei'),
+  ljcometa: T('Estrela Cadente', '', '#343a9c', '#fff6c8', '#15163f', '#ffe27a', '#fff3a0', 'estrela'), ljraposa: T('Raposa de Neve', '', '#dfe9f6', '#ffffff', '#6f8fbc', '#f09a5a', '#8fe8ff', 'fera'), ljcristal: T('Jardim de Cristal', '', '#1f9a7a', '#e0fff2', '#0f3f3c', '#e8dff2', '#8affdc', 'cristal'),
+  ljmico: T('Miconídeo', '', '#9851cf', '#fff2c9', '#321b53', '#ffdf55', '#91e6ff', 'folha'), ljnoite: T('Noite dos Esporos', '', '#4a2a7a', '#e8c8ff', '#1e1238', '#d8a0ff', '#d88aff', 'lua'), ljmusgo: T('Guardião do Musgo', '', '#4a7a3a', '#dcf0b0', '#2c3a2c', '#c8a45a', '#b8ff7a', 'galho'),
+})) Object.defineProperty(TEMAS, k, { value: t, enumerable: false });
 export const temaDe = it => { if (!it) return ''; if (it.tm && TEMAS[it.tm]) return it.tm; for (const [k, t] of FIM) if (it.n && it.n.endsWith(t.s)) return k; return 'simples'; };
 export const vesteI = i => { const sk = i.uq && UNICOS[i.uq] && UNICOS[i.uq].sk || i.sk; return temaDe(i) + '.' + i.r + (i.w || sk ? '.' + (i.w || '') : '') + (sk ? '.' + sk : ''); };
 // Resumo que viaja na rede: arma, elmo, peito, botas, amuleto como "tema.raridade"
-export const vesteDe = v => ['arma', 'elmo', 'peito', 'botas', 'amuleto', 'luvas'].map(k => { const i = v.eq && v.eq[k]; return i && !(k === 'elmo' && v.elmo === 0) ? vesteI(i) : ''; }).join();
+export const vesteDe = v => { const c = cosDe(v); return ['arma', 'elmo', 'peito', 'botas', 'amuleto', 'luvas'].map(k => { const i = v.eq && v.eq[k], tr = c[k]; if (tr) return k === 'elmo' && v.elmo === 0 ? '' : vesteItem(tr, k, i && i.w); return i && !(k === 'elmo' && v.elmo === 0) ? vesteI(i) : ''; }).join(); };

@@ -1,4 +1,4 @@
-// Atributos dos itens: o que cada peça pode ter, faixas de força, orbes e a Mesa da Seiva. Só conta, sem tela.
+// Atributos dos itens: o que cada peça pode ter, faixas de força, bancada e a Mesa da Seiva. Só conta, sem tela.
 // Uma linha de atributo é [atributo, valor, faixa, origem]. Faixa 1 é a melhor, 5 a mais fraca. Origem: 0 comum · 1 do Abismo · 2 mini-semente · 3 bancada
 // it.fr é o atributo fraturado: nada tira nem troca. it.ve são três linhas veladas esperando a escolha
 import { brotaRuna, RUNES } from './runas.js';
@@ -46,27 +46,6 @@ export function sorteiaIt(it, rnd = R0, o = {}) { const [a, b] = LIN[it.r], g = 
 export function migra(it) { if (it.ax) return it; const b = base(it.lv, it.r, it.sl); if (b.atk) b.atk = rint(b.atk * 4 / 4.4); it.ax = []; for (const k in it.st) { const v = rint(it.st[k] - (b[k] || 0)); if (v >= (PLANO.includes(k) ? 1 : .1)) it.ax.push([k, v, 0, 0]); } const s = it.st; soma(it); for (const k in s) if ((it.st[k] || 0) < s[k]) it.st[k] = s[k]; return it; }
 export const cheias = it => it.ax.filter(l => l[3] !== 2).length;
 const cabe1 = it => cheias(it) < LIN[it.r][1], solta = it => it.ax.filter(l => l[3] !== 2 && l[0] !== it.fr), tira = (it, rnd) => { const L = solta(it); if (!L.length) return null; const q = L[rnd() * L.length | 0]; it.ax.splice(it.ax.indexOf(q), 1); return q; }, poe = (it, rnd, o) => { const l = linha(it, rnd, o); if (l) it.ax.push(l); soma(it); return l; }, livre = it => !it.uq && !it.x && !it.ve;
-// ---------- orbes nos itens ----------
-// pode: serve nesta peça agora · usa: muda a peça e devolve a frase
-export const ORBI = {
-  oDes: { d: 'Item normal vira mágico, com 1 ou 2 atributos.', pode: i => livre(i) && i.r === 0, usa: (i, r) => { i.r = 1; sorteiaIt(i, r); return 'O item ficou mágico.'; } },
-  oAlt: { d: 'Sorteia de novo os atributos de um item mágico.', pode: i => livre(i) && i.r === 1, usa: (i, r) => { sorteiaIt(i, r); return 'Outros atributos.'; } },
-  oCor: { d: 'Item mágico vira raro e guarda o que já tinha.', pode: i => livre(i) && i.r === 1, usa: (i, r) => { const f = i.ax.filter(l => l[3] !== 2); i.r = 2; sorteiaIt(i, r, { fica: f }); return 'O item ficou raro.'; } },
-  oAlq: { d: 'Item normal vira raro direto.', pode: i => livre(i) && i.r === 0, usa: (i, r) => { i.r = 2; sorteiaIt(i, r); return 'O item ficou raro.'; } },
-  oMar: { d: 'Troca todos os atributos de um item raro ou melhor.', pode: i => livre(i) && i.r > 1, usa: (i, r) => { sorteiaIt(i, r); return 'O caos escolheu de novo.'; } },
-  oAcr: { d: 'Soma 1 atributo a um item raro ou melhor com espaço livre.', pode: i => livre(i) && i.r > 1 && cabe1(i), usa: (i, r) => poe(i, r) ? 'Mais um atributo.' : '' },
-  oAnu: { d: 'Arranca 1 atributo ao acaso.', pode: i => livre(i) && i.r > 0 && solta(i).length > 0, usa: (i, r) => { tira(i, r); soma(i); return 'Um atributo a menos.'; } },
-  oSil: { d: 'Apaga os atributos e volta o item a normal.', pode: i => livre(i) && i.r > (i.fr ? 1 : 0), usa: i => { const k = i.fr ? 1 : 0, r0 = i.r; i.r = k; i.ax = i.ax.filter(l => l[3] === 2 || k && l[0] === i.fr); for (const l of i.ax) if (l[3] !== 2 && PLANO.includes(l[0])) l[1] = rint(l[1] * ql(k, i.g) / ql(r0, i.g)); soma(i); return k ? 'Só o atributo fraturado ficou.' : 'O item voltou a ser normal.'; } },
-  oDiv: { d: 'Sorteia de novo a força dos atributos, sem trocar nenhum.', pode: i => !i.x && cheias(i) > 0, usa: (i, r) => { for (const l of i.ax) if (l[3] !== 2 && (AFIXO[l[0]] || ABAFIXO[l[0]])) { const t = l[2] || faixaMin(i.lv), m = r() < .3 ? Math.max(faixaMin(i.lv), t - 1) : t; l[1] = valor(l[0], l[3] === 1 ? ABAFIXO : AFIXO, i, m, r); l[2] = m; } soma(i); return 'Os números mudaram.'; } },
-  oAsc: { d: 'Item raro vira épico, épico vira lendário. Ganha 1 atributo.', pode: i => livre(i) && (i.r === 2 || i.r === 3), usa: (i, r) => { i.r++; for (const l of i.ax) if (PLANO.includes(l[0])) l[1] = rint(l[1] * ql(i.r, i.g) / ql(i.r - 1, i.g)); poe(i, r); return 'O item subiu de raridade.'; } },
-  oVeu: { d: 'Prende o item para sempre. Pode ganhar um atributo do Abismo, crescer 25%, trocar tudo ou não fazer nada.', pode: i => !i.x, usa: (i, r) => { i.x = 1; const s = r(); if (s < .28) { const l = linha(i, r, { ab: 1, s: .2 }); if (l) i.ax.push(l); soma(i); return 'O Véu deixou uma marca.'; } if (s < .52) { for (const l of i.ax) l[1] = rint(l[1] * 1.25); soma(i); return 'Todos os atributos cresceram 25%.'; } if (s < .76 && !i.uq) { sorteiaIt(i, r); return 'O Véu trocou tudo.'; } return 'O Véu olhou, e não quis nada.'; } },
-  oAby: { d: 'O item passa a aceitar atributos do Abismo e ganha um na hora, se houver espaço.', pode: i => livre(i) && !i.ab && i.r > 0, usa: (i, r) => { i.ab = 1; if (!cabe1(i)) tira(i, r); poe(i, r, { ab: 1 }); return 'O item criou raízes.'; } },
-  oVel: { d: 'Mostra 3 atributos fortes e você escolhe 1. Se o item estiver cheio, sai outro ao acaso.', pode: i => livre(i) && i.r > 1, usa: (i, r) => { const L = [], j = { ...i, ax: [...i.ax] }; for (let n = 0; n < 3; n++) { const l = linha(j, r, { s: .22, solto: 1 }); if (!l) break; L.push(l); j.ax.push(l); } if (!L.length) return ''; i.ve = L; return 'Escolha um dos três.'; } },
-  oFra: { d: 'Trava 1 atributo ao acaso para sempre. Só em item raro ou melhor com 4 ou mais.', pode: i => livre(i) && !i.fr && i.r > 1 && i.ax.filter(l => l[3] < 2).length > 3, usa: (i, r) => { const L = i.ax.filter(l => l[3] < 2), l = L[r() * L.length | 0]; i.fr = l[0]; return 'Um atributo virou pedra.'; } },
-  oEsp: { d: 'Faz uma cópia selada do item, sem as runas.', pode: i => livre(i) && i.r > 0, usa: () => 'O reflexo saiu do vidro.' },
-  ...Object.fromEntries(Object.entries({ fDen: ['força', (k, D) => D.f === 'rub' ? 10 : .3], fCas: ['proteção e vida', k => ['def', 'hp', 'reg', 'red', 'cura', 'mata'].includes(k) ? 12 : .3], fEte: ['magia e mana', k => ['mp', 'mreg', 'cd', 'area', 'proj', 'ult'].includes(k) ? 12 : .3], fPri: ['elementos', k => /^e(fogo|gelo|raio|vento|luz|alma|veneno)$|^dq|^df/.test(k) ? 14 : .3], fLig: ['velocidade e fortuna', k => ['vel', 'dash', 'vatk', 'sorte', 'cd', 'crit'].includes(k) ? 12 : .3] }).map(([k, [n, pesa]]) => [k, { d: `Troca todos os atributos, puxando ${n}.`, pode: i => livre(i) && i.r > 1, usa: (i, r) => { sorteiaIt(i, r, { pesa }); return 'O fóssil virou pó dentro do item.'; } }])),
-  fOco: { d: 'Troca todos os atributos. Dois deles nascem do Abismo.', pode: i => livre(i) && i.r > 1, usa: (i, r) => { i.ab = 1; sorteiaIt(i, r, { ab2: 1 }); return 'O fóssil oco cantou.'; } },
-};
 // Escolha do atributo velado
 export function revela(it, n, rnd = R0) { const l = it.ve && !it.x && it.ve[n]; if (!l) return false; delete it.ve; { const s = lado(l[0]), M = solta(it).filter(q => lado(q[0]) === s); if (it.ax.filter(q => q[3] !== 2 && lado(q[0]) === s).length >= teto(it.r) && M.length) it.ax.splice(it.ax.indexOf(M[rnd() * M.length | 0]), 1); else if (!cabe1(it)) tira(it, rnd); } if (!it.ax.some(q => q[0] === l[0])) it.ax.push(l); soma(it); return true; }
 // ---------- bancada: você escolhe o atributo, uma faixa abaixo da melhor. Um por item, ocupa espaço ----------
@@ -81,7 +60,7 @@ export function recomb(a, b, rnd = R0) {
   const na = a.ax.filter(l => l[3] < 2).length, nb = b.ax.filter(l => l[3] < 2).length, lo = Math.min(na, nb), hi = Math.max(na, nb), n = Math.min(LIN[q.r][1], pool.size, lo + (rnd() * (hi - lo + 2) | 0)), L = [...pool.values()], g = A.ax.filter(l => l[3] === 2).map(l => [...l]); q.ax = []; while (q.ax.length < n && L.length) { const l = L.splice(rnd() * L.length | 0, 1)[0]; if (q.ax.filter(j => lado(j[0]) === lado(l[0])).length < teto(q.r)) q.ax.push(l); } q.ax.push(...g); return soma(q);
 }
 // ---------- Mesa da Seiva ----------
-// c: custo em seiva e mini-sementes. Cada receita mira num resultado, coisa que orbe nenhuma faz
+// c: custo em seiva e mini-sementes. Cada receita mira num resultado, coisa que o sorteio da forja não faz
 const F = { rub: 'de força', dou: 'de proteção ou fortuna', vio: 'de magia' }, NF = { rub: 'Rubra', dou: 'Dourada', vio: 'Violeta' }, ESF = { rub: 'seRub', dou: 'seDou', vio: 'seVio' }, sv = i => livre(i) && i.r > 0;
 export const SEIVA = {
   ...Object.fromEntries(['rub', 'dou', 'vio'].flatMap(f => [

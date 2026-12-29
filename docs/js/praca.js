@@ -5,7 +5,7 @@ import { LITE } from './device.js';
 export const praca = { on: 0, eu: '', gente: new Map(), aviso: '', busca: 0 }; const G = praca.gente, mudo = new Set();
 let ws = null, X = null, t0 = 0, tent = 0, volta = 0, ping = 0, ult = '', ultV = '', tV = 0, est = '', ux = 0, uz = 0, um = 0, novo = 0, so = 0, ultQ = '', atoQ = '', tQ = 0, tQ1 = 0; let pedi = {}; const vistos = new Set();
 const agora = () => performance.now(), manda = (...m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }, limpo = (s, n) => String(s ?? '').replace(/[<>&"'`]/g, '').slice(0, n), num = (v, d = 0) => Number.isFinite(v) ? v : d;
-const visual = v => ({ n: limpo(v.n, 14) || 'Herói', c: String(v.c), l: num(v.l, 1) | 0, k: v.k || {}, o: String(v.o || 'base'), e: String(v.e || ''), w: num(v.w) | 0, r: String(v.r || '') });
+const visual = v => ({ n: limpo(v.n, 14) || 'Herói', c: String(v.c), l: num(v.l, 1) | 0, k: v.k || {}, o: String(v.o || 'base'), e: String(v.e || ''), w: num(v.w) | 0, r: String(v.r2 || v.r || '') }), meu = () => { const v = X.eu(); return v.r === 'corcel' ? { ...v, r: 'javali', r2: v.r } : v; }; // quem ainda está numa versão sem o corcel vê um javali
 // Sem conta (so = 1) a ligação serve só para o painel do dono contar quem joga: nada aparece na tela de ninguém
 // o: { faz() devolve o que a pessoa está fazendo, só para o painel do dono, passe() devolve a sessão da conta, fala(id, nome, texto), convite(pessoa, código), pedido(pessoa), recusa(pessoa), gesto(id, tipo), muda() }
 export function liga(o) { desliga(); X = o; tent = 0; abre(); ping = setInterval(() => { if (ws && ws.readyState === 1) ws.send('p'); }, 25000); }
@@ -13,7 +13,7 @@ export function desliga() { X = null; clearTimeout(volta); clearInterval(ping); 
 function apaga() { praca.on = 0; praca.eu = ''; G.clear(); vistos.clear(); est = ultV = ult = ultQ = ''; so = 0; }
 function abre() {
   const passe = X && X.passe(); if (!NUVEM || !passe) praca.aviso = 'conta'; if (!NUVEM || !passe && !(X && X.faz && !X.menu)) return; let w; try { w = new WebSocket(NUVEM.replace(/^http/, 'ws') + '/v1/praca'); } catch { return depois(); } ws = w; if (passe) praca.aviso = 'abrindo';
-  w.onopen = () => { w.send(JSON.stringify(passe ? ['o', passe, X.eu()] : ['j', X.eu()])); }; w.onmessage = e => { if (w === ws && e.data !== 'r') { let m; try { m = JSON.parse(e.data); } catch { return; } if (Array.isArray(m)) try { chega(m); } catch (x) { console.error('praça', x); } } };
+  w.onopen = () => { w.send(JSON.stringify(passe ? ['o', passe, meu()] : ['j', meu()])); }; w.onmessage = e => { if (w === ws && e.data !== 'r') { let m; try { m = JSON.parse(e.data); } catch { return; } if (Array.isArray(m)) try { chega(m); } catch (x) { console.error('praça', x); } } };
   w.onclose = e => { if (w !== ws) return; ws = null; apaga(); if (!passe) return depois(1); if (X) X.muda(); if (e.code === 4001) praca.aviso = 'outro'; else if (e.code === 4003) praca.aviso = 'conta'; else { if (e.code === 4029) { praca.aviso = 'cheia'; tent = 5; } depois(); } };
 }
 function depois(sem) { if (!X) return; if (sem) tent = Math.max(tent, 3); else if (praca.aviso !== 'cheia') praca.aviso = 'fora'; clearTimeout(volta); volta = setTimeout(abre, Math.min(90000, 3000 * 2 ** tent++) * (.8 + Math.random() * .4)); }
@@ -45,7 +45,7 @@ function conta(t, fora) {
 }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden && (praca.on || so)) conta(agora(), 1); });
 function resto(t) {
-  if (t - tV > 3000) { tV = t; const v = X.eu(), q = JSON.stringify(v); if (ultV && q !== ultV) manda('v', v); ultV = q; }
+  if (t - tV > 3000) { tV = t; const v = meu(), q = JSON.stringify(v); if (ultV && q !== ultV) manda('v', v); ultV = q; }
 }
 // Quem aparece na tela: os mais perto, chegando um por vez para não travar. No mesmo formato dos heróis do grupo
 export function vista(me, naCidade, grupo) {

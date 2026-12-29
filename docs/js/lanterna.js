@@ -24,7 +24,7 @@ export function hudL({ A, f, K, cor, rosto, nome, classe, necro, toque }) {
 }
 
 // ---------- Esc ----------
-const ORDEM = ['heroi', 'runas', 'mapa', 'tal', 'mis', 'sala', 'mont', 'best', 'conq', 'horda', 'conf'];
+const ORDEM = ['heroi', 'runas', 'mapa', 'tal', 'prof', 'vitr', 'passe', 'mis', 'sala', 'mont', 'best', 'conq', 'horda', 'conf'];
 export function escL({ A, f, itens, rosto, nome, sub, pontos, necro }) {
   const L = ORDEM.filter(k => k !== 'horda' || necro).map(k => itens.find(m => m[0] === k));
   return `<div class="l-esc${necro ? ' n' : ''}" role="dialog" aria-label="Menu"><section><header><span class="l-ro"><img alt="" src="${rosto}"></span><div><h2>${nome}</h2><small>${sub}</small></div><button class="l-x" aria-label="Fechar" ${A(f.close)}>${ic('x')}</button></header><div class="l-gr">${L.map(([k, i, t, n]) => `<button class="${k}" ${A(() => f.show(k))}><i>${ic(i)}${k === 'tal' && pontos ? `<em>${pontos}</em>` : ''}</i><b>${n}</b><kbd>${t}</kbd></button>`).join('')}</div><footer><button class="l-ir" ${A(f.close)}>Continuar</button><button class="l-le" ${A(f.quit)}>${ico('sair')}Salvar e sair</button><small>Seu herói fica salvo. Você volta para a tela de início.</small></footer></section></div>`;
@@ -35,7 +35,7 @@ export const janelaL = ({ A, f, titulo, abas, aba, troca, corpo }) => `<div clas
 
 export const ABAS = [['gear', 'Jogo e som'], ['olho', 'Câmera e mira'], ['spark', 'Imagem'], ['quest', 'Controles']];
 const FINO = [['glow', 'Brilho mágico', 2], ['oc', 'Oclusão de ambiente', 2], ['reb', 'Luz que rebate', 2], ['raio', 'Raios de sol', 2], ['onda', 'Ondas de choque', 2], ['foco', 'Desfoque de miniatura', 2], ['nit', 'Nitidez', 2], ['ex', 'Exposição', 1.5, .5], ['ct', 'Contraste', 1.5, .5], ['sa', 'Cor', 1.6, .2]];
-const TECLAS = [['Andar', 'W', 'A', 'S', 'D'], ['Mirar', 'Mouse'], ['Atacar', 'Clique'], ['Habilidades', '1', '2', '3', '4'], ['Suprema', 'R'], ['Esquiva', 'Espaço'], ['Poção', 'Q'], ['Interagir', 'F'], ['Montar', 'G'], ['Saltar ou investir, montado', 'Espaço'], ['Girar a câmera', 'Botão direito'], ['Zoom', 'Roda do mouse'], ['Trocar a câmera', 'C'], ['Soltar o mouse, com mira travada', 'Alt'], ['Conversar', 'Enter'], ['Acenar e dançar', 'T', 'Y'], ['Destravar: voltar ao marco', 'H'], ['Este menu', 'Esc']];
+const TECLAS = [['Andar', 'W', 'A', 'S', 'D'], ['Mirar', 'Mouse'], ['Atacar', 'Clique'], ['Habilidades', '1', '2', '3', '4'], ['Suprema', 'R'], ['Esquiva', 'Espaço'], ['Poção', 'Q'], ['Interagir', 'F'], ['Profissões', 'V'], ['Loja', 'Z'], ['Montar', 'G'], ['Saltar ou investir, montado', 'Espaço'], ['Girar a câmera', 'Botão direito'], ['Zoom', 'Roda do mouse'], ['Trocar a câmera', 'C'], ['Soltar o mouse, com mira travada', 'Alt'], ['Conversar', 'Enter'], ['Acenar e dançar', 'T', 'Y'], ['Destravar: voltar ao marco', 'H'], ['Este menu', 'Esc']];
 const TOQUES = [['Andar', 'Arraste no lado esquerdo da tela'], ['Girar a câmera', 'Arraste no lado direito da tela'], ['Zoom', 'Faça pinça com dois dedos'], ['Atacar', 'Botão grande, embaixo do polegar direito'], ['Habilidades', 'Botões em volta do ataque'], ['Interagir', 'O botão aparece quando você chega perto']];
 export function ajustesL({ A, f, aba, cfg, vol, toque, aurora }) {
   const caixa = (on, n, d, go) => `<button class="l-op${on ? ' on' : ''}" aria-pressed="${!!on}" ${A(go)}><b>${n}</b>${d ? `<small>${d}</small>` : ''}</button>`, opc = (k, L) => `<div class="l-ops" style="--n:${L.length}">${L.map(([v, n, d]) => caixa(cfg[k] === v, n, d, () => f.set({ [k]: v }))).join('')}</div>`;

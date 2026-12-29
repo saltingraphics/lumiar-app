@@ -1,20 +1,21 @@
 // Conta do jogador. Sem servidor (ou sem querer entrar), o jogo continua salvando só neste aparelho.
 import { clean } from './data.js'; import { leva } from './leve.js';
 import { heroes, saveHero, dropHero, useStore, setRev } from './net.js';
-import { NUVEM, chama, provaDe, chaveDe } from './nuvem.js';
+import { NUVEM, chama, provaDe, chaveDe } from './nuvem.js'; import { limpaCos } from './vitrine.js';
 export const WEB = location.hostname.endsWith('.github.io'), TEM = !!NUVEM;
-export let conta = null, online = false, velho = false; const Q = new Map(); let busy = false, onConf = () => { };
+export let loja = null, conta = null, online = false, velho = false; const Q = new Map(); let busy = false, onConf = () => { };
 const SES = 'lumiar.sessao', ler = () => { try { const o = JSON.parse(localStorage.getItem(SES)); return o && typeof o.t === 'string' && o.conta && typeof o.conta.id === 'string' ? o : null; } catch { return null; } }, guardar = o => { try { o ? localStorage.setItem(SES, JSON.stringify(o)) : localStorage.removeItem(SES); } catch { } }, tk = () => ler()?.t;
-const esquecer = () => { conta = null; Q.clear(); guardar(null); useStore(''); };
+const deLoja = l => { loja = l && Number.isFinite(l.saldo) && Array.isArray(l.tem) ? { saldo: l.saldo, tem: l.tem.map(String) } : null; const o = ler(); if (o) guardar({ ...o, loja }); };
+const esquecer = () => { conta = null; loja = null; pas = null; Q.clear(); guardar(null); useStore(''); };
 // Junta o que está no servidor com o que ainda não tinha subido deste aparelho
 function enter(o, t) {
-  conta = { id: String(o.conta.id), apelido: String(o.conta.apelido) }; online = true; guardar({ t: t || tk(), conta }); useStore(conta.id); const L = new Map(heroes().map(h => [h.id, h]));
+  conta = { id: String(o.conta.id), apelido: String(o.conta.apelido), google: !!o.conta.google, senha: o.conta.senha !== false, dono: !!o.conta.dono }; online = true; guardar({ t: t || tk(), conta }); deLoja(o.loja); useStore(conta.id); const L = new Map(heroes().map(h => [h.id, h]));
   for (const h of o.herois) { const l = L.get(h.id), p = clean(h.p); L.delete(h.id); if (!p) continue; if (l && l.d && l.rev === h.rev) Q.set(h.id, l.p); else saveHero(h.id, p, h.rev, 0); } for (const h of L.values()) if (h.rev) dropHero(h.id); else Q.set(h.id, h.p); flush(); return conta;
 }
 // Contas antigas valiam só neste computador: os heróis delas viram heróis deste aparelho, prontos para a conta nova
 function mudanca() { try { if (localStorage.getItem('lumiar.mudou')) return; useStore(''); const tem = new Set(heroes('').map(h => h.id)); for (const k of Object.keys(localStorage)) { const m = k.match(/^lumiar\.herois\.(LUM-.+)$/); if (m) for (const h of heroes(m[1])) if (!tem.has(h.id)) { tem.add(h.id); saveHero(h.id, h.p, 0, 1); } } localStorage.setItem('lumiar.mudou', '1'); } catch { } }
 export const init = async f => {
-  onConf = f; if (!WEB) fetch('/api/app').then(r => r.ok ? r.json() : {}).then(o => { velho = !!o.velho; if (velho) f(null); }).catch(() => { }); if (!TEM) return; mudanca(); const s = ler(); if (!s) { online = true; return; } conta = s.conta; useStore(conta.id); f(null); // já mostra os heróis guardados aqui, mesmo sem internet
+  onConf = f; if (!WEB) fetch('/api/app').then(r => r.ok ? r.json() : {}).then(o => { velho = !!o.velho; if (velho) f(null); }).catch(() => { }); if (!TEM) return; mudanca(); const s = ler(); if (!s) { online = true; return; } conta = s.conta; loja = s.loja || null; useStore(conta.id); f(null); // já mostra os heróis guardados aqui, mesmo sem internet
   await religar();
 };
 async function religar() { const t = tk(); if (!t || !conta) return; try { const o = await chama('eu', { t }); if (tk() === t && !jogando) enter(o); else online = true; } catch (e) { if (e.s === 401 && tk() === t) { esquecer(); online = true; onConf('', e.message); } else online = false; } }
@@ -24,10 +25,21 @@ const senhaOk = s => { if (s.length < 8 || s.length > 200) throw Error('A senha 
 const nomeOk = s => { if (chaveDe(s).length < 3) throw Error('Use de 3 a 16 letras ou números no apelido.'); return s; };
 export const criar = async (apelido, senha) => { nomeOk(apelido); if (chaveDe(senha) === chaveDe(apelido)) throw Error('A senha não pode ser o apelido.'); const o = await chama('criar', { apelido, d: await provaDe(apelido, senhaOk(senha)) }); enter(o, o.t); return o.codigo; };
 export const entrar = async (apelido, senha) => { const o = await chama('entrar', { apelido, d: await provaDe(apelido, senha) }); return enter(o, o.t); };
+// Google: devolve "novo" quando é a primeira vez e falta escolher o apelido
+export const google = async (cred, apelido) => { if (apelido !== undefined) nomeOk(apelido); const o = await chama('google', { cred, apelido }); if (o.novo) return 'novo'; enter(o, o.t); return ''; };
+// Jogo instalado: devolve true quando a pessoa terminou no site
+export const pedirCodigo = () => chama('pedir', {}), porCodigo = async seg => { const o = await chama('buscar', { seg }); if (o.espera) return false; enter(o, o.t); return true; };
+export const ligar = async (cred, senha) => { const o = await chama('ligar', { t: tk(), cred, d: await provaDe(conta.apelido, senha) }); conta = { ...conta, google: !!o.conta.google }; guardar({ ...ler(), conta }); };
+// Loja: quem decide preço, saldo e posse é o servidor. Aqui só fica a última resposta dele
+export const comprar = async (item, pr) => { deLoja(await chama('comprar', { t: tk(), item, pr })); return loja; }, verLoja = async () => { deLoja(await chama('loja', { t: tk() })); return loja; }, creditar = async (para, n, ref) => { const r = await chama('creditar', { t: tk(), para, n, ref }); await verLoja(); return r; };
+// Passe de batalha: a resposta do servidor já traz a loja junto
+export let pas = null; const deP = o => { pas = o; deLoja(o.loja); return o; };
+export const verPasse = async () => deP(await chama('passe', { t: tk() })), pontosPasse = async (n, m) => deP(await chama('pontos', { t: tk(), n, m })), comprarPasse = async pr => deP(await chama('passar', { t: tk(), pr })), pegarPasse = async q => deP(await chama('pegar', { t: tk(), q }));
+export const tenho = k => !!loja && loja.tem.includes(k), veste = p => { p.cos = limpaCos(p.cos, tenho); return p; };
 export const recuperar = async (apelido, codigo, senha) => { const o = await chama('recuperar', { apelido, codigo, d: await provaDe(apelido, senhaOk(senha)) }); enter(o, o.t); return o.codigo; };
 export const trocar = async (atual, nova) => chama('senha', { t: tk(), atual: await provaDe(conta.apelido, atual), nova: await provaDe(conta.apelido, senhaOk(nova)) });
 export const sair = async () => { await flush(); const t = tk(); if (!Q.size) wipe(); esquecer(); chama('sair', { t }).catch(() => { }); };
-export const apagar = async senha => { await chama('apagar', { t: tk(), d: await provaDe(conta.apelido, senha) }); wipe(); esquecer(); };
+export const apagar = async (senha, cred) => { await chama('apagar', cred ? { t: tk(), cred } : { t: tk(), d: await provaDe(conta.apelido, senha) }); wipe(); esquecer(); };
 const wipe = () => { for (const h of heroes()) dropHero(h.id); };
 // ---------- heróis ----------
 export function salvar(id, p) { saveHero(id, p, undefined, 1); if (conta) Q.set(id, p); }

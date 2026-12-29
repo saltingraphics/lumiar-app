@@ -9,7 +9,7 @@ export const MMOD = {
   vida: { n: 'Monstros com 40% mais vida', b: 12, t: 'mau' }, dano: { n: 'Monstros causam 25% mais dano', b: 14, t: 'mau' }, veloz: { n: 'Monstros 20% mais rápidos', b: 12, t: 'mau' }, cura: { n: 'Você se cura 40% menos', b: 14, t: 'mau' }, gemeo: { n: 'O chefe tem um irmão', b: 22, t: 'mau' },
   duro: { n: 'Monstros recebem 20% menos dano', b: 13, t: 'mau' }, seco: { n: 'Habilidades gastam 30% mais mana', b: 11, t: 'mau' }, estouro: { n: 'Monstros estouram ao morrer', b: 15, t: 'mau' }, veio: { n: 'O Véu racha o chão sob os seus pés', b: 16, t: 'mau' }, cacador: { n: 'Uma sombra caça o grupo e sempre volta', b: 20, t: 'mau' }, brasa: { n: 'Golpes de monstros deixam você em chamas', b: 13, t: 'mau' }, geada: { n: 'Golpes de monstros deixam você lento', b: 12, t: 'mau' }, sede: { n: 'Monstros se curam quando ferem você', b: 11, t: 'mau' },
   raros: { n: 'O dobro de monstros raros', b: 18, t: 'meio' }, multid: { n: 'Bandos 40% maiores', b: 16, t: 'meio', pk: 40 }, horda: { n: 'Bandos 20% maiores, chefes com escolta', b: 12, t: 'meio', pk: 20 }, unico: { n: 'Um monstro único espreita', b: 15, t: 'meio' },
-  ouro: { n: 'Monstros largam 80% mais moedas', b: 4, t: 'bom' }, sabio: { n: 'Monstros dão 30% mais experiência', b: 4, t: 'bom' }, runico: { n: 'O dobro de chance de runas', b: 5, t: 'bom' }, orbes: { n: 'O dobro de chance de orbes', b: 5, t: 'bom' }, altar: { n: 'Três altares de bênção a mais', b: 4, t: 'bom' }, baus: { n: 'Quatro baús a mais', b: 6, t: 'bom' }, leve: { n: 'O grupo corre 12% mais rápido', b: 4, t: 'bom' },
+  ouro: { n: 'Monstros largam 80% mais moedas', b: 4, t: 'bom' }, sabio: { n: 'Monstros dão 30% mais experiência', b: 4, t: 'bom' }, runico: { n: 'O dobro de chance de runas', b: 5, t: 'bom' }, orbes: { n: 'O dobro de chance de Pedras da Forja', b: 5, t: 'bom' }, altar: { n: 'Três altares de bênção a mais', b: 4, t: 'bom' }, baus: { n: 'Quatro baús a mais', b: 6, t: 'bom' }, leve: { n: 'O grupo corre 12% mais rápido', b: 4, t: 'bom' },
 };
 // Os que chegaram depois. mt: a partir de que tier podem aparecer
 Object.assign(MMOD, {
@@ -22,25 +22,22 @@ Object.assign(MMOD, {
 // Talismãs: até 3 na hora de abrir o mapa. Cada um põe um efeito certo, sem gastar espaço de modificador
 export const TALIS = {
   tBau: { n: 'Talismã do Tesouro', c: '#ffd45e', mod: 'baus', d: 'Quatro baús a mais no mapa.' }, tFen: { n: 'Talismã da Raiz', c: '#8fe05a', mod: 'oco', d: 'Garante um buraco para o Abismo.' }, tCar: { n: 'Talismã do Cartógrafo', c: '#c9a87a', mod: 'carto', d: '60% mais pergaminhos.' },
-  tOrb: { n: 'Talismã do Ourives', c: '#8fb4ff', mod: 'orbes', d: 'O dobro de chance de orbes.' }, tRar: { n: 'Talismã da Caça', c: '#ff9a5a', mod: 'raros', d: 'O dobro de monstros raros.' }, tSab: { n: 'Talismã do Escriba', c: '#b79bff', mod: 'sabio', d: '30% mais experiência.' },
+  tOrb: { n: 'Talismã do Ourives', c: '#8fb4ff', mod: 'orbes', d: 'O dobro de chance de Pedras da Forja.' }, tRar: { n: 'Talismã da Caça', c: '#ff9a5a', mod: 'raros', d: 'O dobro de monstros raros.' }, tSab: { n: 'Talismã do Escriba', c: '#b79bff', mod: 'sabio', d: '30% mais experiência.' },
 };
 export const rndTalis =  (r = R0) => { const L = Object.keys(TALIS); return L[r() * L.length | 0]; };
 export const TM = { mau: 'Perigo', meio: 'Bandos', bom: 'Bênção' };
-// Orbes: a mesma orbe serve em item e em mapa, com a mesma ideia. As fortes cobram. f é a frequência com que caem
+// Orbes de mapa: só a Arca usa, e ela está guardada. Nenhuma cai nem existe na mochila: as de item, os fósseis e estas saíram na troca pela Pedra da Forja (data.js).
+// f continua aqui porque diz quanto cada uma vale na conversão da mochila antiga (pedrasDe)
 export const ORBES = {
   oDes: { n: 'Orbe da Transmutação', c: '#8fb4ff', f: 90, d: 'Mapa comum ganha 1 ou 2 modificadores.', pode: p => !p.m.length }, oAlt: { n: 'Orbe da Alteração', c: '#6fd0ff', f: 80, d: 'Sorteia de novo um mapa com 1 ou 2 modificadores.', pode: p => p.m.length > 0 && p.m.length < 3 },
   oCor: { n: 'Orbe Régia', c: '#ffd45e', f: 26, d: 'Leva um mapa com até 2 modificadores para 3 ou 4.', pode: p => p.m.length > 0 && p.m.length < 3 }, oAlq: { n: 'Orbe da Alquimia', c: '#e8a83a', f: 34, d: 'Mapa comum vai direto para 3 ou 4 modificadores.', pode: p => !p.m.length },
   oMar: { n: 'Orbe do Caos', c: '#ff8a5a', f: 30, d: 'Troca todos os modificadores por outros.', pode: p => p.m.length > 2 }, oAcr: { n: 'Orbe Exaltada', c: '#fff0b0', f: 7, d: 'Soma 1 modificador, até 6.', pode: p => p.m.length > 0 && p.m.length < MODMAX },
-  oAnu: { n: 'Orbe da Anulação', c: '#c9cfdc', f: 10, d: 'Arranca 1 modificador ao acaso.', pode: p => p.m.length > 0 }, oSil: { n: 'Orbe da Purificação', c: '#dfe6f4', f: 24, d: 'Apaga todos os modificadores.', pode: p => p.m.length > 0 }, oDiv: { n: 'Orbe Divina', c: '#ffb0f0', f: 5, d: 'Só funciona em itens.', pode: () => 0 },
+  oAnu: { n: 'Orbe da Anulação', c: '#c9cfdc', f: 10, d: 'Arranca 1 modificador ao acaso.', pode: p => p.m.length > 0 }, oSil: { n: 'Orbe da Purificação', c: '#dfe6f4', f: 24, d: 'Apaga todos os modificadores.', pode: p => p.m.length > 0 },
   oAsc: { n: 'Orbe da Ascensão', c: '#ff7ad0', f: 6, d: 'Sobe 1 tier.', pode: p => p.t < PMAX }, oVeu: { n: 'Orbe do Véu', c: '#b04aff', f: 6, d: 'Prende o mapa para sempre. Pode somar 2 modificadores, subir 2 tiers, encher os bandos ou só trazer perigos.', pode: () => 1 },
   oAby: { n: 'Orbe do Abismo', c: '#5fd06a', f: 0, d: 'O mapa cria raízes: plantas do Abismo, um guardião e prêmios com influência.', pode: p => !p.ab }, oMat: { n: 'Orbe da Matilha', c: '#ff9a5a', f: 16, map: 1, d: 'Bandos 5% maiores, até 40%.', pode: p => (p.q || 0) < 40 }, oBus: { n: 'Orbe da Bússola', c: '#c9a87a', f: 12, map: 1, d: 'Sorteia outro bioma e outro traçado.', pode: () => 1 },
-  // it: só servem em itens
-  ...Object.fromEntries([['oVel', 'Orbe Velada', '#b9a8ff', 8], ['oFra', 'Orbe da Fratura', '#7fd8c8', 2.5], ['oEsp', 'Orbe do Espelho', '#eaf6ff', .15], ['fDen', 'Fóssil Dentado', '#ff8a6a', 6], ['fCas', 'Fóssil Cascudo', '#e8c874', 6], ['fEte', 'Fóssil Etéreo', '#c59bff', 6], ['fPri', 'Fóssil Prismático', '#7fe0ff', 6], ['fLig', 'Fóssil Ligeiro', '#9ff0a0', 6], ['fOco', 'Fóssil Oco', '#5fd06a', 3]].map(([k, n, c, f]) => [k, { n, c, f, it: 1, d: 'Só funciona em itens.', pode: () => 0 }])),
 };
 // A Arca e os mapas dela estão guardados: nada de mapa cai e a Arca só dorme. Para religar, troque para true
 export let ARCA_ON = false; export const ligaArca = v => ARCA_ON = !!v;
-// As orbes que só servem em mapa caem quando a Arca já está aberta (m)
-export const rndOrbe = (r = R0, m = 1) => { const L = Object.keys(ORBES).filter(k => m || !ORBES[k].map); let q = r() * L.reduce((s, k) => s + ORBES[k].f, 0); for (const k of L) if ((q -= ORBES[k].f) < 0) return k; return 'oDes'; };
 const sorteia = (tem0, f = () => 1, t = 1) => { const L = Object.keys(MMOD).filter(k => !tem0.includes(k) && (MMOD[k].mt || 1) <= t && f(MMOD[k])); return L[R0() * L.length | 0]; }, junta = (p, n, f) => { while (n-- > 0) { const k = sorteia(p.m, f, p.t); if (k) p.m.push(k); } };
 export const sorteado = (n, t = 1) => { const p = { m: [], t }; junta(p, n); return p.m; };
 // Devolve a frase do que mudou, ou '' se a orbe não serve neste pergaminho

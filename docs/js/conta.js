@@ -1,8 +1,8 @@
 // Conta do jogador. Sem servidor (ou sem querer entrar), o jogo continua salvando só neste aparelho.
-import { clean } from './data.js'; import { leva } from './leve.js';
+import { NOSITE } from './versao.js'; import { clean } from './data.js'; import { leva } from './leve.js';
 import { heroes, saveHero, dropHero, useStore, setRev } from './net.js';
 import { NUVEM, chama, provaDe, chaveDe } from './nuvem.js'; import { limpaCos } from './vitrine.js';
-export const WEB = location.hostname.endsWith('.github.io'), TEM = !!NUVEM;
+export const WEB = NOSITE, TEM = !!NUVEM;
 export let loja = null, conta = null, online = false, velho = false; const Q = new Map(); let busy = false, onConf = () => { };
 const SES = 'lumiar.sessao', ler = () => { try { const o = JSON.parse(localStorage.getItem(SES)); return o && typeof o.t === 'string' && o.conta && typeof o.conta.id === 'string' ? o : null; } catch { return null; } }, guardar = o => { try { o ? localStorage.setItem(SES, JSON.stringify(o)) : localStorage.removeItem(SES); } catch { } }, tk = () => ler()?.t;
 const deLoja = l => { loja = l && Number.isFinite(l.saldo) && Array.isArray(l.tem) ? { saldo: l.saldo, tem: l.tem.map(String) } : null; const o = ler(); if (o) guardar({ ...o, loja }); };

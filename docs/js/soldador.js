@@ -2,7 +2,7 @@
 // Entra no Sim como métodos. Os Bastiões moram com as outras máquinas (this.sv, mq: 'bast'), mas não têm prazo: só saem de cena quando a vida acaba.
 import { solve } from './terrain.js'; import { area } from './areas.js'; import { NEU } from './runas.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, r2 = n => Math.round(n * 100) / 100, N0 = NEU();
-export const BAST = { hp: 1.7, R: 10, segue: 3.4 }, LANCA = { T: 7, R: 6.5, chao: 4 }, FROTA = p => p.c.k_frota ? 3 : 1;
+export const BAST = { hp: 1.7, R: 10, segue: 3.4 }, LANCA = { T: 7, R: 6.5, chao: 4 }, FROTA = p => (p.c.k_frota ? 3 : 1) + (p.c.basx || 0);
 export const SOLDA = {
   bastioes(p) { return [...this.sv.values()].filter(s => s.o === p.i && s.mq === 'bast'); },
   // ---------- golpe básico: parafusos, ou fogo enquanto o lança-chamas estiver na mão ----------

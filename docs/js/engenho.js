@@ -22,14 +22,14 @@ export const ENGENHO = {
   },
   // Fim de uma máquina: estourada (força f) ou só desmontada
   estouraMq(p, s, f, r) { this.sv.delete(s.i); this.emit('mqboom', s.mq, r2(s.x), r2(s.z), r2(r * s.M0.ar), s.el === 'fis' ? 'fogo' : s.el, f > 3 ? 1 : 0); s.A(r, f * s.f, s.el === 'fis' ? 'fogo' : s.el, { kb: 1.8, stun: .8, burn: 1, srv: 1 }, s.x, s.z); },
-  desmonta(s) { this.sv.delete(s.i); this.emit('mqcai', s.mq, r2(s.x), r2(s.z)); },
+  desmonta(s) { this.sv.delete(s.i); if (s.mq === 'clone') return this.emit('cloneF', s.i, s.o, r2(s.x), r2(s.z)); this.emit('mqcai', s.mq, r2(s.x), r2(s.z)); },
   quebra(s) { if (s.mq === 'bast') return this.caiBast(s); const p = this.pl[s.o]; if (p && s.mq === 'meka') return this.estouraMq(p, s, 2.5, 4.5); this.desmonta(s); },
   // Runa Eco numa máquina: cada disparo sai de novo com metade da força
   ecoMq(p, s, t) { if (s.M0.eco) this.at(t, () => { const m = this.mb.get(s.tg); if (!m || !this.sv.has(s.i) || p.down) return; const d = s.dm; s.dm = d * .5; this.golpeS(p, s, m); s.dm = d; }); },
   // Runa que mexe em projétil transforma a rajada do Meka em balas de verdade, que dividem, saltam, perseguem e atravessam
   balas(M) { return M.multi || M.roda || M.fork || M.chain || M.perf || M.home || M.esp || M.fim || M.sp !== 1 || M.tz !== 1; },
   mira(p, x, z, R) { const f = this.mb.get(p.foco); let b = null, bd = 99; for (const m of this.mb.values()) { if (m.imune || m.col && m.col !== p.i || m.d.calm && m.ag < this.t - 6 || (m.d.boss || m.d.elite || m.chefe || m.d.still) && m.ag < this.t - 8 && !m.st) continue; const d0 = hyp(m.x - x, m.z - z) - m.d.r; if (d0 > R) continue; const d = d0 - (m === f && m.ag > this.t - 4 ? 3 : 0); if (d < bd) { bd = d; b = m; } } return b; },
-  maquina(p, s, dt) { if (s.mq === 'bast') return p.v.cls === 'weld' ? this.bast(p, s, dt) : this.desmonta(s);
+  maquina(p, s, dt) { if (s.mq === 'clone') return this.ilusao(p, s, dt); if (s.mq === 'bast') return p.v.cls === 'weld' ? this.bast(p, s, dt) : this.desmonta(s);
     const T = this.t, vai = v => { s.x += S(s.a) * v * dt; s.z += K(s.a) * v * dt; solve(s, .6); };
     if (s.mq === 'torre') {
       if (area(p.x) !== area(s.x) || hyp(p.x - s.x, p.z - s.z) > 40) return this.desmonta(s); if (T > s.fim) return s.quente ? this.estouraMq(p, s, 6.2 * (s.M0.va === 'b' ? 1.4 : 1), 4.8 * (s.M0.va === 'b' ? 1.15 : 1)) : this.desmonta(s);
@@ -57,7 +57,7 @@ export const ENGENHO = {
     const va = M.va;
     if (i === 0) this.at(.34, () => {
       if (p.down) return; const L = this.minhas(p, 'torre'); if (k < 1) return; let d = hyp(x - p.x, z - p.z), X = x, Z = z; if (d > 6) { X = p.x + (x - p.x) / d * 6; Z = p.z + (z - p.z) / d * 6; } if (d < 1.3) { X = p.x + S(p.a) * 1.5; Z = p.z + K(p.a) * 1.5; }
-      const vaga = (x, z) => [...this.sv.values()].every(s => !s.mq || s.voa || s === L[0] && L.length > (p.c.k_torre2 ? 1 : 0) || hyp(s.x - x, s.z - z) > 1.9); let q = solve({ x: X, z: Z }, .6); for (let R = 2; R < 5 && !vaga(q.x, q.z); R += 1.2) for (const w of [1.571, -1.571, 0, 3.142, .8, -.8]) { const e = solve({ x: X + S(p.a + w) * R, z: Z + K(p.a + w) * R }, .6); if (vaga(e.x, e.z)) { q = e; break; } } while (L.length > (p.c.k_torre2 ? 1 : 0)) { const s = L.shift(); this.estouraMq(p, s, 1.2 + s.nv * .5, 3); }
+      const vaga = (x, z) => [...this.sv.values()].every(s => !s.mq || s.voa || s === L[0] && L.length > ((p.c.k_torre2 ? 1 : 0) + (p.c.torx || 0)) || hyp(s.x - x, s.z - z) > 1.9); let q = solve({ x: X, z: Z }, .6); for (let R = 2; R < 5 && !vaga(q.x, q.z); R += 1.2) for (const w of [1.571, -1.571, 0, 3.142, .8, -.8]) { const e = solve({ x: X + S(p.a + w) * R, z: Z + K(p.a + w) * R }, .6); if (vaga(e.x, e.z)) { q = e; break; } } while (L.length > ((p.c.k_torre2 ? 1 : 0) + (p.c.torx || 0))) { const s = L.shift(); this.estouraMq(p, s, 1.2 + s.nv * .5, 3); }
       const s = this.monta(p, 'torre', q.x, q.z, M, A, el, { hp: .7, T: TORRE.T, D: { ...(va === 'a' ? MORT : REB), mv: va }, x: { max: va === 'b' ? 5 : TORRE.calor } }); this.emit('mqnasce', 'torre', r2(s.x), r2(s.z)); A(2, .9, el, { kb: 1.2, srv: 1 }, s.x, s.z);
     });
     if (i === 1) this.at(.4, () => { if (p.down) return; const L = this.minhas(p, 'drone'); if (k < 1) { for (const s of L) s.fim += 2; return; } for (const s of L) this.desmonta(s); for (let n = 0; n < (va === 'a' ? 2 : 1); n++) { const s = this.monta(p, 'drone', p.x + S(p.a + 1.57 + n * 3.14) * .8, p.z + K(p.a + 1.57 + n * 3.14) * .8, M, A, el, { T: DRONE.T, nasce: .1, x: { voa: 1, n, cd: this.t + .55 + n * .16 } }); s.inv = 1e9; } });

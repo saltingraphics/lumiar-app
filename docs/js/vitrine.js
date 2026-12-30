@@ -34,7 +34,7 @@ export const item = k => tem(k) ? VITRINE[k] : null;
 export const PECAS = ['arma', 'elmo', 'peito', 'botas', 'amuleto', 'luvas'], ESPACOS = [...PECAS, 'ra'];
 // Regra do João: a skin é da conta e serve em todos os personagens dela. Só a peça ARMA pode ser restrita: ar = tipos que servem, pela classe ('arco') ou pela arma ('marreta').
 // Quem não usa aquela arma veste o resto do conjunto e fica com a própria arma. Sem "ar", serve em qualquer arma
-export const serveArma = (k, v) => { const L = VITRINE[k].ar; return !L || !v || L.includes(v.cls) || L.includes(v.eq?.arma?.w); };
+export const serveArma = (k, v) => { const L = VITRINE[k].ar; const w = v?.eq?.arma?.w; if (v && (w === 'adaga' || w === 'guerra' || w === 'paraf')) return !!L && (L.includes(w) || w === 'paraf' && L.includes('weld')); return !L || !v || L.includes(v.cls) || L.includes(w); };
 export const pecasDe = (k, v) => { const L = VITRINE[k].pc || PECAS; return serveArma(k, v) ? L : L.filter(s => s !== 'arma'); };
 export const cosDe = v => { const o = limpaCos(v.cos); if (o.arma && !serveArma(o.arma, v)) delete o.arma; return o; };
 export const cabeEm = (s, k) => { const t = tem(k) && VITRINE[k].t; return s === 'ra' ? t === 'ra' : s === 'tr' ? t === 'tr' : PECAS.includes(s) && (t === 'tr' && pecasDe(k).includes(s) || t === 'el' && s === 'elmo'); };

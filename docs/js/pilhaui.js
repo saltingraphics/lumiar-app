@@ -21,6 +21,7 @@ const FORMAS = {
   fibra: '<path class="n g" d="M20 58C22 38 12 26 16 8M32 58c0-22 0-34 0-52M44 58c-2-20 8-32 4-50"/><path class="s" d="M14 36h36v9H14z"/>',
   po: '<path class="c" d="M4 52c10-4 14-22 28-22s18 18 28 22c-8 6-48 6-56 0z"/><path class="s" d="M32 30c14 0 18 18 28 22-4 3-16 4-28 4 8-6 8-18 0-26z"/><path class="l" d="M20 10l3 6 6 3-6 3-3 6-3-6-6-3 6-3zM44 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>',
   frasco: '<path class="l" d="M24 6h16v8H24z"/><path class="c" d="M26 14h12v10c10 4 14 12 14 20 0 10-8 14-20 14s-20-4-20-14c0-8 4-16 14-20z"/><path class="s" d="M38 24c10 4 14 12 14 20 0 10-8 14-20 14 12-6 14-22 6-34z"/>',
+  tabul: '<path class="c" d="M14 12q18-8 36 0l3 36q-21 10-42 0z"/><path class="s" d="M32 8q10 0 18 4l3 36q-10 5-21 5z"/><path class="l" d="M32 17l3.4 8.6L44 29l-8.600 3.400L32 41l-3.400-8.600L20 29l8.600-3.400zM21 45h22v2.600H21z"/><circle class="l" cx="20" cy="16" r="2"/><circle class="l" cx="44" cy="16" r="2"/>',
   selo: '<circle class="c" cx="32" cy="32" r="25"/><path class="s" d="M32 7a25 25 0 0 1 0 50c12-8 14-36 0-50z"/><path class="l" d="M32 16l4 11 12 1-9 7 3 12-10-7-10 7 3-12-9-7 12-1z"/>',
   olho: '<path class="l" d="M4 32C14 16 50 16 60 32 50 48 14 48 4 32z"/><circle class="c" cx="32" cy="32" r="13"/><circle class="s" cx="32" cy="32" r="6"/>',
   cora: '<path class="c" d="M32 56C10 42 6 30 8 20c3-12 18-13 24-2 6-11 21-10 24 2 2 10-2 22-24 36z"/><path class="s" d="M32 18c6-11 21-10 24 2 2 10-2 22-24 36 14-14 14-28 0-38z"/><path class="n" d="M32 18C30 8 36 6 40 4M20 44c8-4 6-12 12-14"/>',
@@ -31,7 +32,7 @@ const FORMAS = {
   forja: '<path class="c" d="M14 24 28 8l20 6 8 20-10 20-24 4L8 44z"/><path class="s" d="M48 14l8 20-10 20-24 4 16-18z"/><path class="l" d="M28 8l20 6-14 10-20 0z"/><path class="n g" d="M20 34l10 6-4 10M34 24l4 14 10 2"/>',
   fossil: '<path class="c" d="M10 40C6 20 20 8 36 10c16 2 22 16 18 28-4 14-18 20-30 16-6-2-12-6-14-14z"/><path d="M34 34c4-4-2-10-8-6-8 5-4 18 6 18 14 0 18-16 10-24" style="fill:none;stroke:#1d1430;stroke-width:5;stroke-linecap:round"/>',
 };
-const DE = { pedraB: 'rocha', lenha: 'tora', peL: 'peixe', peC: 'peixe', peT: 'peixe', peB: 'peixe', peD: 'peixe', gelV: 'gel', gelA: 'gel', nucleo: 'fogo', esporo: 'cogu', erva: 'folha', alga: 'folha', coroa: 'coroa', presa: 'presa', fibra: 'fibra', ferro: 'barra', gelo: 'neve', po: 'po', tinta: 'frasco', selo: 'selo', olhov: 'olho', pedf: 'forja', luzv: 'gota', corv: 'cora', seRub: 'gota', seDou: 'gota', seVio: 'gota', mini: 'muda' };
+const DE = { pedraB: 'rocha', lenha: 'tora', peL: 'peixe', peC: 'peixe', peT: 'peixe', peB: 'peixe', peD: 'peixe', gelV: 'gel', gelA: 'gel', nucleo: 'fogo', esporo: 'cogu', erva: 'folha', alga: 'folha', coroa: 'coroa', presa: 'presa', fibra: 'fibra', ferro: 'barra', gelo: 'neve', po: 'po', tinta: 'frasco', selo: 'selo', conv1: 'tabul', conv2: 'tabul', conv3: 'tabul', conv4: 'tabul', olhov: 'olho', pedf: 'forja', luzv: 'gota', corv: 'cora', seRub: 'gota', seDou: 'gota', seVio: 'gota', mini: 'muda' };
 export const grupoM = k => k.startsWith('s_') ? 'broto' : MATS[k]?.orb || /^[tf][A-Z]/.test(k) ? 'orbe' : 'mat';
 // O ícone é uma foto do modelo 3D (matmodel.js). O desenho plano só aparece se a foto não puder ser tirada
 let foto = null; export const poeFoto = (f, tem) => { foto = k => tem(k) ? f('mat', k) : ''; };

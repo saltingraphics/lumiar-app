@@ -18,4 +18,4 @@ export function setAx(it) { const [bs, ax] = SETS[it.set].pc[it.sl], t = Math.ma
 export const nSet = (eq, k) => Object.values(eq || {}).filter(i => i && i.set === k).length;
 export function bonusSet(eq) { const o = {}, F = new Set(Object.values(eq || {}).map(i => i && i.set).filter(k => own(SETS, k))); for (const k of F) { const n = nSet(eq, k); for (const q in SETS[k].bn) if (n >= +q) for (const a in SETS[k].bn[q]) o[a] = (o[a] || 0) + SETS[k].bn[q][a]; } return o; }
 // Chance de um monstro largar uma peça de conjunto
-export const setC = (m, top) => top ? .09 : m.big || m.rk > 1 ? .045 : m.rk ? .012 : .0007;
+export const setC = (m, top) => top ? .06 : m.big || m.rk > 1 ? .03 : m.rk ? .008 : .0005;

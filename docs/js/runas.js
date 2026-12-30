@@ -1,5 +1,6 @@
 // Runas: cada peça do equipamento comanda uma tecla, e as runas encaixadas nela mudam o que a habilidade faz.
 // Regra da casa: runa nenhuma troca a habilidade por outra. Ela apoia (e cobra por isso) ou leva a mesma habilidade mais longe (Técnica).
+import { EST, est, classeDe } from './estilos.js'; import { skDe } from './data.js';
 import { CLS, SERVO, tropa } from './data.js';
 import { pedraDe } from './icons.js';
 import { UNICOS } from './unicos.js';
@@ -12,6 +13,9 @@ export const GRAU = [null, { n: 'Comum', c: '#c9d1d6' }, { n: 'Rara', c: '#62b4f
 // O que cada habilidade é: a runa só entra onde faz sentido
 export const TAGN = { proj: 'projéteis', area: 'área', dur: 'duração', corte: 'golpes corpo a corpo', cadeia: 'saltos entre alvos', efis: 'dano físico', efogo: 'dano de fogo', egelo: 'dano de gelo', eraio: 'dano de raio', evento: 'dano de vento', eluz: 'dano de luz', ealma: 'dano de alma' };
 const TAG = {
+  adaga: [['corte', 'area', 'gira'], ['area', 'dur'], ['proj', 'gira'], ['corte', 'area'], ['corte', 'area'], ['corte', 'area']],
+  guerra: [['corte', 'area', 'gira'], ['area', 'dur'], ['dur'], ['inv', 'dur'], ['area'], ['corte', 'area']],
+  paraf: [['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['area', 'gira'], ['proj', 'area', 'dur', 'maq'], ['area', 'dur'], ['proj']],
   espada: [['corte', 'area'], ['corte', 'area', 'gira'], ['area', 'dur'], ['area'], ['area'], ['corte', 'area']],
   malog: [['area'], ['area'], ['area', 'dur'], ['area', 'dur'], ['area'], ['corte', 'area']],
   reaper: [['corte', 'area'], ['proj'], ['corte', 'area'], ['area', 'dur'], ['area'], ['corte', 'area']],
@@ -208,11 +212,14 @@ T('reaper', 3, 'b', 'Jardim que Anda', 'colheita', 'As mãos seguem os seus pass
 const VELHAS = { pLanca: '0a', pOrbe: '2a', pLaminas: '2b', pTotem: '1a', pPasso: '3a', pTornado: '1a' }, SLI = { elmo: 0, peito: 1, botas: 2, amuleto: 3 };
 export const troca = (k, cls, sl) => VELHAS[k] ? cls + (sl in SLI ? SLI[sl] : VELHAS[k][0]) + VELHAS[k][1] : k;
 // ---------- onde cada runa entra ----------
-const BASEL = { mago: ['efogo', 'egelo', 'eraio'], necro: ['ealma'], bardo: ['eluz'], malog: ['efogo'] }, base = (cls, i) => [...TAG[cls][i], ...(i < 5 ? ['e' + CLS[cls].sk[i].el] : BASEL[cls] || ['efis'])];
+const BASEL = { mago: ['efogo', 'egelo', 'eraio'], necro: ['ealma'], bardo: ['eluz'], malog: ['efogo'] }, base = (cls, i) => [...TAG[cls][i], ...(i < 5 ? ['e' + (EST[cls]?.sk || CLS[classeDe(cls)].sk)[i].el] : BASEL[cls] || ['efis'])];
 const pede = (r, tg, i) => (!r.rq || r.rq.some(q => tg.includes(q))) && !(r.nao && r.nao.some(q => tg.includes(q))) && !(r.atk === 0 && i === 5);
 export const tagsDe = (cls, i, ru = []) => { const t = base(cls, i); for (const k of ru) { const r = RUNES[k]; if (r && r.tg && (r.tec ? r.i === i : pede(r, base(cls, i), i))) t.push(r.tg); } return t; };
-export const serve = (k, cls, i, ru = []) => { const r = RUNES[k]; return !!r && (r.tec ? r.cls === cls && r.i === i : pede(r, tagsDe(cls, i, ru), i)); };
-export const cabe = (k, cls, sl, ru = []) => LINK[sl].some(i => serve(k, cls, i, ru));
+export const serve = (k, cls, i, ru = []) => { const r = RUNES[k]; return !!r && (r.tec ? r.cls === (EST[cls]?.sk ? cls : classeDe(cls)) && r.i === i : pede(r, tagsDe(cls, i, ru), i)); };
+// Runa encaixada que não combina com a arma da mão dorme: continua no lugar e volta a valer quando a arma troca
+const LADOS = cls => [cls, ...Object.keys(EST).filter(k => EST[k].c === cls)], modoR = v => est(v) || v.cls;
+export const dorme = (k, v, sl, ru = []) => !LINK[sl].some(i => serve(k, modoR(v), i, ru));
+export const cabe = (k, cls, sl, ru = []) => LADOS(cls).some(c => LINK[sl].some(i => serve(k, c, i, ru)));
 export const porque = (k, cls, sl, ru = []) => { const r = RUNES[k]; if (r.tec) return r.cls !== cls ? 'É de outra classe' : r.i !== LINK[sl][0] ? 'É de outra habilidade' : ''; if (cabe(k, cls, sl, ru)) return ''; return r.rq && !LINK[sl].some(i => r.rq.some(q => tagsDe(cls, i, ru).includes(q))) ? 'Só em habilidade com ' + r.rq.map(q => TAGN[q]).join(' ou ') : 'Não combina com esta habilidade'; };
 // ---------- encaixes: são do herói, um conjunto por tecla. Começa com 2 e só os orbes raros abrem o 3º, o 4º e o 5º ----------
 export const ENC0 = 2, ENCX = 5, encDe = (v, s) => Math.max(ENC0, Math.min(ENCX, (v.ens && v.ens[s]) | 0));
@@ -237,11 +244,11 @@ export const runePo = k => ({ po: RUNES[k].t * 2, lasca: RUNES[k].t * 2 - 1 });
 export const rndRune = (lv = 1, rnd = Math.random, cls) => { const u = rnd() * (1 + lv * .004), t = u > .985 ? 4 : u > .86 ? 3 : u > .5 ? 2 : 1, L = Object.keys(RUNES).filter(k => RUNES[k].t === t && (RUNES[k].tec ? RUNES[k].cls === cls : !cls || PIECE.some((s, i) => serve(k, cls, i, ['onda'])))); return L[rnd() * L.length | 0] || 'perfura'; };
 export const NEU = () => ({ L: [], n: 0, dm: 1, cd: 1, mp: 1, ar: 1, kb: 1, sp: 1, tz: 1, du: 1, nc: 1, critd: 0, fork: 0, ret: 0, multi: 0, perf: 0, chain: 0, home: 0, eco: 0, expl: 0, shard: 0, trail: 0, el: '', sangue: 0, leech: 0, crit: 0, exe: 0, gig: 0, atd: 0, ma: 0, va: '', ad: [], vul: 0, i: 0, emb: 0, cad: 0, livre: 0, mk: 0, pt: 0, lg: 0, cheio: 0 });
 export function mods(v, c) {
-  const A = [0, 1, 2, 3, 4, 5].map(i => { const M = NEU(), ru = ruDe(v, PIECE[i]); M.i = i; if (c) M.ar *= Math.sqrt(1 + (c.area || 0) / 100); for (const k of ru) { if (!serve(k, v.cls, i, ru)) continue; const r = RUNES[k]; M.L.push(k); M.n++; M.mp *= r.mp; r.f(M); } if (c) { const w = i < 4 ? i : -1; if (w >= 0) { M.dm *= 1 + (c['s' + w + 'd'] || 0) / 100; M.cd *= 1 - (c['s' + w + 'c'] || 0) / 100; } if (i === 4) M.dm *= 1 + (c.ultd || 0) / 100; if (i < 5) { M.dm *= 1 + (c.skd || 0) / 100; M.mp *= 1 + (c.mpc || 0) / 100; } } M.ma = M.sangue ? 0 : Math.max(0, Math.round((M.mp - 1) * 40) / 10); return M; });
+  const md = modoR(v), A = [0, 1, 2, 3, 4, 5].map(i => { const M = NEU(), ru = ruDe(v, PIECE[i]); M.i = i; if (c) M.ar *= Math.sqrt(1 + (c.area || 0) / 100); for (const k of ru) { if (!serve(k, md, i, ru)) continue; const r = RUNES[k]; M.L.push(k); M.n++; M.mp *= r.mp; r.f(M); } if (c) { const w = i < 4 ? i : -1; if (w >= 0) { M.dm *= 1 + (c['s' + w + 'd'] || 0) / 100; M.cd *= 1 - (c['s' + w + 'c'] || 0) / 100; } if (i === 4) M.dm *= 1 + (c.ultd || 0) / 100; if (i === 5) M.dm *= 1 + (c.basd || 0) / 100; if (i < 5) { M.dm *= 1 + (c.skd || 0) / 100; M.mp *= 1 + (c.mpc || 0) / 100; } } M.ma = M.sangue ? 0 : Math.max(0, Math.round((M.mp - 1) * 40) / 10); return M; });
   for (const s in v.eq) { const u = v.eq[s] && UNICOS[v.eq[s].uq]; if (u && u.f) { const n = LINK[s]; u.f(A, n, v, c); } } A.vul = [0, 1, 2, 3, 5].reduce((s, i) => s + (A[i].vul || (i === 5 ? A[4].vul : 0)), 0); if (v.cls === 'necro') A[1].svm = tropa(v).reduce((s, k, n) => s + (modsS(v, SERVO[k], n).mp - 1) * .35, 0); return A;
 }
 // Habilidade já com runas: nome, elemento, custo e recarga de verdade
-export function skillOf(v, i, M = mods(v)[i]) { const b = CLS[v.cls].sk[i], q = M.va && RUNES[v.cls + i + M.va], x = v.cls === 'necro' && i === 1 ? M.svm || 0 : 0; return { ...b, n: q ? q.n : b.n, base: b.n, d: q ? q.d : b.d, el: M.el || b.el, cd: b.cd * M.cd, mp: M.sangue ? 0 : Math.round(b.mp * (M.mp + x)), blood: M.sangue, M }; }
+export function skillOf(v, i, M = mods(v)[i]) { const b = skDe(v)[i], q = M.va && RUNES[v.cls + i + M.va], x = v.cls === 'necro' && i === 1 ? M.svm || 0 : 0; return { ...b, n: q ? q.n : b.n, base: b.n, d: q ? q.d : b.d, el: M.el || b.el, cd: b.cd * M.cd, mp: M.sangue ? 0 : Math.round(b.mp * (M.mp + x)), blood: M.sangue, M }; }
 export const ELN = { luz: 'luz', vento: 'vento', fogo: 'fogo', gelo: 'gelo', raio: 'raio', fis: 'dano físico', alma: 'alma', veneno: 'veneno' };
 // Frase que explica a combinação das runas
 export function combo(M) { const o = []; if (M.onda) o.push('solta o corte à frente'); if (M.roda) o.push('sai em seis direções'); if (M.orb) o.push('gira em volta de você'); if (M.esp) o.push('serpenteia'); if (M.fork && M.ret) o.push('divide no primeiro alvo e as partes voltam para você'); else if (M.fork) o.push('divide no primeiro alvo'); else if (M.ret) o.push('volta para você'); if (M.multi) o.push(`+${M.multi * 2} projéteis`); if (M.chain) o.push('salta entre alvos'); if (M.perf) o.push('atravessa'); if (M.home) o.push('persegue'); if (M.eco) o.push('se repete'); if (M.casc) o.push('abre para os lados'); if (M.vor) o.push('puxa'); if (M.expl) o.push('explode'); if (M.fim) o.push('explode no fim'); if (M.shard) o.push('solta estilhaços'); if (M.trail) o.push('marca o chão'); if (M.arc) o.push('solta faíscas'); if (M.ven) o.push('envenena'); for (const [e, f] of M.ad) o.push(`+${Math.round(f * 100)}% de ${ELN[e]}`); if (M.mk) o.push('marca o alvo'); if (M.emb) o.push('solta suas pernas'); if (M.cad) o.push('acelera a cada acerto'); if (M.livre) o.push('às vezes volta na hora'); if (M.pt) o.push('dói mais de perto'); if (M.lg) o.push('dói mais de longe'); if (M.cheio) o.push('castiga quem está inteiro'); if (M.exe) o.push('termina os feridos'); if (M.gig) o.push('derruba os grandes'); if (M.atd) o.push('atordoa'); if (M.fur) o.push('cresce com pouca vida'); if (M.casca) o.push('protege'); if (M.sif) o.push('devolve mana'); if (M.colh) o.push('volta antes a cada derrota'); if (M.ava) o.push('rende mais itens'); return o.join(', '); }

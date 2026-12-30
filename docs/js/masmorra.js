@@ -1,10 +1,11 @@
 // Dungeons: forma, portões, etapas, monstros e prêmios de cada uma. Só dado e conta, sem tela e sem importar nada do jogo.
 // Cada dungeon é um destino: etapas em ordem, cada uma com um tipo de sala, até o chefe e o baú. Três dificuldades.
-import { RACHA } from './pantano.js';
+import { RACHA } from './pantano.js'; import { SIPORTA } from './santilha.js'; import { SNK, planta, SMOBS } from './santuario.js';
 const S = Math.sin, K = Math.cos, hyp = Math.hypot, PI = Math.PI;
 export const DX = 10400, DPASSO = 260, noDg = x => x > 10200;
 export const DGK = ['dfund', 'dgelo', 'dbibl', 'dcate', 'dcrip', 'draiz', 'ddrag', 'dobse', 'dcolm', 'dcirc'];
-export const dgArea = x => DGK[Math.max(0, Math.min(DGK.length - 1, Math.round((x - DX) / DPASSO)))];
+// As provações do Santuário usam as mesmas regras de portão e enigma, mas não entram na lista das dungeons (sem ficha, sem dificuldade)
+export const TDG = [...DGK, ...SNK], dgArea = x => TDG[Math.max(0, Math.min(TDG.length - 1, Math.round((x - DX) / DPASSO)))];
 // q: sala retangular [x, z, meia largura, meio comprimento] · h: sala de seis lados [x, z, raio do lado reto]
 const q = (x, z, w, d) => [x, z, w, d, 0, 'r'], h = (x, z, r) => [x, z, r, r, 0, 'h'];
 // portão no meio de uma passagem: g(x, z, direção, meia largura); ge fica a uma fração t entre duas salas
@@ -109,6 +110,7 @@ export const DAREAS = {
     seg: { o: [[-41, 53], [41, 35], [48, 15]], g: 2, bau: [-40, -21] } },
 };
 DGK.forEach((k, i) => { const A = DAREAS[k]; A.x = DX + i * DPASSO; A.z = 0; A.dg = 1; A.sem = 101 + i; A.cp = []; A.ab = 0; for (const s of A.sh) if (s[5] === 'r' && Math.min(s[2], s[3]) < 5.5) s[s[2] < s[3] ? 2 + 1 : 2] += 1.7; if (A.fech) A.mur = 1; if (!A.mur) A.ponte = 1; });
+SNK.forEach((k, i) => { const A = DAREAS[k] = planta(k, i); A.x = DX + (DGK.length + i) * DPASSO; A.z = 0; A.dg = 1; A.mur = 1; A.sem = 201 + i; A.cp = []; A.ab = 0; });
 export const DLV = { dfund: [14, 16], dgelo: [23, 26], dbibl: [33, 36], dcate: [44, 47], dcrip: [49, 51], draiz: [15, 18], ddrag: [50, 54], dobse: [50, 54], dcolm: [50, 54], dcirc: [50, 54] };
 export const DIF = [{ n: 'Normal', c: '#8fe07a', hp: 1, at: 1, md: 0, f: 2, d: 'O caminho da história.' }, { n: 'Médio', c: '#ffc85a', hp: 1.55, at: 1.28, md: 1, f: 4, d: 'Acompanha o seu nível. Um perigo.' }, { n: 'Difícil', c: '#ff6a5a', hp: 2.3, at: 1.6, md: 3, f: 7, d: 'Três níveis acima de você. Três perigos.' }];
 export const DMODS = ['vida', 'dano', 'veloz', 'duro', 'estouro', 'brasa', 'geada', 'sede'];
@@ -149,8 +151,10 @@ export const DMOBS = (mv => ({
   relog: mv({ n: 'O Relojoeiro das Estrelas', hp: 28500, at: 130, sp: 2.8, r: 1.6, xp: 30, g: 3200, c: '#ffe08a', c2: '#2a3a7a', boss: true, chef: 1, df: .1, mv: ['corte', 'serra3', 'laminas'], dr: ['nucleo', 1], w: 'gelo', fases: [{ hp: .74, f: 'Os ponteiros giram para trás.', mv: ['meteoros', 'passo_r'], k: 'dron', n: 4 }, { hp: .4, f: '"Falta uma peça. Falta sempre uma peça."', mv: ['aneis', 'trovoada'], ek: 'valv', esc: 4, dica: 'Quebre os 4 pesos do relógio!' }], d: 'Consertava estrelas por encomenda. A última ainda está na bancada.' }),
   rainh: mv({ n: 'Rainha de Âmbar', hp: 28500, at: 130, sp: 3, r: 1.8, xp: 30, g: 3200, c: '#ffb02a', c2: '#5a2f14', boss: true, chef: 1, mv: ['ab_ferrao', 'ab_leque', 'rajada'], dr: ['ambar', 1], w: 'gelo', fases: [{ hp: .74, f: 'A colmeia inteira prende o fôlego. Depois zumbe.', mv: ['ab_chuva', 'ab_rasante'], k: 'abelh', n: 4 }, { hp: .4, f: 'O mel escorre das paredes. Ela não gosta de desperdício.', mv: ['ab_anel', 'trovoada'], ek: 'cristal', esc: 4, dica: 'Quebre os 4 favos que alimentam a Rainha!' }], d: 'Governa sem levantar a voz. O zumbido já é a voz.' }),
   risad: mv({ n: 'Mestre Risada', hp: 28500, at: 130, sp: 3.4, r: 1.3, xp: 30, g: 3200, c: '#ff5a7a', c2: '#4a2a7a', boss: true, chef: 1, mv: ['ab_foice3', 'ab_corvos', 'passo_r'], dr: ['fibra', 1], w: 'fogo', fases: [{ hp: .75, f: '"Respeitável público! O próximo número é você!"', mv: ['ab_gira', 'fatuo'], k: 'karakasa', n: 4 }, { hp: .45, f: 'As luzes piscam. Agora são dois aplausos, e só um público.', mv: ['trovoada', 'meteoros'], k: 'chochin', n: 3 }, { hp: .2, f: '"Bis! BIS!"', mv: ['aneis'] }], d: 'Ri de tudo desde a noite em que ninguém riu.' }),
+  ...SMOBS,
 }))(o => ({ b: 'mv', ...o }));
 // Portas no mundo. mt: além da história, passo da trilha do pântano. x e z são conferidos nos testes
 export const DPORTAS = { dfund: { x: -178, z: 34, q: 13 }, dgelo: { x: -92, z: -146, q: 19 }, dbibl: { x: 160, z: -140, q: 25 }, dcate: { x: -34, z: -196, q: 33 }, dcrip: { x: -60, z: -62, q: 37 }, draiz: { ...RACHA, q: 12, mt: 4 }, ddrag: { x: 6060, z: 860, q: 38 }, dobse: { x: 100, z: -96, q: 38 }, dcolm: { x: 262, z: 14, q: 38 }, dcirc: { x: -120, z: 176, q: 38 } };
 for (const k in DPORTAS) DPORTAS[k].dg = 1;
+DPORTAS.sant1 = { ...SIPORTA, q: 0, dg: 1, sn: 1 };
 export const HIST = ['dfund', 'dgelo', 'dbibl', 'dcate', 'dcrip', 'draiz'];

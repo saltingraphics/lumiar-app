@@ -1,7 +1,7 @@
 // Poses-chave de cada golpe: [momento 0..1, pose, curva]. Preparação, impacto, sobra e volta.
 // Curva: o sai rápido, i entra rápido, b passa do ponto e volta, l linear, s suave.
 const TAU = 6.2832;
-import { KFD, SWD } from './jeito.js';
+import { KFD, SWD } from './jeito.js'; import { KFG, SWG } from './duasarmas.js';
 const lowL = { lLx: -.85, sLx: .55, lRx: .72, sRx: .3 }, lowR = { lRx: -.85, sRx: .55, lLx: .72, sLx: .3 };
 const aimBow = { cy: -1.15, headY: 1.05, aLx: -1.5, aLz: 1.18, fLx: -.02 };
 const PI1 = 3.1416, tiroD = { cy: -.35, headY: .3, aRx: -1.55, aRz: .28, fRx: -.03, aLx: -.8, aLz: .15, fLx: -1.2, hipY: .42, lLx: -.4, sLx: .3, lRx: .35, sRx: .3 }, tiroE = { cy: .35, headY: -.3, aLx: -1.55, aLz: -.28, fLx: -.03, aRx: -.8, aRz: -.15, fRx: -1.2, hipY: .42, lRx: -.4, sRx: .3, lLx: .35, sLx: .3 }, longa = { cy: -.5, headY: .42, cx: .08, aRx: -1.3, aRz: .1, fRx: -.4, wr: 3.05, aLx: -1.55, aLz: -.42, fLx: -.12, hipY: .41, lLx: -.5, sLx: .4, lRx: .45, sRx: .3 };
@@ -116,7 +116,7 @@ export const KF = {
   idA: { d: 2.4, k: [[.2, { aRx: -3, aLx: -2.9, aRz: .25, aLz: -.25, fRx: -.2, fLx: -.2, cx: -.25, headX: -.25, hipY: .5 }, 's'], [.42, { aRx: -3.05, aLx: -2.95, aRz: .3, aLz: -.3, cx: -.3, cz: .2, headX: -.3, hipY: .51 }, 's'], [.6, { aRx: -3.05, aLx: -2.95, aRz: .3, aLz: -.3, cx: -.3, cz: -.2, headX: -.3, hipY: .51 }, 's'], [.82, { headY: .6, cy: .15 }, 's']] },
   idM: { d: 2.6, k: [[.16, { aRx: -1.4, aRz: -.1, fRx: -.4, wr: 1.4, py: .08 }, 's'], [.6, { aRx: -1.5, aRz: -.1, fRx: -.4, wr: 1.45 + TAU * 2, aLx: -.9, aLz: .5, py: .22, headX: -.15 }, 's'], [.84, { aRx: -1.1, aRz: -.2, fRx: -.9, wr: 1.45 + TAU * 2, headY: .4, py: .06 }, 's'], [1, { wr: 1.45 + TAU * 2 }, 's']] },
 };
-KF.up = KF.guard; Object.assign(KF, KFD);
+KF.up = KF.guard; Object.assign(KF, KFD, KFG);
 export const ABS = ['ry', 'py', 'sx', 'sy', 'sz', 'wr']; // seguem a curva sem amortecer
 // A pose passa pelas chaves sem parar nelas: a velocidade é contínua e a curva só zera onde o movimento inverte.
 // Cada parte chega no seu tempo: quadril e peito puxam, arma e braço acertam no instante certo, cabeça e mão livre sobram.
@@ -137,4 +137,4 @@ export function pose(P, A) {
     P[n] = (2 * q3 - 3 * q2 + 1) * y0 + (q3 - 2 * q2 + q) * h * m0 + (3 * q2 - 2 * q3) * y1 + (q3 - q2) * h * m1;
   }
 }
-export const SWING = { s0: [.2, .5], s1: [.16, .5], s2: [.2, .45], lunge: [.1, .5], spin: [.08, .92], leap: [.4, .72], ultS: [.13, .6], mg0: [.16, .5], mg1: [.16, .5], mg2: [.18, .45], ml0: [.24, .5], ml1: [.24, .5], ml2: [.26, .5], mlU: [.6, .72], mlA: [.12, .74], rp0: [.18, .56], rp1: [.18, .56], rp2: [.16, .66], rpD: [.1, .6], rpS: [.28, .58], ...SWD }; // janela em que a lâmina deixa rastro
+export const SWING = { s0: [.2, .5], s1: [.16, .5], s2: [.2, .45], lunge: [.1, .5], spin: [.08, .92], leap: [.4, .72], ultS: [.13, .6], mg0: [.16, .5], mg1: [.16, .5], mg2: [.18, .45], ml0: [.24, .5], ml1: [.24, .5], ml2: [.26, .5], mlU: [.6, .72], mlA: [.12, .74], rp0: [.18, .56], rp1: [.18, .56], rp2: [.16, .66], rpD: [.1, .6], rpS: [.28, .58], ...SWD, ...SWG }; // janela em que a lâmina deixa rastro

@@ -1,5 +1,5 @@
 // O que acontece dentro de uma dungeon: quem abre, etapas, enigmas, portões, chefe, baú e ficha.
-import { DAREAS, DGK, DIF, DLV, DMODS, DPREMIO, DLOJA, DPORTAS, dgFez, dgPode, vidaB, danoB } from './masmorra.js';
+import { cedo } from './balanco.js'; import { TDG, DAREAS, DGK, DIF, DLV, DMODS, DPREMIO, DLOJA, DPORTAS, dgFez, dgPode, vidaB, danoB } from './masmorra.js';
 import { AR, area } from './areas.js'; import { solve } from './terrain.js'; import { mkItem, mkUnico, mkSet, need } from './data.js'; import { rndRune } from './runas.js'; import { espacos, MOCHILA } from './pilha.js'; import { raro } from './ia.js'; import { est } from './missoes.js';
 const hyp = Math.hypot, R = Math.random, r2 = n => Math.round(n * 100) / 100, own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k), S = Math.sin, K = Math.cos;
 const emb = n => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -13,6 +13,7 @@ export const MASM = {
     if (!dgPode(v, k, d)) return this.tell(p, 'msg', `Vença no ${DIF[d - 1].n} para abrir o ${DIF[d].n}.`); if (L) this.fecha(k); this.dgQ = { ...this.dgQ, [k]: d }; this.dgDesce(p, k);
   },
   dgPovoa(k) {
+    if (AR[k].sn) return this.snPovoa(k);
     const A = AR[k], d = (this.dgQ && this.dgQ[k]) || 0, F = DIF[d], G = this.gente(k), np = Math.max(1, G.length), gl = G.length ? Math.round(G.reduce((s, p) => s + p.v.lv, 0) / G.length) : 1, Z = DLV[k], lv0 = Math.min(97, d === 0 ? A.fim ? Math.max(Z[0], gl - 1) : Z[0] : d === 1 ? Math.max(Z[1] + 1, gl) : Math.max(Z[1] + 4, gl + 3));
     const L = this.lug[k] = { on: 1, vz: this.t, n: 0, chefe: 0, feito: 0, sai: null }, D = L.dg = { d, lv: lv0, np, md: emb(DMODS.length).slice(0, F.md).map(i => DMODS[i]), e: -1, b: 0, f: 0, st: [], T: 0, seg: 0, pg: {}, pb: {}, ck: null, t0: this.t, fim: 0 }; A.ab = 0;
     A.E.forEach((E, i) => { for (const [mk, x, z, r, n] of E.cp || []) for (let j = 0; j < n; j++) { const m = this.dgCria(k, mk, x, z, r, i); if (!j && R() < .25 + d * .2 || R() < .08 + d * .05) raro(this, m, 1); }
@@ -26,7 +27,7 @@ export const MASM = {
     const A = AR[k], L = this.lug[k], D = L.dg, E = A.E[i]; D.e = i; D.f = 0; D.b = 0; D.T = 0; D.on = 0; D.st = []; if (!E) return;
     if (E.t === 'seq') { D.sq = Array.from({ length: E.n }, () => 0); for (let j = 0, u = -1; j < E.n; j++) { let q; do q = R() * E.o.length | 0; while (q === u); D.sq[j] = u = q; } D.vT = this.t + 1; }
     if (E.t === 'luzes') { const n = E.o.length, ch = n => (1 << n) - 1, meta = E.alvo ? ch(n) : 0; do { D.b = meta; for (const q of emb(n).slice(0, 2 + (D.d > 0) + (R() < .5))) D.b = this.dgVira(D.b, q, n); } while (D.b === meta); }
-    if (E.t === 'gira') D.st = E.o.map(() => 1 + (R() * 3 | 0));
+    if (E.t === 'gira') D.st = E.o.map(() => 1 + (R() * 3 | 0)); if (E.t === 'marcas') D.st = emb(E.o.length).map(i => i + 1);
     if (E.t === 'placa') { D.st = E.o.map(() => 0); let l = 0; for (let j = 1; j < E.o.length; j++) l += hyp(E.o[j][0] - E.o[j - 1][0], E.o[j][1] - E.o[j - 1][1]); D.dur = Math.max(E.T, l / 5.6 * (D.d === 2 ? 1.25 : 1.45) + .8); }
     this.emit('dget', k, i);
   },
@@ -36,8 +37,9 @@ export const MASM = {
     for (const p of this.gente(k)) { if (E.t === 'chefe') continue; this.xp(p, Math.round(need(D.lv) * .012 * Math.min(1, need(p.v.lv) / need(D.lv) + .5))); if (!p.down) this.heal(p, p.c.hp * .25); } this.emit('dgok', k, D.e); if (D.e + 1 < A.E.length) this.dgEtapa(k, D.e + 1);
   },
   dgTick() {
+    this.snArma();
     for (const m of this.mb.values()) if (m.lug && AR[m.lug]?.dg && area(m.x) !== m.lug) { const A = AR[m.lug], q = solve({ x: A.x + A.ch[0], z: A.z + A.ch[1] }, .4); m.x = q.x; m.z = q.z; m.st = 0; m.ag = 0; } // chefe que se teleporta não sai atrás de ninguém
-    for (const k of DGK) { const L = this.lug[k], D = L && L.dg; if (!D || D.fim) continue; const G = this.gente(k); if (!G.length) continue; const A = AR[k], E = A.E[D.e], T = this.t; if (!E) continue;
+    for (const k of TDG) { const L = this.lug[k], D = L && L.dg; if (!D || D.fim) continue; const G = this.gente(k); if (!G.length) continue; const A = AR[k], E = A.E[D.e], T = this.t; if (!E) continue;
       for (const p of G) this.dgBarra(p, A);
       if (T < (D.nT || 0)) continue; D.nT = T + .1; const nv = G.filter(p => !p.down);
       if (E.t === 'luta') { if (!this.dgVivos(k, m => m.et === D.e)) this.dgPassou(k); }
@@ -59,6 +61,8 @@ export const MASM = {
     const k = area(p.x), L = this.lug[k], D = L && L.dg, A = AR[k]; if (!D || D.fim || p.down) return; const E = A.E[D.e], o = E && E.o && E.o[i]; if (!o || !this.near(p, A.x + o[0], A.z + o[1], 3.6)) return; if (this.t < (p.dgT || 0)) return; p.dgT = this.t + .25; const n = E.o.length, tk = v => this.emit('dgtk', k, i, v);
     if (E.t === 'valv') { if (D.b >> i & 1) return; if (!D.b) D.T = this.t + E.T * (D.d === 2 ? .85 : 1); D.b |= 1 << i; tk(1); if (D.b === (1 << n) - 1) this.dgPassou(k); }
     else if (E.t === 'seq') { D.vT = this.t + 10; if (D.sq[D.f] === i) { D.f++; tk(1); if (D.f >= D.sq.length) this.dgPassou(k); } else { D.f = 0; tk(0); D.vT = this.t + 1.4; this.emit('dgno', k); this.tell(p, 'msg', 'Essa não era. Olhe a ordem de novo.'); } }
+    else if (E.t === 'alav') { if (D.b >> i & 1) return; D.b |= 1 << i; tk(1); const f = n - D.b.toString(2).replace(/0/g, '').length; if (!f) this.dgPassou(k); else this.dgFala(k, f === 1 ? 'Um portão range ao longe. Falta 1 alavanca.' : `Um portão range ao longe. Faltam ${f} alavancas.`); }
+    else if (E.t === 'marcas') { if (D.b >> i & 1) return; if (D.st[i] === D.f + 1) { D.f++; D.b |= 1 << i; tk(1); if (D.f >= n) this.dgPassou(k); } else { D.f = 0; D.b = 0; tk(0); this.emit('dgno', k); this.dgFala(k, 'Fora de ordem. Os obeliscos se apagaram: comece pelo que tem 1 traço.'); } }
     else if (E.t === 'luzes') { D.b = this.dgVira(D.b, i, n); tk(1); if (D.b === (E.alvo ? (1 << n) - 1 : 0)) this.dgPassou(k); }
     else if (E.t === 'gira') { D.st[i] = (D.st[i] + 1) % 4; tk(D.st[i] ? 0 : 1); if (D.st.every(q => !q)) this.dgPassou(k); }
     else if (E.t === 'leva') { if (D.b >> i & 1) return; if (!(p.dgc > this.t)) return this.tell(p, 'msg', 'Você não está carregando nada. Procure de onde sai.'); p.dgc = 0; D.b |= 1 << i; tk(1); if (D.b === (1 << n) - 1) this.dgPassou(k); }
@@ -66,26 +70,27 @@ export const MASM = {
     else if (E.t === 'onda') { if (D.on) return; D.on = 1; D.oT = this.t; tk(1); }
   },
   dgCaiu(k, m) { // o chefe caiu
+    if (AR[k].sn) return this.snCaiu(k);
     const L = this.lug[k], D = L && L.dg; if (!D || D.fim) return; D.fim = 1; const A = AR[k]; L.sai = [r2(A.x + A.ch[0]), r2(A.z + A.ch[1] - 7)]; for (const q of [...this.mb.values()]) if (q.lug === k && q.gu !== undefined) this.mb.delete(q.i);
     for (const p of this.gente(k)) { const v = p.v, a = v.dg[k] || [0, 0]; D.pv = { ...D.pv, [p.i]: a[0] }; const novo = !(a[0] >> D.d & 1); v.dg = { ...v.dg, [k]: [a[0] | 1 << D.d, Math.min(9999, a[1] + 1)] }; this.stat(p, 'masm'); if (novo && D.d === 2 && !v.titles.includes(DPREMIO[k].ti)) v.titles.push(DPREMIO[k].ti); if (novo && D.d === 2) this.tell(p, 'msg', `Título novo: ${DPREMIO[k].ti}.`); this.quest(p, 'dgn', k); this.dirty.add(p.i); } this.emit('dgfim', k, D.d, Math.round(this.t - D.t0));
   },
   // Baú do chefe: um por pessoa e por passagem. O que só cai na dungeon sai daqui
   dgBau(p) {
-    const k = area(p.x), L = this.lug[k], D = L && L.dg, A = AR[k]; if (!D || !D.fim || D.pg[p.i] || p.down || !this.near(p, A.x + A.ch[0], A.z + A.ch[1], 4.2)) return; D.pg[p.i] = 1; const v = p.v, P = DPREMIO[k], d = D.d, lv = Math.min(99, D.lv + 1), pr = !((D.pv && D.pv[p.i]) >> d & 1), O = { g: Math.round((300 + D.lv * 45) * (1 + d * .6)), m: [[P.fi, DIF[d].f + (pr ? 4 : 0)], ['po', 6 + d * 6]], i: [], r: [] };
-    O.i.push(mkItem(lv, d === 2 ? (R() < .55 ? 4 : 3) : d === 1 ? 3 : R() < .3 ? 3 : 2, v.cls, undefined, undefined, undefined, k)); O.i.push(mkItem(lv, d + 1 > 2 ? 3 : 2, v.cls, undefined, undefined, undefined, k)); if (d > 0 && R() < (d === 2 ? .3 : .16)) O.i.push(mkUnico(lv, v.cls, P.u[0])); if (d === 2 && R() < .14) O.i.push(mkUnico(lv, v.cls, P.u[1])); if (R() < [.04, .16, .4][d]) O.m.push([R() < .5 ? 'mi10' : 'ma10', 1]); if (R() < [0, .003, .012][d]) O.m.push(['alma', 1]); if (R() < [.08, .16, .28][d]) O.i.push(mkSet(lv)); for (let i = 0; i <= d; i++) if (R() < .55 + d * .2) O.m.push(['pedf', 1]); if (R() < .3 + d * .25) O.r.push(rndRune(D.lv, R, v.cls));
+    if (AR[area(p.x)]?.sn) return this.snBau(p); const k = area(p.x), L = this.lug[k], D = L && L.dg, A = AR[k]; if (!D || !D.fim || D.pg[p.i] || p.down || !this.near(p, A.x + A.ch[0], A.z + A.ch[1], 4.2)) return; D.pg[p.i] = 1; const v = p.v, P = DPREMIO[k], d = D.d, lv = Math.min(99, D.lv + 1), pr = !((D.pv && D.pv[p.i]) >> d & 1), O = { g: Math.round((300 + D.lv * 45) * (1 + d * .6)), m: [[P.fi, DIF[d].f + (pr ? 4 : 0)], ['po', 6 + d * 6]], i: [], r: [] };
+    O.i.push(mkItem(lv, d === 2 ? (R() < .55 ? 4 : 3) : d === 1 ? 3 : R() < .3 ? 3 : 2, v.cls, undefined, undefined, undefined, k)); O.i.push(mkItem(lv, d + 1 > 2 ? 3 : 2, v.cls, undefined, undefined, undefined, k)); if (d > 0 && R() < (d === 2 ? .2 : .1) * cedo(lv)) O.i.push(mkUnico(lv, v.cls, P.u[0])); if (d === 2 && R() < .09 * cedo(lv)) O.i.push(mkUnico(lv, v.cls, P.u[1])); if (R() < [.04, .16, .4][d]) O.m.push([R() < .5 ? 'mi10' : 'ma10', 1]); if (R() < [0, .003, .012][d]) O.m.push(['alma', 1]); if (R() < [.08, .16, .28][d]) O.i.push(mkSet(lv)); for (let i = 0; i <= d; i++) if (R() < .55 + d * .2) O.m.push(['pedf', 1]); if (R() < .3 + d * .25) O.r.push(rndRune(D.lv, R, v.cls));
     this.emit('fx', 'luz', r2(A.x + A.ch[0]), r2(A.z + A.ch[1])); this.tell(p, 'dgbau', k, 0); this.scatter(p, A.x + A.ch[0], A.z + A.ch[1] + 1.4, O, .9); this.dirty.add(p.i);
   },
   dgSegredo(p, i) {
-    const k = area(p.x), L = this.lug[k], D = L && L.dg, A = AR[k]; if (!D || p.down) return; const s = A.seg; if (i === 9) { if (!(A.ab >> s.g & 1) || D.pb[p.i] || !this.near(p, A.x + s.bau[0], A.z + s.bau[1], 3.8)) return; D.pb[p.i] = 1; const P = DPREMIO[k]; this.tell(p, 'dgbau', k, 1); this.emit('fx', 'luz', r2(A.x + s.bau[0]), r2(A.z + s.bau[1])); this.scatter(p, A.x + s.bau[0], A.z + s.bau[1] + 1.2, { g: 200 + D.lv * 30, m: [[P.fi, 1 + D.d], ['pedf', 1]], i: [mkItem(Math.min(99, D.lv), R() < .25 + D.d * .2 ? 3 : 2, p.v.cls, undefined, undefined, undefined, k)], r: [] }, .8); this.dirty.add(p.i); return; }
+    const k = area(p.x), L = this.lug[k], D = L && L.dg, A = AR[k]; if (!D || p.down) return; const s = A.seg; if (i === 9) { if (!(A.ab >> s.g & 1) || D.pb[p.i] || !this.near(p, A.x + s.bau[0], A.z + s.bau[1], 3.8)) return; D.pb[p.i] = 1; const P = DPREMIO[k] || { fi: 'po' }; this.tell(p, 'dgbau', k, 1); this.emit('fx', 'luz', r2(A.x + s.bau[0]), r2(A.z + s.bau[1])); this.scatter(p, A.x + s.bau[0], A.z + s.bau[1] + 1.2, { g: 200 + D.lv * 30, m: [[P.fi, 1 + D.d], ['pedf', 1]], i: [mkItem(Math.min(99, D.lv), R() < .25 + D.d * .2 ? 3 : 2, p.v.cls, undefined, undefined, undefined, A.sn ? undefined : k)], r: [] }, .8); this.dirty.add(p.i); return; }
     const o = s.o[i]; if (!o || D.seg >> i & 1 || !this.near(p, A.x + o[0], A.z + o[1], 3)) return; D.seg |= 1 << i; this.emit('dgsg', k, i, D.seg); if (D.seg === 7) { A.ab |= 1 << s.g; this.emit('dgab', k, s.g, r2(A.x + A.G[s.g][0]), r2(A.z + A.G[s.g][1])); this.dgFala(k, 'Alguma parede se abriu. Tem uma sala que não está no mapa.'); }
   },
   dgMenu(p, a, ok) {
-    const k = a.t; if (k === 'dgent') { const o = own(DPORTAS, a.k) && DPORTAS[a.k]; if (o && area(p.x) === '' && this.near(p, o.x, o.z, a.k === 'draiz' ? 9 : 6)) this.dgAbre(p, a.k, a.d); return true; }
+    const k = a.t; if (this.snMenu(p, a, ok)) return true; if (k === 'dgent') { const o = own(DPORTAS, a.k) && DPORTAS[a.k]; if (o && !o.sn && area(p.x) === '' && this.near(p, o.x, o.z, a.k === 'draiz' ? 9 : 6)) this.dgAbre(p, a.k, a.d); return true; }
     if (k === 'dgo') { this.dgToca(p, a.i | 0); return true; } if (k === 'dgs') { this.dgSegredo(p, a.i | 0); return true; } if (k === 'dgf') { this.dgBau(p); return true; }
     if (k === 'dgp') { const A = AR[area(p.x)], L = A && A.dg && this.lug[area(p.x)], D = L && L.dg, E = D && !D.fim && A.E[D.e]; if (E && E.src && !p.down && this.near(p, A.x + E.src[0], A.z + E.src[1], 3.6)) { p.dgc = this.t + E.T * (D.d === 2 ? .85 : 1) * (p.c.vel < 0 ? 1.15 : 1); this.emit('fx', 'luz', r2(p.x), r2(p.z)); } return true; }
-    if (k === 'dgl') { const o = own(DPORTAS, a.k) && DPORTAS[a.k], v = p.v, P = DPREMIO[a.k], I = DLOJA[a.i | 0]; if (!o || !I || !this.near(p, o.x, o.z, 8)) return true; if (!(dgFez(v, a.k) >> I.d & 1) && !(I.d === 0 && dgFez(v, a.k))) { this.tell(p, 'msg', `Vença no ${DIF[I.d].n} para liberar essa troca.`); return true; } if (!((v.mats[P.fi] || 0) >= I.c)) { this.tell(p, 'msg', 'Faltam fichas.'); return true; } if (espacos(v) >= MOCHILA) { this.tell(p, 'msg', 'A mochila está cheia.'); return true; } if (!(v.mats[P.fi] -= I.c)) delete v.mats[P.fi]; const lv = Math.max(1, Math.min(99, v.lv)), it = I.k[0] === 'u' ? mkUnico(lv, v.cls, P.u[+I.k[1]]) : mkItem(lv, I.k === 'le' ? 4 : 3, v.cls, undefined, undefined, undefined, a.k); v.bag.push(it); this.tell(p, 'dgtroca', it.n, it.r); ok(); return true; }
+    if (k === 'dgl') { const o = own(DPORTAS, a.k) && DPORTAS[a.k], v = p.v, P = DPREMIO[a.k], I = DLOJA[a.i | 0]; if (!o || o.sn || !I || !this.near(p, o.x, o.z, 8)) return true; if (!(dgFez(v, a.k) >> I.d & 1) && !(I.d === 0 && dgFez(v, a.k))) { this.tell(p, 'msg', `Vença no ${DIF[I.d].n} para liberar essa troca.`); return true; } if (!((v.mats[P.fi] || 0) >= I.c)) { this.tell(p, 'msg', 'Faltam fichas.'); return true; } if (espacos(v) >= MOCHILA) { this.tell(p, 'msg', 'A mochila está cheia.'); return true; } if (!(v.mats[P.fi] -= I.c)) delete v.mats[P.fi]; const lv = Math.max(1, Math.min(99, v.lv)), it = I.k[0] === 'u' ? mkUnico(lv, v.cls, P.u[+I.k[1]]) : mkItem(lv, I.k === 'le' ? 4 : 3, v.cls, undefined, undefined, undefined, a.k); v.bag.push(it); this.tell(p, 'dgtroca', it.n, it.r); ok(); return true; }
     return false;
   },
   dgErgue(p, k) { const D = this.lug[k] && this.lug[k].dg; p.dgc = 0; p.dgp = null; if (!D || !D.ck) return false; const A = AR[k], q = solve({ x: A.x + D.ck[0], z: A.z + D.ck[1] }, .4); this.warp(p, q.x, q.z); return true; },
-  dgView(me, k) { const L = this.lug[k], D = L && L.dg; if (!D) return {}; const E = AR[k].E[D.e], T = this.t; return { dg: [k, D.d, D.fim ? 99 : D.e, D.f, D.b, D.st.map(q => E && E.t === 'placa' ? r2(Math.max(0, q - T)) : q), D.T > T ? r2(D.T - T) : 0, AR[k].ab, D.seg, me.dgc > T ? r2(me.dgc - T) : 0, (D.pg[me.i] ? 1 : 0) | (D.pb[me.i] ? 2 : 0) | (D.on ? 4 : 0), D.lv, D.md, E && E.t === 'luta' ? this.dgVivos(k, m => m.et === D.e) : 0] }; },
+  dgView(me, k) { const L = this.lug[k], D = L && L.dg; if (!D) return {}; const E = AR[k].E[D.e], T = this.t; return { dg: [k, D.d, D.fim ? 99 : D.e, D.f, D.b, D.st.map(q => E && E.t === 'placa' ? r2(Math.max(0, q - T)) : q), D.T > T ? r2(D.T - T) : 0, AR[k].ab, D.seg, me.dgc > T ? r2(me.dgc - T) : 0, (D.pg[me.i] ? 1 : 0) | (D.pb[me.i] ? 2 : 0) | (D.on ? 4 : 0), D.lv, D.md, E && E.t === 'luta' ? this.dgVivos(k, m => m.et === D.e) : 0, ...(AR[k].sn ? this.snView(me, k) : [])] }; },
 };

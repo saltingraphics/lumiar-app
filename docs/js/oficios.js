@@ -1,5 +1,6 @@
 // Profissões: Mineração (picareta), Lenha (machado) e Pesca (vara). Onde nascem as coisas e o que a sala decide.
-import { H, WATER, R_WORLD, NODES, NPCS, WAYS, SEALS, blocked, pathDist, pav, zoneAt, seaAt } from './terrain.js';
+import { SIWAY } from './santilha.js';
+import { semSant, H, WATER, R_WORLD, NODES, NPCS, WAYS, SEALS, blocked, pathDist, pav, zoneAt, seaAt } from './terrain.js';
 import { PORTAS } from './areas.js'; import { noKaze, KX, kpath } from './kaze.js';
 const hyp = Math.hypot, S = Math.sin, K = Math.cos, r2 = v => Math.round(v * 100) / 100, own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 import { OF, golpes, ritmo, nMetal, ganha, conta, xpBase, chanceX, BATE, JAN, SEQT, SEQM } from './oficiolv.js'; import { REC, especie, podeTirar, peixeSai, FER, FNOME, RFER, RALMA, ALMA } from './recursos.js'; export * from './oficiolv.js';
@@ -9,12 +10,12 @@ const sorte = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 1
 const CEL = 12, B2 = 100000; // os de Kazemori começam em 100000
 class Mapa {
   constructor(b, sem, cx, R, nP, nB) {
-    this.b = b; this.L = []; this.g = new Map(); this.C = []; const r = sorte(sem), kz = b > 0, G = [...Object.values(NPCS), ...WAYS, ...SEALS, ...Object.values(PORTAS), ...NODES].filter(o => noKaze(o.x) === kz && (kz || o.x < 700)), gg = new Map(), ch = (x, z) => Math.floor((x - cx) / 6) * 4096 + Math.floor(z / 6); for (const o of G) { const k = ch(o.x, o.z); (gg.get(k) || gg.set(k, []).get(k)).push(o); }
+    this.b = b; this.L = []; this.g = new Map(); this.C = []; const r = sorte(sem), kz = b > 0, G = [...Object.values(NPCS), ...WAYS.filter(w => w !== SIWAY), ...SEALS, ...Object.values(PORTAS), ...NODES].filter(o => !o.sn && noKaze(o.x) === kz && (kz || o.x < 700)), gg = new Map(), ch = (x, z) => Math.floor((x - cx) / 6) * 4096 + Math.floor(z / 6); for (const o of G) { const k = ch(o.x, o.z); (gg.get(k) || gg.set(k, []).get(k)).push(o); }
     const ocupa = (x, z) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const o of gg.get(ch(x + i * 6, z + j * 6)) || []) if (hyp(o.x - x, o.z - z) < 3.4) return true; return false; };
     const bom = (x, z, d, mx) => { if ((kz ? kpath(x, z) : pathDist(x, z)) < 2.4 || this.perto(x, z, d) || blocked(x, z, 1.5) || ocupa(x, z)) return false; const h = H(x, z); return h > WATER + .35 && (kz || pav(x, z) < .1 && seaAt(x, z) < .05) && Math.abs(H(x + 1.2, z) - h) < mx && Math.abs(H(x, z + 1.2) - h) < mx; };
     const sort = q => { const a = r() * 6.283, d = Math.sqrt(r()) * q; return [cx + K(a) * d, S(a) * d]; }, poe = (k, x, z) => { const o = { i: b + this.L.length, k, x: r2(x), z: r2(z), a: r2(r() * 6.28), s: r2(.88 + r() * .34), r: r() < .08 ? 1 : 0 }; this.L.push(o); const c = this.ch(o.x, o.z); (this.g.get(c) || this.g.set(c, []).get(c)).push(o); };
     let n = 0; for (let t = 0; t < nP * 30 && n < nP; t++) { const [x, z] = sort(R); if (bom(x, z, 11, 1)) { poe('min', x, z); n++; } }
-    n = 0; const SEM = ['dunas', 'cinzas', 'arena', 'neve', 'kyuk', 'kjig']; for (let t = 0; t < nB * 30 && n < nB; t++) { const [x, z] = sort(R - 12); if (SEM.includes(zoneAt(x, z)) || this.perto(x, z, 22, 'mad') || !bom(x, z, 5, .7)) continue; poe('mad', x, z); n++; for (let j = 0, m = 2 + (r() * 3 | 0); j < m; j++) { const a = r() * 6.283, d = 4.6 + r() * 3, u = x + K(a) * d, v = z + S(a) * d; if (bom(u, v, 4.2, .7)) poe('mad', u, v); } }
+    n = 0; const SEM = ['dunas', 'cinzas', 'arena', 'neve', 'kyuk', 'kjig']; for (let t = 0; t < nB * 60 && n < nB; t++) { const [x, z] = sort(R - 12); if (SEM.includes(zoneAt(x, z)) || this.perto(x, z, 22, 'mad') || !bom(x, z, 5, .7)) continue; poe('mad', x, z); n++; for (let j = 0, m = 2 + (r() * 3 | 0); j < m; j++) { const a = r() * 6.283, d = 4.6 + r() * 3, u = x + K(a) * d, v = z + S(a) * d; if (bom(u, v, 4.2, .7)) poe('mad', u, v); } }
     // Cardumes: água funda com chão firme por perto
     n = 0; const mC = kz ? 70 : 46; for (let t = 0; t < 9000 && n < mC; t++) { const [x, z] = sort(R); if (H(x, z) > WATER - .55 || this.C.some(q => hyp(q[0] - x, q[1] - z) < (kz ? 40 : 16))) continue; for (let j = 0; j < 8; j++) { const a = j * .785, u = x + K(a) * 6, v = z + S(a) * 6, h = H(u, v); if (h > WATER + .1 && h < WATER + 2.5) { this.C.push([r2(x), r2(z)]); n++; break; } } }
   }
@@ -22,7 +23,7 @@ class Mapa {
   volta(x, z, d, f) { const n = Math.ceil(d / CEL); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) for (const o of this.g.get(this.ch(x + i * CEL, z + j * CEL)) || []) if (hyp(o.x - x, o.z - z) < d) f(o); }
   perto(x, z, d, k) { let q = false; this.volta(x, z, d, o => { if (!k || o.k === k) q = true; }); return q; }
 }
-let MA, MB; export const mapaOf = x => noKaze(x) ? MB ||= new Mapa(B2, 4711, KX, 950, 1000, 90) : x < 700 ? MA ||= new Mapa(0, 1312, 0, R_WORLD - 9, 430, 46) : null;
+let MA, MB; export const mapaOf = x => noKaze(x) ? MB ||= new Mapa(B2, 4711, KX, 950, 1000, 90) : x < 700 ? MA ||= semSant(() => new Mapa(0, 1312, 0, R_WORLD - 9, 430, 54)) : null;
 export const veio = i => Number.isInteger(i) && i >= 0 ? i >= B2 ? mapaOf(KX).L[i - B2] : mapaOf(0).L[i] : undefined;
 // Que minério ou madeira é este. Não muda nunca: depende só do lugar
 export const espDe = o => o.e ||= especie(o.k, o.i, o.i >= B2 ? .55 + .45 * Math.min(1, hyp(o.x - KX, o.z) / 900) : hyp(o.x, o.z) / R_WORLD, zoneAt(o.x, o.z));

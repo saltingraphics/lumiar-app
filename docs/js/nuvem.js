@@ -1,11 +1,12 @@
 // Endereço do servidor do Lumiar. Vazio: o jogo funciona sem conta e as salas usam só os serviços públicos.
 // No computador de quem testa dá para apontar para o servidor de mentira (nuvem/local.js); fora de localhost isso é ignorado.
+import { NOSITE } from './versao.js';
 const DEV = (() => { try { const u = localStorage.getItem('lumiar.nuvem') || ''; return ['localhost', '127.0.0.1'].includes(location.hostname) && /^http:\/\/127\.0\.0\.1:\d{2,5}$/.test(u) ? u : ''; } catch { return ''; } })();
 const NO_AR_NUVEM = 'https://lumiar.saltingraphics.workers.dev'; // web/montar lê esta linha
 export const NUVEM = DEV || NO_AR_NUVEM, TESTE = !!DEV && location.hostname === '127.0.0.1'; // em 127.0.0.1 o Google é de mentira; em localhost é o de verdade
 // O Google só abre no site. No jogo instalado (localhost) o login é por código, na página SITE + 'entrar/'
 const cod = (() => { try { return !!localStorage.getItem('lumiar.codigo'); } catch { return false; } })();
-export const DIRETO = DEV ? !cod : typeof location === 'object' && location.hostname === 'saltingraphics.github.io', SITE = DEV ? 'http://localhost/' : 'https://saltingraphics.github.io/lumiar-app/';
+export const DIRETO = DEV ? !cod : NOSITE, SITE = DEV ? 'http://localhost/' : 'https://yokariavalley.online/';
 // Número público do jogo no Google (Client ID). Vazio: o botão avisa que ainda não foi ligado. O mesmo número vai em GOOGLE, no servidor.
 export const GOOGLE = '990202470071-gllkpfqnl5aiujv6iqsnb4brhqh42tbk.apps.googleusercontent.com';
 const enc = new TextEncoder(), hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');

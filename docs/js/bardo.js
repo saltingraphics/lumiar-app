@@ -34,9 +34,9 @@ export const BARDO = {
       if (va === 'a') this.at(T, () => { if (p.down) return; A(4.6, 2.6, el, { kb: .8 }, p.x, p.z); this.emit('poeira', r2(p.x), r2(p.z), r2(4.6 * M.ar), el); });
     }
     if (i === 4) {
-      const T = 8 * M.du, R = 8 * M.ar, L = [...BENCAO], bs = []; while (bs.length < 4) bs.push(L.splice(Math.random() * L.length | 0, 1)[0]); this.emit('ygg', r2(x), r2(z), r2(R), r2(T), el, bs.map(b => b[0]).join('.'), k < 1 ? 1 : 0);
+      const NB = p.c.k_final ? 6 : 4, T = 8 * M.du, R = 8 * M.ar, L = [...BENCAO], bs = []; while (bs.length < NB) bs.push(L.splice(Math.random() * L.length | 0, 1)[0]); this.emit('ygg', r2(x), r2(z), r2(R), r2(T), el, bs.map(b => b[0]).join('.'), k < 1 ? 1 : 0);
       this.at(1, () => { A(8, 3, el, { stun: 1.2, kb: 1.6 }); }); for (let t = 1.5; t < T + 1; t += .5) this.at(t, () => this.area(p, x, z, R, .56 * M.dm * k, el, { M, kb: 0 }));
-      if (k === 1) for (let t = 1.2, n = 0; t < T + 1; t += .4, n++) this.at(t, () => { const u = Math.min(4, 1 + (n >> 1)); for (const q of this.plateia(p, x, z, R)) { q.yg = q.yg && q.yg.t > this.t ? q.yg : { n: 0 }; q.yg.t = this.t + 6; for (let j = 0; j < u; j++) this.bencao(p, q, bs[j][0], bs[j][1], 6); if (q.yg.n < u) { this.emit('bencao', q.i, bs[u - 1][0]); q.yg.n = u; } } });
+      if (k === 1) for (let t = 1.2, n = 0; t < T + 1; t += .4, n++) this.at(t, () => { const u = Math.min(NB, 1 + (n >> 1)); for (const q of this.plateia(p, x, z, R)) { q.yg = q.yg && q.yg.t > this.t ? q.yg : { n: 0 }; q.yg.t = this.t + 6; for (let j = 0; j < u; j++) this.bencao(p, q, bs[j][0], bs[j][1], 6); if (q.yg.n < u) { this.emit('bencao', q.i, bs[u - 1][0]); q.yg.n = u; } } });
     }
   },
 };

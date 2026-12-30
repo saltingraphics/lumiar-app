@@ -1,10 +1,11 @@
 // A Provação do Engenho: embarque no expresso, masmorra a vapor, queda sem volta e a estátua que troca a vocação. Entra no Sim como métodos.
 import { AR, ESTA, area } from './areas.js';
-import { SUBS, CLS, NPROV, baseDe, viraClasse } from './data.js';
+import { SUBS, PAUSA, VEIO, CLS, NPROV, baseDe, viraClasse } from './data.js';
 import { TREMC, parado } from './terrain.js';
 const hyp = Math.hypot;
 export const VOLTA = { x: -8, z: 313.4 }, naPlat = (x, z) => x > -37 && x < 16 && z > 309 && z < 317.4;
-export const vocacoes = c => { const b = baseDe(c); return [b, ...(SUBS[b] || [])]; };
+// Quem já é de uma vocação pausada continua com ela na lista, para poder voltar à classe de origem
+export const vocacoes = v => { const c = v.cls, a = Object.keys(VEIO).find(k => (v.voc || {})[k] && (c === k || c === VEIO[k])); if (a) return [VEIO[a], a]; const b = baseDe(c); return [b, ...(SUBS[b] || []).filter(k => k === c || !PAUSA.includes(k))]; };
 export const PROV = {
   provLv() { const G = this.gente('provacao'), L = G.length ? G : Object.values(this.pl); return Math.max(NPROV, Math.min(100, Math.round(L.reduce((s, p) => s + p.v.lv, 0) / (L.length || 1)))); },
   provMenu(p, a) {
@@ -13,7 +14,7 @@ export const PROV = {
       if (!parado(this.t % TREMC)) { this.tell(p, 'msg', 'Espere o trem parar na plataforma.'); return true; } const L = this.lug.provacao; if (L && L.on && L.fora && L.fora[p.i]) { this.tell(p, 'msg', 'Seu grupo ainda está lá dentro. Espere a tentativa deles terminar.'); return true; }
       if (p.viaja > this.t) return true; p.viaja = this.t + 5; p.inv = this.t + 7; this.tell(p, 'viagem', 1); this.at(2, () => { if (this.pl[p.i] === p && !p.down) this.vai(p, 'provacao'); }); return true;
     }
-    if (a.t === 'voc') { const i = ESTA.findIndex(e => hyp(e.x - p.x, e.z - p.z) < 5); if (i < 0 || p.down || !p.v.prov || !vocacoes(p.v.cls).includes(a.c) || a.c === p.v.cls) return true; this.vocacao(p, a.c); return true; }
+    if (a.t === 'voc') { const i = ESTA.findIndex(e => hyp(e.x - p.x, e.z - p.z) < 5); if (i < 0 || p.down || !p.v.prov || !vocacoes(p.v).includes(a.c) || a.c === p.v.cls) return true; this.vocacao(p, a.c); return true; }
     return false;
   },
   vocacao(p, c) {

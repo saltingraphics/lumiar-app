@@ -1,14 +1,14 @@
-# Lumiar: Crônicas do Véu
+# Yokaria Valley: Crônicas do Véu
 
-Action RPG 3D em visual anime, com 6 classes e 3 especializações (Bardo, Malog Hul e Reaper Queen), para jogar sozinho ou em grupo de até 5. Versão de teste.
+Action RPG 3D em visual anime, com 7 classes, para jogar sozinho ou em grupo de até 5. Versão de teste.
 
 ![Tela inicial](tela.jpg)
 
 ## Jogar no navegador
 
-**[saltingraphics.github.io/lumiar-app](https://saltingraphics.github.io/lumiar-app/)**
+**[yokariavalley.online](https://yokariavalley.online/)**
 
-Não precisa instalar nada. Sem conta, os heróis ficam só naquele navegador. Com conta, aparecem em qualquer aparelho.
+Não precisa instalar nada. É só criar a conta dentro do jogo, e os seus heróis aparecem em qualquer aparelho.
 
 ## Baixar
 
@@ -34,11 +34,11 @@ Tinha instalado o `.msi` antigo e a janela ficava em branco? Desinstale o Lumiar
 
 ## Jogar com amigos
 
-Com conta, quem está on-line se vê andando no Reino de Aurélia, conversa e se chama para o grupo com um toque. Também dá para abrir uma sala no menu **Grupo** e passar o código. A sala fecha quando quem abriu sai. Algumas redes bloqueiam a ligação direta.
+Quem está on-line se vê andando no Reino de Aurélia, conversa e se chama para o grupo com um toque. Também dá para abrir uma sala no menu **Grupo** e passar o código. A sala fecha quando quem abriu sai. Algumas redes bloqueiam a ligação direta.
 
 ## Conta e privacidade
 
-A conta é opcional e pede só apelido e senha. Guarde o código que aparece ao criar: é o único jeito de recuperar a conta.
+A conta é necessária para jogar e pede só apelido e senha. Guarde o código que aparece ao criar: é o único jeito de recuperar a conta.
 
 - **O que fica no servidor:** apelido, heróis e uma prova da senha. A senha em si não sai do seu aparelho. Não pedimos e-mail nem nome.
 - **Endereço de internet:** entra embaralhado, só para barrar excesso de tentativas, e é apagado em até dois dias. O servidor roda na Cloudflare, que recebe esse endereço como em qualquer site.
@@ -53,6 +53,6 @@ A conta é opcional e pede só apelido e senha. Guarde o código que aparece ao 
 ## Conferir o download
 
 ```
-8c0c4ba02a4a08ea4ac9eb039a6d4c23abdc0263f5f7bde527d9c8aeaab14137  Yokaria-Valley.exe
+76100585d803968bcefe3719ce0e0b3093c27cf1b4502e61a89edfd61e08997a  Yokaria-Valley.exe
 54a872e95f358e3f914525a1f1c5f82aed02b561b68b5463eb66b0050f979f81  Lumiar-Mac.dmg
 ```

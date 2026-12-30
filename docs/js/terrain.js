@@ -1,9 +1,9 @@
 // Mapa compartilhado: relevo, caminhos, objetos e colisões. Sem nada de tela, para a simulação e os testes usarem.
 import { area, dentro, borda, empurra, HF, AR, PORTAS, BAUS } from './areas.js';
 import { aplica, muda, PISOS, noPiso } from './mapaedit.js'; import { AWAY, SITIO } from './abismo.js'; const ABOBJ = SITIO.flatMap(s => s.l); import { PANT, PCIRC, PCAMPS, PDEC, PCOR, PCASAS, RACHA, noPant, alaga, semeia, troca, limpo } from './pantano.js'; import { DLV } from './masmorra.js'; import { VLV, VNPC, VWAY, VSPOT } from './vale.js';
-import { noise, fbm, ss } from './ruido.js'; import { PNT, naPonte, pisoP } from './ponte.js';
+import { noise, fbm, ss } from './ruido.js'; import { PNT, naPonte, pisoP } from './ponte.js'; import { SI, siPiso, siH, siPath, naSant, naPedra, siW, siL, SICOL, SIOBJ, SIWAY } from './santilha.js';
 import { KB, KP, KLV, KSAFE, kzone, KH, KHG, ksolve, kvoo, kperto, kblocked, kpath, noKaze, KWAYS, KNPC, KNODES, KCAMPS } from './kaze.js';
-export { noise, fbm, dentro, noKaze };
+export { noise, fbm, dentro, noKaze }; import { TODOS as MLUG, RAIO as MRAIO } from './mundiais.js';
 export { borda };
 export const R_WORLD = 340, SPAN = 720; // raio jogável e lado do quadrado do mapa
 export const POI = {
@@ -17,11 +17,11 @@ export const POI = {
 export const EXT = { cerejal: [[-185, 185, 58], [-118, 222, 44]], costa: [[196, 60, 44], [70, 214, 34]], dunas: [[262, -14, 62], [248, -88, 50]], cinzas: [[196, -204, 62], [232, -150, 46]], veu: [[0, -272, 60], [66, -250, 40], [-62, -252, 40]], neve: [[-186, -206, 64], [-206, -140, 50]], brejo: [[-258, 8, 62], [-246, 72, 44], [-240, -58, 46]] };
 export const CIR = {}; for (const k in POI) CIR[k] = [POI[k], ...(EXT[k] || []).map(([x, z, r]) => ({ x, z, r }))]; const EXTL = Object.keys(EXT);
 // Nível recomendado de cada área: [mínimo, máximo]
-export const ZLV = { campos: [1, 3], campina: [1, 3], sonho: [1, 3], cerejal: [3, 7], toca: [3, 5], lago: [3, 5], costa: [5, 9], bosque: [5, 7], ruinas: [7, 9], brasas: [9, 11], arena: [10, 10], brejo: [11, 16], dunas: [15, 20], neve: [21, 29], cinzas: [30, 38], veu: [39, 47], ilha: [1, 1], mapa: [50, 98], templo: [19, 21], salao: [28, 30], forja: [37, 39], trono: [46, 50], pantano: PANT.lv, provacao: [30, 100], ponte: [1, 1], ...VLV, ...KLV, ...DLV };
+export const ZLV = { campos: [1, 3], campina: [1, 3], sonho: [1, 3], cerejal: [3, 7], toca: [3, 5], lago: [3, 5], costa: [5, 9], bosque: [5, 7], ruinas: [7, 9], brasas: [9, 11], arena: [10, 10], brejo: [11, 16], dunas: [15, 20], neve: [21, 29], cinzas: [30, 38], veu: [39, 47], ilha: [1, 1], mapa: [50, 98], templo: [19, 21], salao: [28, 30], forja: [37, 39], trono: [46, 50], pantano: PANT.lv, provacao: [30, 100], ponte: [1, 1], santilha: [38, 47], ...VLV, ...KLV, ...DLV };
 // A praça de Yokaria é calma: os yokais do vale não brigam perto do chá
 export const calmo = (x, z) => x > 4290 && x < 4500 && z > 21 && Math.abs(x - 4380) < 18;
 export const SAFE = ['vila', 'reino', 'ilha', 'cidade', 'ponte', ...KSAFE];
-export const zoneAt = (x, z) => { if (naPonte(x, z, 9) !== null) return 'ponte'; if (x > 700) return noKaze(x) ? kzone(x, z) : area(x); for (const k in POI) { const p = POI[k]; if (Math.hypot(x - p.x, z - p.z) < p.r + (k === 'lago' ? 7 : k === 'reino' || k === 'cidade' ? 0 : 2)) return k; } if (PANT.on && noPant(x, z)) return 'pantano'; for (const k of EXTL) for (const [a, b, r] of EXT[k]) if (Math.hypot(x - a, z - b) < r) return k; return 'campina'; };
+export const zoneAt = (x, z) => { if (naPonte(x, z, 9) !== null) return 'ponte'; if (naSant(x, z)) return 'santilha'; if (x > 700) return noKaze(x) ? kzone(x, z) : area(x); for (const k in POI) { const p = POI[k]; if (Math.hypot(x - p.x, z - p.z) < p.r + (k === 'lago' ? 7 : k === 'reino' || k === 'cidade' ? 0 : 2)) return k; } if (PANT.on && noPant(x, z)) return 'pantano'; for (const k of EXTL) for (const [a, b, r] of EXT[k]) if (Math.hypot(x - a, z - b) < r) return k; return 'campina'; };
 export const ZN = k => k === 'campina' ? 'Campina Verde' : k === 'ponte' ? PNT.n : k === 'pantano' ? PANT.n : (POI[k] || AR[k] || KP[k] || KB[k]).n;
 const PATHS = [[[0, 46], [1, 26], [-3, 10], [0, -8], [3, -28], [-2, -46], [0, -76]], [[-3, 10], [-16, 12], [-28, 7]], [[0, -8], [18, -3], [34, -6], [50, -4]], [[3, -28], [-16, -36], [-32, -42], [-46, -46]], [[3, -28], [22, -38], [36, -47], [50, -52]], [[0, 46], [10, 46.8], [20, 47.5], [38, 43], [58, 38]], [[-16, 12], [-25, 21], [-32, 27]],
   // estrada real e trilhas das regiões novas
@@ -32,7 +32,10 @@ const PATHS = [[[0, 46], [1, 26], [-3, 10], [0, -8], [3, -28], [-2, -46], [0, -7
   [[30, -176], [48, -222], [66, -250], [0, -272], [-62, -252], [-46, -212], [-30, -178]], [[-62, -252], [-124, -238], [-186, -206], [-150, -170], [-112, -142]], [[-186, -206], [-206, -140], [-240, -58], [-258, 8], [-246, 72], [-222, 130], [-185, 185]], [[-160, 6], [-210, 2], [-258, 8]]];
 // Trechos de caminho por quadrado de 12 m: a conta fica barata mesmo com o mapa grande. Longe de tudo devolve 14.
 const PC = 12, SEG = new Map(); for (const p of PATHS) for (let i = 0; i < p.length - 1; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1], E = 14; for (let u = Math.floor((Math.min(ax, bx) - E) / PC); u <= Math.floor((Math.max(ax, bx) + E) / PC); u++) for (let v = Math.floor((Math.min(az, bz) - E) / PC); v <= Math.floor((Math.max(az, bz) + E) / PC); v++) { const k = u * 1000 + v; if (!SEG.has(k)) SEG.set(k, []); SEG.get(k).push([ax, az, bx - ax, bz - az]); } }
-export function pathDist(x, z) {
+// Arenas dos chefes mundiais: chão batido e plano. Só passa a valer depois do sorteio, para o resto do mapa não mudar de lugar
+let LISO = 0; const arenaD = (x, z) => { let m = 99; for (const q of MLUG) { const d = Math.hypot(x - q.x, z - q.z); if (d < m) { m = d; arenaD.q = q; } } return m; };
+export function pathDist(x, z) { let m = pathD0(x, z); if (!LISO || x > 700) return m; if (SI.on && x > 100 && z > 80) m = siPath(x, z, m); const d = arenaD(x, z); return d < MRAIO + 4 ? Math.min(m, Math.max(0, (d - MRAIO + 1.6) * 2.4) + (noise(x * .35, z * .35) - .5) * 1.6) : m; }
+function pathD0(x, z) {
   if (noKaze(x)) return kpath(x, z);
   let m = 14; const L = SEG.get(Math.floor(x / PC) * 1000 + Math.floor(z / PC)); if (!L) return m; for (const [ax, az, dx, dz] of L) { let t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz); t = t < 0 ? 0 : t > 1 ? 1 : t; m = Math.min(m, Math.hypot(x - ax - dx * t, z - az - dz * t)); }
   return m + (noise(x * .35, z * .35) - .5) * 1.6;
@@ -47,8 +50,11 @@ export const FARMS = [{ x: 17, z: 114, a: -.4, n: 'Dona Cida', c: 0 }, { x: -22,
 export const TRI = 318, CAIS = 42, PIER = [[41, 61, 256, 260.4], [41, 61, 294, 298.4]];
 export const pav = (x, z) => { const n = (noise(x * .5, z * .5) - .5) * .7, R = (a, b, c, d) => Math.min(x - a, b - x, z - c, d - z) + n, m = Math.max(R(-13.6, -6.4, 234, 312), R(-56, 40, 272.6, 279.4), R(31, 43, 244, 312), R(-42, 24, 303, 314.6), R(-46, 32, 259.4, 262.8), R(-46, 32, 289, 292.4), 13.2 - Math.hypot(x + 10, z - 276) + n); return m < 0 ? 0 : m > .5 ? 1 : m * 2; };
 export function H(x, z) { return PISOS.length ? noPiso(x, z, H0(x, z)) : H0(x, z); }
-function H0(x, z) { const pp = pisoP(x, z); if (pp !== null) return Math.max(pp, x < 206 ? HG(x, z) : -9); if (noKaze(x)) return KH(x, z); if (x > 40 && x < 62 && z > 250) for (const [a, b, c, d] of PIER) if (x > a && x < b && z > c && z < d) return 1.02; return HG(x, z); }
-export function HG(x, z) { if (x > 700) return noKaze(x) ? KHG(x, z) : HF(x, z);
+function H0(x, z) { if (SI.on && x > 190 && x < 300 && z > 120) { const e = siPiso(x, z); if (e !== null) return e; } const pp = pisoP(x, z); if (pp !== null) return Math.max(pp, x < 206 ? HG(x, z) : -9); if (noKaze(x)) return KH(x, z); if (x > 40 && x < 62 && z > 250) for (const [a, b, c, d] of PIER) if (x > a && x < b && z > c && z < d) return 1.02; return HG(x, z); }
+// Faz uma conta com o mapa sem a ilha do Santuário: é o que mantém árvores, minérios e cardumes sorteados nos mesmos lugares
+export const semSant = f => { const on = SI.on; SI.on = 0; try { return f(); } finally { SI.on = on; } };
+export function HG(x, z) { let h = HG0(x, z); if (!LISO || x > 700) return h; if (SI.on && x > 100 && z > 80) h = siH(x, z, h); const d = arenaD(x, z); if (d > MRAIO + 9) return h; const s = ss(MRAIO, MRAIO + 9, d); return h * s + arenaD.q.y * (1 - s); }
+function HG0(x, z) { if (x > 700) return noKaze(x) ? KHG(x, z) : HF(x, z);
   const r = Math.hypot(x, z); let h = (fbm(x * .035 + 5, z * .035 + 2) - .42) * 7.5; h *= ss(1, 9, pathDist(x, z)) * .75 + .25; const at = (k, a, b) => { let m = 0; for (const p of CIR[k]) { const d = Math.hypot(x - p.x, z - p.z); if (d < p.r * b) m = Math.max(m, 1 - ss(p.r * a, p.r * b, d)); } return m; };
   if (r > 100) { // cada região tem o próprio relevo
     let q = at('dunas', .5, 1.15); if (q) h = h * (1 - q) + q * (Math.abs(((x * .06 + z * .025 + fbm(x * .02, z * .02) * 3) % 1 + 1) % 1 - .5) * 6 * ss(1, 8, pathDist(x, z)) + .4); q = at('neve', .3, 1.2); if (q) h += q * (3.4 + (fbm(x * .05, z * .05) - .4) * 9 * ss(1, 9, pathDist(x, z))); q = at('cinzas', .3, 1.2); if (q) h += q * (2.6 + (fbm(x * .06 + 4, z * .06) - .4) * 8 * ss(1, 8, pathDist(x, z)));
@@ -70,7 +76,7 @@ export const NPCS = {
   iara: { n: 'Iara', r: 'Barqueira do brejo', x: -143, z: 12.5, a: 1.9 }, salia: { n: 'Sália', r: 'Cantora das dunas', x: 131, z: 15, a: -1.9 }, hilda: { n: 'Hilda', r: 'Caçadora dos Picos', x: -97, z: -113.5, a: .4 }, tobias: { n: 'Tobias', r: 'Último ferreiro da montanha', x: 103, z: -109.5, a: -.3 }, noctelia: { n: 'Noctélia', r: 'A filha do rei', x: -22.5, z: -169.5, a: .7, q: 32 }, ...KNPC, ...VNPC };
 export const SEALS = [{ x: -31, z: 12.5, n: 'Selo do Lago' }, { x: -48, z: -52, n: 'Selo do Bosque' }, { x: 55, z: -6, n: 'Selo das Ruínas' }];
 // Marcos de viagem: tocou uma vez, dá para voltar de qualquer outro
-export const WAYS = [{ x: 5.5, z: 178.5, n: 'Reino de Aurélia' }, { x: -4.5, z: 34.5, n: 'Vila de Lumiar' }, { x: -106, z: 106, n: 'Vale das Cerejeiras' }, { x: 114, z: 118, n: 'Costa das Conchas' }, { x: -146, z: 9, n: 'Brejo da Névoa' }, { x: 134, z: 12, n: 'Dunas de Âmbar' }, { x: -100, z: -116, n: 'Picos Brancos' }, { x: 106, z: -112, n: 'Coroa de Cinzas' }, { x: -26, z: -172, n: 'Fenda do Véu' }, { x: -17.5, z: 283.5, n: 'Porto Latão' }, { x: -176, z: 176, n: 'Mãe das Cerejeiras' }, { x: 188, z: 66, n: 'Farol das Conchas' }, { x: 250, z: -5, n: 'Colosso Soterrado' }, { x: 206, z: -192, n: 'Boca do Vulcão' }, { x: -9, z: -262, n: 'Anel Partido' }, { x: -176, z: -196, n: 'Coroa de Gelo' }, { x: -249, z: 16, n: 'Cabana da Lanterneira' }, ...KWAYS, VWAY, AWAY];
+export const WAYS = [{ x: 5.5, z: 178.5, n: 'Reino de Aurélia' }, { x: -4.5, z: 34.5, n: 'Vila de Lumiar' }, { x: -106, z: 106, n: 'Vale das Cerejeiras' }, { x: 114, z: 118, n: 'Costa das Conchas' }, { x: -146, z: 9, n: 'Brejo da Névoa' }, { x: 134, z: 12, n: 'Dunas de Âmbar' }, { x: -100, z: -116, n: 'Picos Brancos' }, { x: 106, z: -112, n: 'Coroa de Cinzas' }, { x: -26, z: -172, n: 'Fenda do Véu' }, { x: -17.5, z: 283.5, n: 'Porto Latão' }, { x: -176, z: 176, n: 'Mãe das Cerejeiras' }, { x: 188, z: 66, n: 'Farol das Conchas' }, { x: 250, z: -5, n: 'Colosso Soterrado' }, { x: 206, z: -192, n: 'Boca do Vulcão' }, { x: -9, z: -262, n: 'Anel Partido' }, { x: -176, z: -196, n: 'Coroa de Gelo' }, { x: -249, z: 16, n: 'Cabana da Lanterneira' }, ...KWAYS, VWAY, AWAY, SIWAY];
 // Onde as histórias da estrada acontecem
 export const SPOT = { horta: FARMS[0], teo: { x: 4.5, z: 17 }, filhote: { x: 23, z: 47 }, toca: { x: 57, z: 38 }, duna: { x: 186, z: -6 }, geleao: { x: -124, z: -166 }, cinzal: { x: 134, z: -156 }, noturna: { x: 0, z: -200 }, templo: PORTAS.templo, salao: PORTAS.salao, forja: PORTAS.forja, trono: PORTAS.trono, ...VSPOT };
 export const RINGS = [[0, 18], [-15, 8], [-24, -10], [-22, -34], [0, -40], [22, -34], [28, -10], [6, 16]];
@@ -127,7 +133,7 @@ PANT.on = 1; for (const [x, z, r] of PCIRC.slice(3)) CIR.brejo.push({ x, z, r })
 for (let i = OBJ.length - 1; i >= 0; i--) { const o = OBJ[i]; if (o.x > -190 || !noPant(o.x, o.z) || o.k === 'cabana' || o.k === 'c' || o.k === 'marco') continue; if (limpo(o.x, o.z, o.cr || .5)) OBJ.splice(i, 1); else o.k = troca(o); }
 { const D = Object.values(PORTAS).filter(q => q.dg || q === PORTAS.horta), G = [...Object.values(NPCS), ...WAYS].filter(NOVO); for (let i = OBJ.length - 1; i >= 0; i--) { const o = OBJ[i]; if (o.cr && o.k !== 'c' && (D.some(q => Math.hypot(q.x - o.x, q.z + 1 - o.z) < 5 + o.cr) || G.some(q => Math.hypot(q.x - o.x, q.z - o.z) < 2.6 + o.cr) || naPonte(o.x, o.z, 5 + o.cr) !== null)) OBJ.splice(i, 1); } }
 for (const [k, x, z, , s] of PDEC) if (PCOR[k]) OBJ.push({ k: 'c', x, z, cr: PCOR[k] * s, h: k === 'mangue' ? 9 * s : 4 * s });
-for (const [x, z, , t] of PCASAS) OBJ.push({ k: 'c', x, z, cr: t ? 1.4 : 2.5, h: 5 }); for (const o of ABOBJ) OBJ.push({ k: 'c', x: o.x, z: o.z, cr: .85, h: 3.4 }); { const c = Math.cos(RACHA.a), s = Math.sin(RACHA.a); for (const [u, q] of [[-4.4, .7], [-3, 1.05], [-1.5, 1.3], [0, 1.3], [1.5, 1.3], [3, 1.05], [4.4, .7]]) OBJ.push({ k: 'c', x: RACHA.x + c * u, z: RACHA.z - s * u, cr: q, h: 1 }); } for (const k in PORTAS) { const o = PORTAS[k]; if (o.dg && k !== 'draiz' && !noKaze(o.x)) for (const [u, v, r] of [[-2.5, -.5, 1], [2.5, -.5, 1], [0, -1.8, 1.7]]) OBJ.push({ k: 'c', x: o.x + u, z: o.z + v, cr: r, h: 6 }); } grid.clear(); for (const o of OBJ) reg(o);
+for (const [x, z, , t] of PCASAS) OBJ.push({ k: 'c', x, z, cr: t ? 1.4 : 2.5, h: 5 }); for (const o of ABOBJ) OBJ.push({ k: 'c', x: o.x, z: o.z, cr: .85, h: 3.4 }); { const c = Math.cos(RACHA.a), s = Math.sin(RACHA.a); for (const [u, q] of [[-4.4, .7], [-3, 1.05], [-1.5, 1.3], [0, 1.3], [1.5, 1.3], [3, 1.05], [4.4, .7]]) OBJ.push({ k: 'c', x: RACHA.x + c * u, z: RACHA.z - s * u, cr: q, h: 1 }); } for (const k in PORTAS) { const o = PORTAS[k]; if (o.dg && k !== 'draiz' && !o.sn && !noKaze(o.x)) for (const [u, v, r] of [[-2.5, -.5, 1], [2.5, -.5, 1], [0, -1.8, 1.7]]) OBJ.push({ k: 'c', x: o.x + u, z: o.z + v, cr: r, h: 6 }); } grid.clear(); for (const o of OBJ) reg(o);
 // Casa de leilões, na entrada sul da vila: x para o lado e z para a frente, a partir do centro dela
 export const LEILAO = { k: 'leilao', x: -4, z: 28, a: Math.PI / 2 }, daCasa = (x, z, b = LEILAO) => { const s = Math.sin(b.a), c = Math.cos(b.a); return [b.x + x * c + z * s, b.z - x * s + z * c]; };
 // ---------- voo ----------
@@ -135,22 +141,29 @@ export const LEILAO = { k: 'leilao', x: -4, z: 28, a: Math.PI / 2 }, daCasa = (x
 const ALT = { casa: 7.4, castelo: 23, celeiro: 5.4, moinho: 8.6, sonho: 11.5, predio: 13, torre: 27, c: 5 };
 export const teto = (x, z) => { let m = 0; for (const o of noKaze(x) ? kperto(x, z) : grid.get(Math.floor(x / GC) * 1000 + Math.floor(z / GC)) || []) { const a = o.h || ALT[o.k] || 0; if (a > m && Math.hypot(o.x - x, o.z - z) < o.cr + 2.6) m = a; } return m ? m + H(x, z) : -99; };
 export const altV = (x, z) => Math.max(Math.max(H(x, z), WATER) + 6.4, teto(x, z) + 1.6);
-export function solveV(p) { if (noKaze(p.x)) return kvoo(p); if (p.x > 700) { const d = Math.hypot(p.x - AR.ilha.x, p.z), M = 66; if (d > M) { p.x = AR.ilha.x + (p.x - AR.ilha.x) * M / d; p.z *= M / d; } return p; } const d = Math.hypot(p.x, p.z), M = R_WORLD - 3; if (d > M) { p.x *= M / d; p.z *= M / d; } return p; }
+export function solveV(p) { if (noKaze(p.x)) return kvoo(p); if (p.x > 700) { const d = Math.hypot(p.x - AR.ilha.x, p.z), M = 66; if (d > M) { p.x = AR.ilha.x + (p.x - AR.ilha.x) * M / d; p.z *= M / d; } return p; } const d = Math.hypot(p.x, p.z), M = R_WORLD - 3; if (d > M && !naSant(p.x, p.z, 8)) { p.x *= M / d; p.z *= M / d; } return p; }
 export const podeVoar = x => !dentro(x) || area(x) === 'ilha';
 // Onde a montaria pousa: chão firme a poucos passos, ou nada
 export const pouso = (x, z) => { const q = solve({ x, z }, .4); return Math.hypot(q.x - x, q.z - z) > 7 || (!dentro(q.x) ? H(q.x, q.z) < WATER - .3 : borda(q.x, q.z) < .2) ? null : q; };
 // Empurra um corpo redondo para fora de obstáculos, água funda e borda do mapa
 export const WALLR = 35.5;
+// Peças que sobem e descem (arena dos chefes mundiais): a tela liga e desliga conforme aparecem
+export const SOLTOS = { L: [] };
 export function solve(p, r = .4) { if (p.x > 700) return noKaze(p.x) ? ksolve(p, r) : empurra(p, r);
+  for (const o of SOLTOS.L) { const dx = p.x - o.x, dz = p.z - o.z, m = o.cr + r, d2 = dx * dx + dz * dz; if (d2 < m * m) { const d = Math.sqrt(d2) || 1e-3; p.x = o.x + (d > 1e-3 ? dx : m) * m / d; p.z = o.z + dz * m / d; } }
   for (let it = 0; it < 2; it++) for (const o of grid.get(Math.floor(p.x / GC) * 1000 + Math.floor(p.z / GC)) || []) { const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), m = o.cr + r; if (d < m) { const k = d > 1e-3 ? m / d : 1; p.x = o.x + (d > 1e-3 ? dx : m) * k; p.z = o.z + dz * k; } }
   for (let i = 0; i < 8 && H(p.x, p.z) < WATER - .35; i++) { let dx = H(p.x + .8, p.z) - H(p.x - .8, p.z), dz = H(p.x, p.z + .8) - H(p.x, p.z - .8); const d = Math.hypot(dx, dz) || 1; p.x += dx / d * .45; p.z += dz / d * .45; }
-  const d = Math.hypot(p.x, p.z), M = R_WORLD - 6; if (d > M) { p.x *= M / d; p.z *= M / d; } return p;
+  const d = Math.hypot(p.x, p.z), M = R_WORLD - 6; if (d > M && !naSant(p.x, p.z, 6)) { p.x *= M / d; p.z *= M / d; } return p;
 }
 // ---------- trem ----------
 // O expresso segue o relógio da sala: chega em 12 s, para 40 s, parte em 14 s e some até a próxima volta.
 export const TREMX = 17, TREML = 53, TREMC = 80; export const tremX = p => p < 12 ? TREMX - 152 * (1 - p / 12) ** 2 : p < 52 ? TREMX : p < 68 ? TREMX + 1.5 * (p - 52) ** 2 : null; export const parado = p => p > 12 && p < 51;
 // O que foi mudado no Estúdio entra depois de tudo sorteado, para não embaralhar o resto do mapa
 if (aplica('v', OBJ, H0)) { grid.clear(); for (const o of OBJ) reg(o); }
+for (const q of MLUG) { let s = 0; for (let i = 0; i < 24; i++) { const a = i * .2618, r = i % 3 * 5; s += HG0(q.x + Math.sin(a) * r, q.z + Math.cos(a) * r); } q.y = Math.max(WATER + .9, s / 24); } LISO = 1;
+// A ilha do Santuário aparece agora, com o mundo já sorteado
+SI.on = 1; POI.santilha = { x: SI.x, z: SI.z, r: SI.r, n: SI.n }; CIR.santilha = [{ x: SI.x, z: SI.z, r: SI.r }]; for (let i = OBJ.length - 1; i >= 0; i--) { const o = OBJ[i]; if (o.x > 110 && o.z > 90 && !o.novo && (naPedra(o.x, o.z) || !['c', 'farol', 'marco'].includes(o.k) && pathDist(o.x, o.z) < 2.4 && Math.hypot(o.x - 145, o.z - 121) < 26)) OBJ.splice(i, 1); } OBJ.push(...SICOL, ...SIOBJ.map(({ u, v, ...o }) => o));
+{ const SOLTO = /^(carvalho|pinho|cereja|pedra|seca|cacto|nevado|gelo|basalto|mono|lilas|chorao|cogu|palma)$/; for (let i = OBJ.length - 1; i >= 0; i--) if (!OBJ[i].novo && SOLTO.test(OBJ[i].k) && arenaD(OBJ[i].x, OBJ[i].z) < MRAIO + 1.5 + (OBJ[i].cr || 0)) OBJ.splice(i, 1); grid.clear(); for (const o of OBJ) reg(o); for (let i = NODES.length - 1; i >= 0; i--) if (NODES[i].x < 700 && arenaD(NODES[i].x, NODES[i].z) < MRAIO + 3) NODES.splice(i, 1); }
 for (const k in NPCS) muda('npc', NPCS[k], k); WAYS.forEach((w, i) => muda('via', w, w.n)); for (const k in PORTAS) muda('porta', PORTAS[k], k); NODES.forEach(n => muda('colhe', n, n.x.toFixed(2) + '|' + n.z.toFixed(2)));
 // A casa de leilões muda de lugar pelo Estúdio; a colisão nasce já no lugar final e vai junto
 muda('leilao', LEILAO, 'casa');

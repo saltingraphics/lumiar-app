@@ -1,5 +1,6 @@
 // Gravações reais por cima do som feito por código. Se um arquivo não chegar, o som de antes continua tocando.
-import { LITE } from './device.js'; import { FITA } from './reaisdados.js';
+import { LITE } from './device.js'; import { FITA as FITA0 } from './reaisdados.js';
+const FITA = { ...FITA0, relogio_sino: [0, 1, 2, 3, 4, 5].map(i => [i + .02, .95]) };
 let A = null, amb = null; const REAL = {}, pede = {}, url = n => new URL('../som/' + n.replace(/_/g, '-') + '.mp3', import.meta.url);
 const busca = async n => { const r = await fetch(url(n)); if (!r.ok) throw Error(n + ' ' + r.status); return A.decodeAudioData(await r.arrayBuffer()); };
 // Corta cada variação. O MP3 pode empurrar o começo alguns milissegundos: procura a batida em volta do ponto marcado
@@ -35,3 +36,12 @@ export function natureza(o) {
   tem.clear(); if (AVES.some(([k]) => toca[k]) || toca.passaro_floresta) tem.add('dia'); if (toca.grilos) tem.add('noite'); if (toca.riacho > .02) tem.add('agua'); if (toca.ondas > .02) tem.add('mar');
 }
 export const estadoReal = () => ({ prontos: Object.keys(REAL), fundos: Object.fromEntries(Object.entries(N).map(([k, c]) => [k, c.g ? +c.g.gain.value.toFixed(3) : null])), naturais: [...tem], bichos: BICHO.map(c => [+c.p.pan.value.toFixed(2), +c.g.gain.value.toFixed(2)]), lado: N.riacho?.p?.pan.value ?? N.ondas?.p?.pan.value });
+// ---------- o relógio do Vésper (gravações do Saltin) ----------
+// O tique-taque bate de um em um segundo: a volta de 8 s emenda sem ninguém notar. As pancadas saem do segundo arquivo.
+let RL = null; export function relogio(v, ritmo = 1) {
+  if (!A) return; if (!RL) { if (v < .01) return; RL = { g: null }; real('relogio_sino'); busca('relogio_tique').then(b => { RL.b = b; }).catch(() => { }); return; } if (!RL.b) return;
+  if (v > .01 && !RL.s) { RL.g = A.createGain(); RL.g.gain.value = 0; RL.s = A.createBufferSource(); RL.s.buffer = RL.b; RL.s.loop = true; RL.s.loopStart = .6; RL.s.loopEnd = 8.6; RL.s.connect(RL.g); RL.g.connect(amb); RL.s.start(0, .6); RL.fim = 0; }
+  if (RL.s) { RL.g.gain.setTargetAtTime(v * 1.1, A.currentTime, .25); RL.s.playbackRate.setTargetAtTime(ritmo, A.currentTime, .6); if (v > .01) RL.fim = A.currentTime; else if (A.currentTime - RL.fim > 6) { RL.s.stop(); RL.s.disconnect(); RL.g.disconnect(); RL.s = null; } }
+}
+let ult = -1; export function badalada(v = 1, tom = 1) { const L = real('relogio_sino'); if (!A || !L || v < .02) return; let i = Math.random() * L.length | 0; if (i === ult) i = (i + 1) % L.length; ult = i; const s = A.createBufferSource(), g = A.createGain(); s.buffer = L[i]; s.playbackRate.value = tom; g.gain.value = v * 1.3; s.connect(g); g.connect(amb); s.start(); s.onended = () => g.disconnect(); }
+export const estadoRelogio = () => ({ tocando: !!(RL && RL.s), v: RL && RL.g ? +RL.g.gain.value.toFixed(3) : 0, sino: !!REAL.relogio_sino });

@@ -15,7 +15,7 @@ Não precisa instalar nada. É só criar a conta dentro do jogo, e os seus heró
 | Computador | Arquivo |
 |---|---|
 | Windows 10 ou 11, 64 bits | [Yokaria-Valley.exe](../../releases/latest/download/Yokaria-Valley.exe) |
-| Mac com chip Apple, macOS 13.3 ou mais novo | [Lumiar-Mac.dmg](../../releases/download/v0.12.0/Lumiar-Mac.dmg) |
+| Mac com chip Apple, macOS 13.3 ou mais novo | [Yokaria-Valley-Mac.zip](../../releases/latest/download/Yokaria-Valley-Mac.zip) |
 
 O jogo roda no seu próprio computador.
 
@@ -29,8 +29,11 @@ Tinha instalado o `.msi` antigo e a janela ficava em branco? Desinstale o Lumiar
 
 ## Instalar no Mac
 
-1. Abra o `Lumiar-Mac.dmg` e arraste o Lumiar para Aplicativos.
+1. Abra o `Yokaria-Valley-Mac.zip` e arraste o Yokaria Valley para Aplicativos.
 2. Na primeira vez o macOS bloqueia, porque o jogo ainda não tem a assinatura da Apple. Vá em **Ajustes do Sistema → Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
+3. Para entrar com o Google, o jogo abre o Chrome (ou o seu navegador padrão). Termine lá e o jogo entra sozinho.
+
+Tinha o Lumiar antigo? Feche ele antes de abrir o novo e depois mande o antigo para o Lixo. Seus heróis continuam lá, e daqui para a frente o app se atualiza sozinho.
 
 ## Jogar com amigos
 
@@ -54,5 +57,5 @@ A conta é necessária para jogar e pede só apelido e senha. Guarde o código q
 
 ```
 76100585d803968bcefe3719ce0e0b3093c27cf1b4502e61a89edfd61e08997a  Yokaria-Valley.exe
-54a872e95f358e3f914525a1f1c5f82aed02b561b68b5463eb66b0050f979f81  Lumiar-Mac.dmg
+e3e351d22755d9d782beceb43707474a6323b8a29282fae49be20599a6acf498  Yokaria-Valley-Mac.zip
 ```
